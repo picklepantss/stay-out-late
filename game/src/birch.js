@@ -14,7 +14,7 @@ export const BIRCH = { name: 'birch', rect: [-140, -34, 176, 68], lamp: () => tr
   show: (p, W) => { W.lawn.visible = p.x > -42; W.grass.visible = p.x < 3 || p.z < -11 && p.x < 5; }, wet: p => p.y < 4 && Math.abs(p.z) < 9,
   solve: p => { for (let i = 0; i < 3; i++) { p.x = cl(p.x, -3.9, 16.2); p.y = cl(p.y, -3.3, 18.2); keepOut(p, BOX, CIR); } return p; },
   blocked: (x, y, h) => h < 7 && inb(x, y, 1.3, 10.7, 14.9, 24) || h > 2.35 && h < 3.35 && inb(x, y, 1.3, 10.7, 12.2, 15) || h < 1.6 && inb(x, y, 12.3, 14.3, 10.7, 16.2) || h < 1.8 && (inb(x, y, -9, -5.4, 7.6, 24) || inb(x, y, 16.4, 18, 9, 20) || y > 18.4) || h < 4.5 && Math.hypot(x + 1.6, y - 10.4) < .45 };
-const FILES = ['birch.glb', 'birch_near.webp', 'birch_far.webp', 'birch_row.webp', 'birch_ground.webp', 'birch_mask.webp', 'birch_lamps.json', 'bike.glb', 'tess.glb', ...['coat', 'coat_n', 'curls', 'eye', 'lash', 'shoes', 'skin', 'tee', 'tee_n'].map(n => `tex/t_${n}.webp`)];
+const FILES = ['birch.glb', 'birch_near.webp', 'birch_far.webp', 'birch_row.webp', 'birch_ground.webp', 'birch_mask.webp', 'birch_lamps.json', 'bike.glb', 'tess.glb', 'tess.face', ...['coat', 'coat_n', 'face', 'face_n', 'strand', 'shoes', 'skin', 'tee', 'tee_n'].map(n => `tex/t_${n}.webp`)];
 // asks for everything ahead of time, one thing after another, so that the ride can start without a wait
 export async function prefetch() { for (const f of FILES) { try { await (await fetch('assets/' + f)).arrayBuffer(); } catch { } } }
 export async function buildBirch(world, q) {

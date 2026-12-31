@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { makeGirl } from './src/josie.js'; import { makePost } from './src/post.js'; import * as moves from './src/moves.js'; import { loadMouths } from './src/face.js';
 const Q = new URLSearchParams(location.search), who = (Q.get('who') || 'josie').split(','), V = (...a) => new THREE.Vector3(...a);
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .05, 60), post = makePost(r, { msaa: 4 }); scene.background = new THREE.Color(.10, .115, .12);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .05, 60), post = makePost(r, { msaa: 4 }); scene.background = new THREE.Color(Q.has("day") ? "#5d6a70" : "#1a1d1f").multiplyScalar(1);
 const night = Q.has('night'); const W = { dim: night ? .45 : 1, lamps: [{ p: [1.6, -2.4, 2.9], e: night ? 60 : 26, c: [1, .62, .30] }, { p: [-2.6, -1.0, 2.6], e: 22, c: [.6, .75, 1] }, { p: [0, 5, 3.2], e: 14, c: [1, .7, .4] }], level: { lamp: () => true, indoors: () => false }, sampler: (x, z, o) => { o[0] = o[1] = o[2] = .10; return o; } };
 const flo = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: '#3b403c' })); flo.rotation.x = -Math.PI / 2; scene.add(flo);
 const C = []; for (const [i, n] of who.entries()) { const c = await makeGirl(scene, W, n, C[0] || null); c.name = n; c.st = { speed: 0, yawRate: 0 }; c.root.position.set(i * 1.1, 0, 0); c.stiff = i ? (n === 'tess' ? 1 : .4) : 1; C.push(c); }

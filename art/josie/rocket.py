@@ -1,0 +1,87 @@
+"""rocket.py <folder with the avatars>  : heads sculpted by people who can, from Microsoft Rocketbox (MIT) -> src/<who>_head.npz and their pictures.
+get them with: git clone --filter=blob:none https://github.com/microsoft/Microsoft-Rocketbox ; the folder is Assets/Avatars in there"""
+import sys, os, numpy as np, bpy
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); TX = os.path.abspath(HERE + '/../../game/assets/tex') + '/'
+CAST = {'josie': 'Adults/Female_Party_01', 'tess': 'Adults/Female_Adult_01', 'zach': 'Adults/Male_Adult_01', 'dell': 'Adults/Male_Adult_03'}
+ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+def ramp(l, stops): c = np.array([hx(s[1]) for s in stops]); return np.stack([np.interp(l, [s[0] for s in stops], c[:, k]) for k in range(3)], -1)
+# ---- the shapes: what the game calls a muscle, and which of the artist's shapes it is made of. LR: one for each side
+SIDE = {'browOut': [('BrowOuterUp', 1)], 'browDown': [('BrowDown', 1)], 'blink': [('EyeBlink', 1)], 'wide': [('EyeWide', 1)], 'slit': [('EyeSquint', 1)], 'cheek': [('CheekSquint', .8)], 'smile': [('*LipCornerPuller', 1.25)], 'grin': [('MouthUpperUp', .95), ('MouthLowerDown', .55)], 'dimple': [('MouthDimple', 1)], 'frown': [('MouthFrown', 1)], 'stretch': [('MouthStretch', 1)], 'upper': [('MouthUpperUp', 1)], 'sneer': [('NoseSneer', 1)]}
+BOTH = {'jaw': [('JawOpen', .86)], 'laugh': [('MouthUpperUpLeft', .5), ('MouthUpperUpRight', .5), ('MouthLowerDownLeft', .4), ('MouthLowerDownRight', .4)], 'pucker': [('MouthPucker', 1)], 'funnel': [('MouthFunnel', 1)], 'pout': [('MouthShrugLower', 1)], 'part': [('LipsPart', 1)], 'press': [('MouthPressLeft', 1), ('MouthPressRight', 1)], 'roll': [('PP', 1)], 'fv': [('FF', 1)], 'lower': [('MouthLowerDownLeft', 1), ('MouthLowerDownRight', 1)], 'shrug': [('ChinRaiser', 1)], 'shift': [('MouthLeft', 1)], 'puff': [('CheekPuff', 1)], 'flare': [('NosetrilInflated', 1)]}
+TONGUE = {'tUp': 'nn', 'tOut': 'TH', 'tBack': 'KK'}
+GAIN = {'josie': {'smile': 1.12}, 'tess': {'smile': 1.15}, 'zach': {'smile': 1.5, 'browIn': .85}, 'dell': {'smile': 1.35}}
+def short(n): return '_'.join(n.split('_')[2:]) if n[:2] in ('AK', 'AU', 'HB') else '_'.join(n.split('_')[3:]) if n[:2] == 'AA' else n
+def islands(T, L, uv, mi):
+    key = {}; par = list(range(len(T)))
+    def fd(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for t in range(len(T)):
+        for c in range(3):
+            k = (T[t, c], round(uv[L[t, c], 0], 4), round(uv[L[t, c], 1], 4), mi[t])
+            if k in key: par[fd(t)] = fd(key[k])
+            else: key[k] = t
+    return np.unique([fd(t) for t in range(len(T))], return_inverse=True)[1]
+def head(who, path):
+    n = path.split('/')[1]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f'{AV}/{path}/Export/{n}_facial.fbx'); o = [o for o in bpy.data.objects if o.type == 'MESH'][0]; a = [a for a in bpy.data.objects if a.type == 'ARMATURE'][0]; m = o.data; M = np.array(o.matrix_world); go = lambda c: c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+    uv = np.empty(len(m.loops) * 2); m.uv_layers[0].uv.foreach_get('vector', uv); uv = uv.reshape(-1, 2); T = np.array([p.vertices[:] for p in m.polygons]); L = np.array([list(p.loop_indices) for p in m.polygons]); mi = np.array([p.material_index for p in m.polygons]); X = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', X); X = go(X)
+    J = lambda b: np.array(a.matrix_world @ a.data.bones['Bip01 ' + b].head_local); H = J('Head'); D = {}
+    for k in m.shape_keys.key_blocks[1:]: c = np.empty(len(X) * 3); k.data.foreach_get('co', c); D.setdefault(short(k.name), go(c) - X)
+    # whose bones hold what
+    W = np.zeros((len(X), 7)); gi = {g.index: g.name.replace('Bip01 ', '') for g in o.vertex_groups}; to = lambda s: 1 if s == 'Neck' else 2 if s.startswith('Spine') or s == 'Pelvis' else 3 if s == 'L Clavicle' else 4 if s == 'R Clavicle' else 5 if s.startswith('L ') else 6 if s.startswith('R ') else 0
+    for v in m.vertices:
+        for g in v.groups: W[v.index, to(gi[g.group])] += g.weight
+    W /= np.maximum(W.sum(1, keepdims=True), 1e-9); ix = islands(T, L, uv, mi); kind = np.full(len(T), -1)
+    # what is what: 0 skin, 1 eyes, 2 mouth, 3 lashes, 4 hair in one piece, 5 loose locks
+    for i in range(ix.max() + 1):
+        f = np.nonzero(ix == i)[0]; mt = m.materials[mi[f[0]]].name; u = uv[L[f]].reshape(-1, 2); q = X[T[f]].reshape(-1, 3) - H; c0, c1 = u.min(0), u.max(0)
+        if 'body' in mt: continue
+        if 'head' in mt: k = 1 if c0[0] > .19 and c1[0] < .33 and c1[1] < .15 and len(f) == 126 else 2 if c1[0] < .2 and c1[1] < .38 and 0 < q[:, 2].min() and q[:, 2].max() < .05 and np.abs(q[:, 0]).max() < .05 else 0 if len(f) > 1200 else 4
+        else: k = 3 if np.ptp(q, 0).max() < .045 else 5
+        if who == 'josie' and k == 4 and len(f) < 46 and q[:, 2].max() < .07 and c1[0] < .23: k = -1             # her earrings
+        kind[f] = k
+    ok = kind >= 0; T, L, kind = T[ok], L[ok], kind[ok]; us, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); X = X[us] - H; W = W[us]; D = {k: v[us] for k, v in D.items()}; mouth = np.zeros(len(X), bool); mouth[T[kind == 2]] = True; S = {}
+    l = ss(-.010, .010, X[:, 0])[:, None]; side = {'L': l, 'R': 1 - l}
+    for k, a_ in SIDE.items():
+        for s, nm in (('L', 'Left'), ('R', 'Right')): S[k + s] = sum(D[b.replace('*', s + '_') if b[0] == '*' else b + nm] * w for b, w in a_)
+    for s in 'LR': S['browIn' + s] = D['BrowInnerUp'] * side[s]
+    for k, a_ in BOTH.items(): S[k] = sum(D[b] * w for b, w in a_)
+    tg = mouth & (X[:, 1] > X[mouth, 1].min() + .004) & (np.abs(X[:, 0]) < .022)
+    for k, b in TONGUE.items(): S[k] = (D[b] - D['JawOpen'] * float((D[b][mouth] * D['JawOpen'][mouth]).sum() / (D['JawOpen'][mouth] ** 2).sum())) * tg[:, None]
+    eye = {s: J(s + 'Eye') - H for s in 'LR'}; r = {}
+    for s, k in (('L', 1), ('R', -1)):
+        q = X[np.unique(T[kind == 1])]; q = q[q[:, 0] * k > 0]; A = np.c_[2 * q, np.ones(len(q))]; c = np.linalg.lstsq(A, (q ** 2).sum(1), rcond=None)[0]; r[s] = np.sqrt(c[3] + c[:3] @ c[:3]); print(who, 'eye', s, 'joint', eye[s].round(4), 'round about', c[:3].round(4), 'r', r[s].round(4)); eye[s] = c[:3]
+        # a lid goes over the ball, not through it; and the lower one has a life of its own
+        b = S['blink' + s]; h = X + b * .5 - c[:3]; d = np.linalg.norm(h, axis=1); mv = np.linalg.norm(b, axis=1) > .0004; mv[np.unique(T[(kind == 1) | (kind == 2)])] = False; S['mid' + s] = np.where(mv[:, None], h / d[:, None] * np.maximum(0, r[s] + .0007 - d)[:, None], 0); S['low' + s] = S['slit' + s] * ss(c[2] + .001, c[2] - .003, X[:, 2])[:, None]
+    for k in S: S[k] = S[k] * GAIN[who].get(k.rstrip('LR'), 1)
+    np.savez_compressed(f'{HERE}/src/{who}_head.npz', X=X.astype('f4'), T=T.astype('i4'), UV=uv[L].astype('f4'), kind=kind.astype('i1'), W=W.astype('f4'), eyeL=eye['L'], eyeR=eye['R'], r=(r['L'] + r['R']) / 2, names=list(S), S=np.array([S[k] for k in S], 'f4'))
+    print(who, len(X), 'corners', len(T), 'tris', np.bincount(kind), 'neck joint', (J('Neck') - H).round(3), os.path.getsize(f'{HERE}/src/{who}_head.npz') // 1000, 'KB')
+# ---- their pictures
+AUB = [(0, '#080504'), (.25, '#1c110c'), (.5, '#3d261b'), (.75, '#6b4a36'), (1, '#a98566')]
+BLOND = [(0, '#2a1d12'), (.25, '#5b4329'), (.5, '#917048'), (.75, '#bd9a66'), (1, '#e0c592')]
+EYES = {'josie': [(0, '#070403'), (.35, '#3a1f0f'), (.7, '#7a4a22'), (1, '#b57c42')], 'tess': [(0, '#05090a'), (.35, '#1f3f42'), (.7, '#4f8583'), (1, '#a6c9b8')], 'zach': [(0, '#060403'), (.35, '#2e2415'), (.7, '#665230'), (1, '#a08a5a')]}
+def pictures(who, path):
+    d = f'{AV}/{path}/Textures/'; g = lambda k: [d + f for f in os.listdir(d) if f.endswith(k + '.tga')][0]; h = np.asarray(Image.open(g('head_color')).convert('RGB')) / 255.; n = h.shape[0]; y, x = np.mgrid[0:n, 0:n] / n; lum = lambda c: c @ [.3, .59, .11]; op = np.asarray(Image.open(g('opacity_color')).convert('RGBA')) / 255. if any('opacity_color' in f for f in os.listdir(d)) else None
+    if who in EYES:            # the iris is at the same place on everybody's sheet
+        r = np.hypot(x - .2620, y - .9310); k = ss(.0190, .0165, r)[..., None]; l = lum(h); lo, hi = np.percentile(l[r < .016], (4, 97)); h = h * (1 - k) + ramp(np.clip((l - lo) / (hi - lo), 0, 1), EYES[who]) * k
+    if who == 'josie':         # fair hair goes auburn, wherever on the sheet it is
+        dye = lambda c: ramp(np.clip((lum(c) - .26) / .64, 0, 1) ** 1.25, AUB); q = np.hypot((x - .5) / .205, (y - .375) / .243); k = ss(.97, 1.10, q) * ss(.34, .27, y); d_ = dye(h); d_ = d_ + (ramp(np.clip((lum(h) - .10) / .60, 0, 1) ** .75, AUB) - d_) * (ss(.97, 1.10, q) * ss(1.55, 1.25, q) * ss(.34, .27, y) * ss(.42, .26, lum(h)) * .8)[..., None]; z = np.load(f'{HERE}/src/josie_head.npz'); from PIL import ImageDraw; im = Image.new('L', (n, n)); dr = ImageDraw.Draw(im); [dr.polygon([(u * n, (1 - v) * n) for u, v in t], fill=255, outline=255) for t in z['UV'][z['kind'] == 4]]; from PIL import ImageFilter; k = np.maximum(k, np.asarray(im.filter(ImageFilter.MaxFilter(9))) / 255.); h = h * (1 - k[..., None]) + d_ * k[..., None]
+        nk = (y > .575) & (y < .80) & (x > 0) & (x < 1); w_ = np.zeros((n, n)); ch = np.interp(x[0], (0, .13, .28, .36, .43, .49, .56, .64, .75, .87, 1), (.598, .601, .625, .650, .688, .715, .690, .655, .622, .604, .597)); w_ = ss(.016, .007, np.abs(y - ch)) + ss(1.25, .95, np.hypot((x - .492) / .034, (y - .750) / .042)); w_ = (np.clip(w_, 0, 1) * (y > .56))[..., None]     # and her necklace
+        from scipy.ndimage import gaussian_filter as gf; keep = 1 - np.clip(w_ * 1.6, 0, 1); sig = .012 * n; fill = np.dstack([gf(h[..., c] * keep[..., 0], sig) for c in range(3)]) / np.maximum(gf(keep[..., 0], sig), 1e-4)[..., None]; h = h * (1 - w_) + fill * w_; lash = ((y > .92) & (x > .36) & (x < .58)) | ((y > .32) & (y < .52) & (x > .94)); op = op.copy(); op[..., :3] = np.where(lash[..., None], op[..., :3] * .5, dye(op[..., :3]))
+    if who == 'zach': q = ss(1.2, .8, np.hypot((x - .499) / .056, (y - .405) / .028))[..., None]; h = h * (1 - q * .62) + (lum(h)[..., None] * [1.26, .93, .82]) * q * .62
+    if who == 'tess':          # her ponytail is redder than the rest of her
+        lash = ((y > .92) & (x > .36) & (x < .58)) | ((y > .32) & (y < .52) & (x > .94)); op = op.copy(); l = lum(op[..., :3]); sat = np.ptp(op[..., :3], -1); lo, hi = np.percentile(l[(op[..., 3] > .5) & (sat > .12)], (3, 97)); op[..., :3] = np.where(lash[..., None], op[..., :3], ramp(np.clip((l - lo) / (hi - lo), 0, 1), BLOND) * .75 + op[..., :3] * .25)
+        rnd = np.random.default_rng(4); q = ss(1.15, .85, np.hypot((x - .499) / .052, (y - .405) / .026))[..., None]; h = h * (1 - q * .42) + (lum(h)[..., None] * [1.22, .90, .80]) * q * .42; fr = np.zeros((n, n))
+        for i in range(260):
+            s = -1 if i % 2 else 1; fx = .5 + s * abs(rnd.normal(.062, .045)); fy = .318 + rnd.normal(0, .026); r = rnd.uniform(.00055, .00125) * n; k = rnd.uniform(.12, .40); cx, cy = fx * n, fy * n; a0, a1, b0, b1 = int(cy - 6), int(cy + 7), int(cx - 6), int(cx + 7); yy, xx = np.mgrid[a0:a1, b0:b1]; fr[a0:a1, b0:b1] = np.maximum(fr[a0:a1, b0:b1], k * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))
+        fr *= 1 - ss(1.35, 1.0, np.hypot((np.abs(x - .5) - .0715) / .036, (y - .282) / .020)); fr *= 1 - ss(1.3, 1., np.hypot((x - .5) / .03, (y - .355) / .014)); h = h * (1 - fr[..., None] * [.42, .62, .72])
+    P = who[0] + '_'; sv = lambda a, nm, q=88: Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(TX + P + nm + '.webp', quality=q, method=6, exact=True); sv(h, 'face'); Image.open(g('head_normal')).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(TX + P + 'face_n.webp', quality=90, method=6)
+    if op is not None:
+        sv(op, 'strand')
+        if who == 'zach': im = Image.open(TX + P + 'strand.webp'); im.resize((1024, 1024), Image.LANCZOS).save(TX + P + 'strand.webp', quality=90, method=6, exact=True)
+    print(who, [(f, os.path.getsize(TX + P + f + '.webp') // 1000) for f in ('face', 'face_n', 'strand') if os.path.exists(TX + P + f + '.webp')])
+if __name__ == '__main__':
+    AV = sys.argv[1]
+    for w in sys.argv[2:] or CAST: head(w, CAST[w]); pictures(w, CAST[w])

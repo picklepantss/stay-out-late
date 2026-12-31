@@ -1,11 +1,11 @@
 """a whole girl -> game/assets/<who>.glb.  WHO=josie python3 build.py (in this folder)"""
 import sys, os, math; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
-from sculpt import *; from body import *; import body as BD, paint, importlib; WHO = os.environ.get('WHO', 'josie'); P_ = WHO[0] + '_'; hair = importlib.import_module('hair' if WHO == 'josie' else 'hair_' + WHO)
+from sculpt import *; from body import *; import body as BD, paint, importlib; WHO = os.environ.get('WHO', 'josie'); P_ = WHO[0] + '_'; 0
 from mathutils.bvhtree import BVHTree
 from scipy.interpolate import CubicSpline
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.world = bpy.data.worlds.new('w')
 B = Body(); H = B.J['head']
-import head as HDM, skin2, faces
+import head as HDM
 armt = bpy.data.armatures.new('josie_rig'); A = bpy.data.objects.new('josie_rig', armt); bpy.context.collection.objects.link(A); bpy.context.view_layer.objects.active = A; OB = []
 def add(n, v, faces, uv, fuv, W, mat, col=None, keys=None, normals=None):
     """faces may use only some of the corners; the rest are dropped"""
@@ -63,20 +63,9 @@ e_ = np.sort(np.concatenate([cf[:, [i, (i + 1) % 4]] for i in range(4)]), 1); nb
 for _ in range(3): cv[mid_] = .5 * cv[mid_] + .5 * (nb @ cv / dg_[:, None])[mid_]
 lw = cW[:, legs].sum(1); cW[:, legs] *= .55; cW[:, bi('hips')] += lw * .45; add('coat', cv, cf, cu, cfu, (BONES, cW), P_ + 'coat')
 sv, sW, dele, _ = B.wear(CL + 'shoes02/shoes02.mhclo'); sf, su, sfu = npz(CL + 'shoes02/shoes02.npz'); hide |= set(dele); print('soles at', sv[:, 2].min().round(3)); add('shoes', sv, sf, su, sfu, (BONES, sW), P_ + 'shoes')
-# ---- skin
-uv2, hit = paint.where(BT); bf, bt = BF[BG['body']], BFT[BG['body']]; e = np.zeros(len(B.v), bool)      # ears lie flat under all that hair
-for y0_, y1_ in ((500, 668), (1392, 1535)): px, py = uv2[:, 0] * 1536, (1 - uv2[:, 1]) * 2048; in_ = hit & (px > 556) & (px < 748) & (py > y0_) & (py < y1_); q = np.zeros(len(B.v), bool); q[bf[in_[bt]]] = True; ax = np.abs(B.v[q, 0]); x_ = np.percentile(ax, 12); B.v[q, 0] = np.sign(B.v[q, 0]) * np.minimum(ax, x_ - .0015 + (ax - x_) * .03); e |= q; print('ear', q.sum(), x_.round(3), ax.max().round(3))
-dark = np.array([.09, .11, .10] if WHO == 'josie' else [.20, .24, .21])
-HD = HDM.Head(B, WHO, hide, add, lambda q: 1 - hair.scalp(q)[:, None] * (q[:, 2:] > -.08) * (1 - dark), None, faces.LENS[WHO]); HD.save(); eye = {S: H + HD.eye[S] for S in 'LR'}
-if not os.environ.get('NP'): skin2.paint_face(HD, faces.LENS[WHO])
-# ---- hair
+# ---- her head: somebody else sculpted it, better than numbers can. see rocket.py and real.py
+import real; HD = real.Head(B, WHO, add, [(ev, ef), (cv, cf)]); HD.save(); eye = {S: H + HD.eye[S] for S in 'LR'}
 torso = cW[:, [BONES.index(n) for n in TRUNK]].sum(1); tf = cf[torso[cf].min(1) > .5]
-v, f, uv, nn, T, dk = hair.build(B, (cv, cf))
-if WHO == 'josie': f = np.asarray(f); hl = connected_components(sp.coo_matrix((np.ones(f.shape[0] * (f.shape[1] - 1)), (np.repeat(f[:, 0], f.shape[1] - 1), f[:, 1:].ravel())), shape=(len(v),) * 2), False)[1]; thr = (np.abs(v[:, 0]) < .056) & (v[:, 1] < .012) & (v[:, 2] < 1.385); bad = np.isin(hl, np.unique(hl[thr])); print('strands over her throat', len(np.unique(hl[thr])), 'of', hl.max() + 1)
-if WHO == 'josie': f = f[~bad[f[:, 0]]]; u_, iv = np.unique(f, return_inverse=True); f = iv.reshape(f.shape); v, uv, nn, T, dk = (np.asarray(x)[u_] for x in (v, uv, nn, T, dk))
-q = v - H; k = np.clip((.03 - q[:, 2]) / .20, 0, 1) * .85 * np.clip((T if np.ndim(T) == 1 else T[:, 0]) * 3, 0, 1); a = np.arctan2(q[:, 0], q[:, 1]); b = np.exp(-(a / .8) ** 2); lf = (a > 0) * (1 - b); rt = (a <= 0) * (1 - b)
-HW = (['head', 'hairB', 'hairL', 'hairR'], np.c_[1 - k, k * b, k * lf, k * rt]) if WHO == 'josie' else (['head', 'neck', 'chest', 'hairL', 'hairR'], T)
-add('hair', v, f, uv, f, HW, P_ + 'curls', np.clip(np.c_[dk, dk ** 1.06, dk ** 1.12], 0, 1.2), None, nn)
 back, sh = .10, B.J['uarmL'][2]
 if WHO == 'josie':                                                            # her backpack: olive canvas, worn leather
     tree = BVHTree.FromPolygons([Vector(x) for x in cv], [list(map(int, q)) for q in tf])
@@ -102,11 +91,11 @@ if WHO == 'josie':                                                            # 
 # ---- soft shade where things meet
 for o in OB:
     n = o.name.split('.')[0]
-    if n in ('hair', 'lash', 'eyes', 'teeth', 'tongue'): o.hide_render = True
+    if n in real.LOOSE: o.hide_render = True
 for o in OB:
     n = o.name.split('.')[0]
     if o.hide_render: continue
-    md = o.modifiers[0]; md.show_render = md.show_viewport = False; bake_ao(o, .16 if n in ('skin', 'hands') else .28, .62 if n in ('skin', 'hands') else .42); md.show_render = md.show_viewport = True
+    md = o.modifiers[0]; md.show_render = md.show_viewport = False; real.shade(o, bake_ao, H, .16 if n in ('skin', 'hands') else .28, .62 if n in ('skin', 'hands') else .42); md.show_render = md.show_viewport = True
 for o in OB: o.hide_render = False
 # ---- bones
 BN = {n: (B.J[n], None) for n in BONES}; par = {'hips': 'root', 'spine': 'hips', 'chest': 'spine', 'neck': 'chest', 'head': 'neck', 'pack': 'chest', 'hairL': 'head', 'hairR': 'head', 'hairB': 'head', 'eyeL': 'head', 'eyeR': 'head'}

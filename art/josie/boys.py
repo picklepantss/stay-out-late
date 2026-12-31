@@ -1,6 +1,6 @@
 """Zach, sixteen, and Dell, who was sixteen once -> game/assets/<who>.glb and their paint in game/assets/tex.  WHO=zach python3 boys.py [look]"""
 import sys, os, math; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/..']; WHO = os.environ['WHO']; Z = WHO == 'zach'; os.environ['WHO'] = 'none'
-from sculpt import *; from body import *; import body as BD, paint, hair_boys as HB; from paint import spec, h_, bleed, nmap, sm; from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from sculpt import *; from body import *; import body as BD, paint; from paint import spec, h_, bleed, nmap, sm; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from mathutils.bvhtree import BVHTree; from scipy.sparse.csgraph import connected_components; import scipy.sparse as sp
 TX = os.path.abspath(HERE + '/../../game/assets/tex') + '/'; P_ = WHO[0] + '_'
 def male(y, c, o, fat, thin, mus='averagemuscle'):
@@ -16,7 +16,7 @@ if Z: BD.SHAPE.update(male(.58, .42, 0, 0, .72)); BD.SHAPE.update({'torso/torso-
 else: BD.SHAPE.update(male(.22, 0, .78, .42, 0)); BD.FACE.update({"nose/nose-scale-horiz-incr": .25, "nose/nose-volume-incr": .25, "ears/%s-ear-scale-incr": .35, "eyes/%s-eye-corner2-down": .3, "mouth/mouth-angles-up": .12, "eyebrows/eyebrows-angle-up": .25, "head/head-fat-incr": .15})
 BD.FACE = {k: w for k, w in BD.FACE.items() if all('targets/' + (k % s if '%s' in k else k) + '.index' in TZ.files for s in 'lr') or print('no such shape', k)}
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.world = bpy.data.worlds.new('w'); B = Body(1.75 if Z else 1.74); H = B.J['head']; t_ = lambda n: target('expression/units/caucasian/' + n)
-import head as HDM, skin2, faces
+import head as HDM
 armt = bpy.data.armatures.new('rig'); AR = bpy.data.objects.new('rig', armt); bpy.context.collection.objects.link(AR); OB = []; bi = BONES.index; CL = D + 'clothes/'
 def add(n, v, faces, uv, fuv, W, mat, col=None, keys=None, normals=None):
     faces = np.asarray(faces); used, inv = np.unique(faces, return_inverse=True); f = inv.reshape(faces.shape); v = v[used]; me = bpy.data.meshes.new(n); me.from_pydata(v.tolist(), [], [list(dict.fromkeys(map(int, q))) for q in f]); o = bpy.data.objects.new(n, me); bpy.context.collection.objects.link(o); uv = np.asarray(uv, float)
@@ -152,15 +152,10 @@ SH = 'shoes02' if Z else 'shoes01'; v, W, f, u, fu, d = wear(SH); hide |= d; add
 paint.OUT = TX; T = D + 'skins/textures/'; s = Image.open(T + ('young_lightskinned_male_diffuse.png' if Z else 'old_lightskinned_male_diffuse.png')).convert('RGB'); w0, h0 = s.size; im = Image.new('RGB', paint.AT, '#c99b80')
 for (a, b, c, d), (e, f_, g, h) in paint.CUT.values(): p = s.crop((round(a * w0), round(b * h0), round(c * w0), round(d * h0))).resize((round((g - e) * 1536), round((h - f_) * 2048)), Image.LANCZOS); im.paste(p, (round(e * 1536), round(f_ * 2048)))
 a = np.asarray(im).astype(float) / 255; a *= (1 + .10 * (spec(2048, .2, 160, 700, 4)[:, :1536] - .5) + .05 * (spec(2048, 1.2, 6, 60, 5)[:, :1536] - .5))[..., None]; l = a.mean(-1, keepdims=True); a = l + (a - l) * (1.02 if Z else .92); a *= [1.0, .985, .965] if Z else [1.03, .99, .955]; a[330:430, 1240:1430] = h_('#e6dccb' if Z else '#cfc0a0'); a[120:290, 1240:1430] = h_('#4a1c1a'); 
-P = B.v - H; dark = np.array([.06, .05, .042])
-HD = HDM.Head(B, WHO, hide, add, (lambda q: 1 - HB.scalp(q)[:, None] * (q[:, 2:] > -.05) * (1 - dark)) if Z else (lambda q: np.ones((len(q), 3))), None, faces.LENS[WHO]); HD.save(); eye = {S: H + HD.eye[S] for S in 'LR'}; skinT = BVHTree.FromPolygons([Vector(x) for x in B.v], [list(map(int, q)) for q in BF[BG['body']]])
-if not os.environ.get('NP'): skin2.paint_face(HD, faces.LENS[WHO])
-# ---- hair
-fb = np.array(BF[BG['body']]); pv = P[(np.abs(P[:, 0]) < .004) & (P[:, 1] < -.06) & (P[:, 2] < .04) & (P[:, 2] > -.06)]; nose = pv[pv[:, 1].argmin()]; B.moustache = H + np.array([0, nose[1] + .012, nose[2] - .0205]); print('nose', nose.round(3))
-v, f, uv, nn, T, dk = HB.build(B, OUTER, WHO); add('hair', v, f, uv, f, (['head', 'neck', 'chest', 'hairL', 'hairR'], T), P_ + 'curls', np.clip(np.c_[dk, dk ** 1.05, dk ** 1.1], 0, 1.2), None, nn)
-a = np.asarray(Image.open(HERE + '/../tex/straight_raw.png').convert('RGBA')).astype(float) / 255; al = a[..., 3]; l = np.where(al > .1, a[..., :3].mean(-1), 0); lo, hi = np.percentile(l[al > .5], (4, 97)); t = np.clip((l - lo) / (hi - lo), 0, 1); ramp = ('#17100c', '#33231a', '#5a4030', '#8a6a50') if Z else ('#6b6862', '#a09c94', '#cac6bc', '#efece2'); c = np.stack([np.interp(t, (0, .35, .75, 1), [h_(q)[i] for q in ramp]) for i in range(3)], -1); al = np.clip(al * 1.3, 0, 1); ff_ = np.where((al > .12)[..., None], c, h_(ramp[1])); Image.fromarray((np.dstack([ff_, al]) * 255).clip(0, 255).astype(np.uint8)).save(TX + P_ + 'curls.webp', quality=86, method=6, exact=True)
+# ---- his head: see rocket.py and real.py
+import real; HD = real.Head(B, WHO, add, [(cv, cf)]); HD.save(); eye = {S: H + HD.eye[S] for S in 'LR'}; skinT = BVHTree.FromPolygons([Vector(x) for x in B.v], [list(map(int, q)) for q in BF[BG['body']]]); P = HD.P; nose = P[P[:, 1].argmin()]; print('nose', nose.round(3))
 # ---- glasses: big square ones for him, little round ones low on the nose for the other
-RG = 24; EC = {s: eye[s] for s in 'LR'}; q_ = np.linspace(0, TAU, RG + 1)[:-1]; ears = P[(np.abs(P[:, 0]) > .068) & (P[:, 1] > -.02) & (P[:, 1] < .05) & (P[:, 2] > .0)]; et = H + np.array([0, ears[ears[:, 2].argmax()][1] - .006, ears[:, 2].max() - .012]); ex = np.abs(ears[:, 0]).min(); FC = h_('#3a2417') if Z else h_('#8f8258'); th = (.0030, .0024) if Z else (.0012, .0012); hx, hz_ = (.0285, .0225) if Z else (.0205, .0165); pw_ = 3.4 if Z else 2.2; drop = -.004 if Z else -.011; YF = H[1] + nose[1] + (.012 if Z else .008)
+RG = 24; EC = {s: eye[s] for s in 'LR'}; q_ = np.linspace(0, TAU, RG + 1)[:-1]; et = H + np.array([0, HD.ear[1] - .004, HD.ear[2] - .004]); ex = HD.ear[0] - .010; FC = h_('#3a2417') if Z else h_('#8f8258'); th = (.0030, .0024) if Z else (.0012, .0012); hx, hz_ = (.0285, .0225) if Z else (.0205, .0165); pw_ = 3.4 if Z else 2.2; drop = -.004 if Z else -.011; YF = H[1] + nose[1] + (.012 if Z else .008)
 def rim(s):
     sg = 1 if s == 'L' else -1; c = np.cos(q_); d = np.sin(q_); x = np.sign(c) * np.abs(c) ** (2 / pw_) * hx; z = np.sign(d) * np.abs(d) ** (2 / pw_) * hz_; x = x * (1 + .05 * np.sign(z) * (np.abs(z) / hz_)); X = EC[s][0] + sg * .0015 + x; return np.c_[X, YF + .55 * (np.abs(X) - .018).clip(0) ** 1.35 * 1.6, EC[s][2] + drop + z]
 hd = (['head'], None); addh = lambda n, p, m, uv0: add(n, p[0], p[1], np.array([[.3, .3]]) if uv0 is None else uv0, np.zeros_like(p[1]) if uv0 is None else p[1], (['head'], np.ones((len(p[0]), 1))), m, p[3] if len(p) > 3 else None)
@@ -171,10 +166,10 @@ br_ = np.array([rim('R')[np.argmax(rim('R')[:, 0])], [0, YF - .0025, EC['L'][2] 
 if Z:                                                                          # a digital watch
     hw = B.J['handR']; fw = B.J['farmR']; ax = (hw - fw) / np.linalg.norm(hw - fw); c = hw - ax * .035; m = lv; q = np.linspace(0, TAU, 15); e1 = np.cross(ax, [0, 1, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1); rr = [np.linalg.norm((np.array(skinT.ray_cast(Vector(c + (e1 * math.cos(a) + e2 * math.sin(a)) * .08), Vector(-(e1 * math.cos(a) + e2 * math.sin(a))))[0] or Vector(c)) - c)) + .0065 for a in q]; ring = np.array([c + (e1 * math.cos(a) + e2 * math.sin(a)) * r_ for a, r_ in zip(q, rr)]); p = tube(ring, np.tile((.009, .0018), (15, 1)), 6, h_('#1c1d20'), ex=ax, capA=False, capB=False); add('watch', p[0], p[1], np.array([[.3, .3]]), np.zeros_like(p[1]), (['farmR'], np.ones((len(p[0]), 1))), 'metal', p[3])
 # ---- soft shade where things meet
-for o in OB: o.hide_render = o.name.split('.')[0] in ('hair', 'lash', 'eyes', 'lens', 'frame', 'teeth', 'tongue')
+for o in OB: o.hide_render = o.name.split('.')[0] in real.LOOSE
 for o in OB:
     if o.hide_render: continue
-    sk = o.name.split('.')[0] in ('skin', 'hands'); md = o.modifiers[0]; md.show_render = md.show_viewport = False; bake_ao(o, .16 if sk else .28, .62 if sk else .42); md.show_render = md.show_viewport = True
+    sk = o.name.split('.')[0] in ('skin', 'hands'); md = o.modifiers[0]; md.show_render = md.show_viewport = False; real.shade(o, bake_ao, H, .16 if sk else .28, .62 if sk else .42); md.show_render = md.show_viewport = True
 for o in OB: o.hide_render = False
 par = {'hips': 'root', 'spine': 'hips', 'chest': 'spine', 'neck': 'chest', 'head': 'neck', 'pack': 'chest', 'hairL': 'head', 'hairR': 'head', 'hairB': 'head', 'eyeL': 'head', 'eyeR': 'head'}
 par['jaw'] = 'head'
