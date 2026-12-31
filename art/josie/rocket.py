@@ -1,6 +1,6 @@
 """rocket.py <folder with the avatars>  : heads sculpted by people who can, from Microsoft Rocketbox (MIT) -> src/<who>_head.npz and their pictures.
 get them with: git clone --filter=blob:none https://github.com/microsoft/Microsoft-Rocketbox ; the folder is Assets/Avatars in there"""
-import sys, os, numpy as np, bpy
+import sys, os, numpy as np, bpy; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import brush
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); TX = os.path.abspath(HERE + '/../../game/assets/tex') + '/'
 CAST = {'josie': 'Adults/Female_Party_01', 'tess': 'Adults/Female_Adult_01', 'zach': 'Adults/Male_Adult_01', 'dell': 'Adults/Male_Adult_03'}
@@ -61,22 +61,17 @@ def head(who, path):
 # ---- their pictures
 AUB = [(0, '#080504'), (.25, '#1c110c'), (.5, '#3d261b'), (.75, '#6b4a36'), (1, '#a98566')]
 BLOND = [(0, '#2a1d12'), (.25, '#5b4329'), (.5, '#917048'), (.75, '#bd9a66'), (1, '#e0c592')]
-EYES = {'josie': [(0, '#070403'), (.35, '#3a1f0f'), (.7, '#7a4a22'), (1, '#b57c42')], 'tess': [(0, '#05090a'), (.35, '#1f3f42'), (.7, '#4f8583'), (1, '#a6c9b8')], 'zach': [(0, '#060403'), (.35, '#2e2415'), (.7, '#665230'), (1, '#a08a5a')]}
 def pictures(who, path):
     d = f'{AV}/{path}/Textures/'; g = lambda k: [d + f for f in os.listdir(d) if f.endswith(k + '.tga')][0]; h = np.asarray(Image.open(g('head_color')).convert('RGB')) / 255.; n = h.shape[0]; y, x = np.mgrid[0:n, 0:n] / n; lum = lambda c: c @ [.3, .59, .11]; op = np.asarray(Image.open(g('opacity_color')).convert('RGBA')) / 255. if any('opacity_color' in f for f in os.listdir(d)) else None
-    if who in EYES:            # the iris is at the same place on everybody's sheet
-        r = np.hypot(x - .2620, y - .9310); k = ss(.0190, .0165, r)[..., None]; l = lum(h); lo, hi = np.percentile(l[r < .016], (4, 97)); h = h * (1 - k) + ramp(np.clip((l - lo) / (hi - lo), 0, 1), EYES[who]) * k
     if who == 'josie':         # fair hair goes auburn, wherever on the sheet it is
         dye = lambda c: ramp(np.clip((lum(c) - .26) / .64, 0, 1) ** 1.25, AUB); q = np.hypot((x - .5) / .205, (y - .375) / .243); k = ss(.97, 1.10, q) * ss(.34, .27, y); d_ = dye(h); d_ = d_ + (ramp(np.clip((lum(h) - .10) / .60, 0, 1) ** .75, AUB) - d_) * (ss(.97, 1.10, q) * ss(1.55, 1.25, q) * ss(.34, .27, y) * ss(.42, .26, lum(h)) * .8)[..., None]; z = np.load(f'{HERE}/src/josie_head.npz'); from PIL import ImageDraw; im = Image.new('L', (n, n)); dr = ImageDraw.Draw(im); [dr.polygon([(u * n, (1 - v) * n) for u, v in t], fill=255, outline=255) for t in z['UV'][z['kind'] == 4]]; from PIL import ImageFilter; k = np.maximum(k, np.asarray(im.filter(ImageFilter.MaxFilter(9))) / 255.); h = h * (1 - k[..., None]) + d_ * k[..., None]
         nk = (y > .575) & (y < .80) & (x > 0) & (x < 1); w_ = np.zeros((n, n)); ch = np.interp(x[0], (0, .13, .28, .36, .43, .49, .56, .64, .75, .87, 1), (.598, .601, .625, .650, .688, .715, .690, .655, .622, .604, .597)); w_ = ss(.016, .007, np.abs(y - ch)) + ss(1.25, .95, np.hypot((x - .492) / .034, (y - .750) / .042)); w_ = (np.clip(w_, 0, 1) * (y > .56))[..., None]     # and her necklace
         from scipy.ndimage import gaussian_filter as gf; keep = 1 - np.clip(w_ * 1.6, 0, 1); sig = .012 * n; fill = np.dstack([gf(h[..., c] * keep[..., 0], sig) for c in range(3)]) / np.maximum(gf(keep[..., 0], sig), 1e-4)[..., None]; h = h * (1 - w_) + fill * w_; lash = ((y > .92) & (x > .36) & (x < .58)) | ((y > .32) & (y < .52) & (x > .94)); op = op.copy(); op[..., :3] = np.where(lash[..., None], op[..., :3] * .5, dye(op[..., :3]))
-    if who == 'zach': q = ss(1.2, .8, np.hypot((x - .499) / .056, (y - .405) / .028))[..., None]; h = h * (1 - q * .62) + (lum(h)[..., None] * [1.26, .93, .82]) * q * .62
     if who == 'tess':          # her ponytail is redder than the rest of her
         lash = ((y > .92) & (x > .36) & (x < .58)) | ((y > .32) & (y < .52) & (x > .94)); op = op.copy(); l = lum(op[..., :3]); sat = np.ptp(op[..., :3], -1); lo, hi = np.percentile(l[(op[..., 3] > .5) & (sat > .12)], (3, 97)); op[..., :3] = np.where(lash[..., None], op[..., :3], ramp(np.clip((l - lo) / (hi - lo), 0, 1), BLOND) * .75 + op[..., :3] * .25)
-        rnd = np.random.default_rng(4); q = ss(1.15, .85, np.hypot((x - .499) / .052, (y - .405) / .026))[..., None]; h = h * (1 - q * .42) + (lum(h)[..., None] * [1.22, .90, .80]) * q * .42; fr = np.zeros((n, n))
-        for i in range(260):
-            s = -1 if i % 2 else 1; fx = .5 + s * abs(rnd.normal(.062, .045)); fy = .318 + rnd.normal(0, .026); r = rnd.uniform(.00055, .00125) * n; k = rnd.uniform(.12, .40); cx, cy = fx * n, fy * n; a0, a1, b0, b1 = int(cy - 6), int(cy + 7), int(cx - 6), int(cx + 7); yy, xx = np.mgrid[a0:a1, b0:b1]; fr[a0:a1, b0:b1] = np.maximum(fr[a0:a1, b0:b1], k * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))
-        fr *= 1 - ss(1.35, 1.0, np.hypot((np.abs(x - .5) - .0715) / .036, (y - .282) / .020)); fr *= 1 - ss(1.3, 1., np.hypot((x - .5) / .03, (y - .355) / .014)); h = h * (1 - fr[..., None] * [.42, .62, .72])
+    if who in brush.LOOK:      # and then the whole of it is painted over
+        from PIL import ImageDraw; z = np.load(f'{HERE}/src/{who}_head.npz'); im = Image.new('L', (n, n)); dr = ImageDraw.Draw(im); [dr.polygon([(u * n, (1 - v) * n) for u, v in t], fill=255, outline=255) for t in z['UV'][z['kind'] == 4]]; lash = ((y > .92) & (x > .36) & (x < .58)) | ((y > .32) & (y < .52) & (x > .94))
+        w, s = brush.wisps(z, brush.FIT, n) if who == 'josie' else np.zeros((2, n, n)); h = brush.sheet(who, h, np.asarray(im) > 0, np.maximum(w, ss(1.10, 1.16, np.hypot((x - .5) / .205, (y - .375) / .243)) * ss(.30, .24, y)) if who == 'josie' else w, s); op = brush.strands(who, op, lash)
     P = who[0] + '_'; sv = lambda a, nm, q=88: Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(TX + P + nm + '.webp', quality=q, method=6, exact=True); sv(h, 'face'); Image.open(g('head_normal')).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(TX + P + 'face_n.webp', quality=90, method=6)
     if op is not None:
         sv(op, 'strand')

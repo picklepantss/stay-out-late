@@ -1,4 +1,4 @@
-The heads of Josie, Tess, Zach and Dell are from the Microsoft Rocketbox avatar library, copyright (c) 2020 Microsoft, used under the MIT license (see vendor/licenses/rocketbox-LICENSE.txt); its face shapes were made by Matias Volonte and Fang Ma. Hair and eye colours, freckles and glasses were changed or added for this game.
+The heads of Josie, Tess, Zach and Dell are from the Microsoft Rocketbox avatar library, copyright (c) 2020 Microsoft, used under the MIT license (see vendor/licenses/rocketbox-LICENSE.txt); its face shapes were made by Matias Volonte and Fang Ma. For this game their skin, hair and eyes were painted over in code, their eyes made a little larger, and glasses added.
 Their bodies, hands and clothes start from the MakeHuman project's assets, released to the public domain (CC0 1.0).
 Much of how they stand, walk and move their hands comes from real people: motion capture data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
 

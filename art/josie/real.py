@@ -1,7 +1,7 @@
 """puts one of the heads in src/ (see rocket.py) on a body: the skin down to under the collar, eyes on their bones, a mouth, lashes, hair -> the same <who>.face as before"""
 import os, numpy as np
 from mathutils import Vector; from mathutils.bvhtree import BVHTree
-import head as HD_, paint
+import head as HD_, paint, brush
 from body import BF, BFT, BG, BT, BV, BONES
 HERE = os.path.dirname(os.path.abspath(__file__)); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # how big the head is on this body, and how it sits: right, back, up
@@ -14,10 +14,23 @@ def shade(o, bake, H, *a):
     at = me.color_attributes['Col']; c = np.empty(len(at.data) * 4, 'f4'); at.data.foreach_get('color', c); c = c.reshape(-1, 4); z = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', z); z = z.reshape(-1, 3)[:, 2] - H[2]; k = sm(-.055, -.10, z)
     if at.domain == 'CORNER': v = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', v); k = k[v]
     c[:, :3] = b0 * (1 + (c[:, :3] / np.maximum(b0, 1e-3) - 1) * k[:, None]); at.data.foreach_set('color', c.ravel())
+# how much bigger the eyes, how much smaller the nose, how much narrower the jaw
+STYLE = {'josie': (.13, .10, .08), 'tess': (.12, .08, .06), 'zach': (.10, .07, .05), 'dell': (.05, .0, .0)}
 class Head:
     def __init__(s, B, who, add, over):
         """over: [(corners, faces)...] of what is worn: the neck goes inside it"""
         s.B, s.who, s.P_, s.add = B, who, who[0] + '_', add; H = s.H = B.J['head']; z = np.load(f'{HERE}/src/{who}_head.npz'); k, mv = FIT[who]; X = z['X'].astype(float) * k + mv; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; S = dict(zip(z['names'].tolist(), z['S'].astype(float) * k)); s.eye = {S_: z['eye' + S_] * k + mv for S_ in 'LR'}; s.R = s.eye['r'] = float(z['r']) * k; s.X = S; s.parts = {}
+        # drawn, not measured: larger eyes, a smaller nose. what is near moves along, and so does everything it does
+        g, ns, jw = STYLE.get(who, (0, 0, 0))
+        def grow(c, k, a, b, sq=(1, .7, 1)):
+            f = k * sm(b, a, np.linalg.norm((X - c) * sq, axis=1))[:, None]; X[:] = X + (X - c) * f
+            for q in S: S[q] = S[q] * (1 + f)
+        for S_ in 'LR': grow(s.eye[S_], g, .0185, .046)
+        s.R = s.eye['r'] = s.R * (1 + g); m = (kind == 0); tip = X[np.unique(T[m])]; tip = tip[(np.abs(tip[:, 0]) < .004) & (tip[:, 2] > .03) & (tip[:, 2] < .08)]; tip = tip[tip[:, 1].argmin()]; grow(tip + [0, .016, 0], -ns, .013, .034); f = 1 - jw * sm(.045, .0, X[:, 2]) * sm(-.065, -.02, X[:, 2]) * sm(.02, -.04, X[:, 1]); X[:, 0] *= f
+        if who in STYLE:      # a shorter chin for the young ones; and no lower lashes hair by hair: those are painted
+            c = sm(.012, -.030, X[:, 2]) * sm(-.055, -.040, X[:, 2]) * sm(-.02, -.06, X[:, 1]); X[:, 2] += c * (0 if who == 'dell' else .0035); l = kind == 3; lo = np.array([X[t].mean(0)[2] < s.eye['L'][2] - .002 for t in T]); ok = ~(l & lo); T, UV, kind = T[ok], UV[ok], kind[ok]
+        if who == 'josie':    # her hair comes further down on her forehead
+            brush.lower(X, np.unique(T[kind >= 4]))
         s.hands()
         # under a collar, inside a shirt
         cl = [BVHTree.FromPolygons([Vector(x) for x in v - H], [list(map(int, q)) for q in f]) for v, f in over]; far = np.zeros(len(X), bool)
