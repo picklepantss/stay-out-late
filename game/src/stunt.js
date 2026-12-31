@@ -1,0 +1,29 @@
+// Something hard to do with a whole body: climbing, sitting down on an edge, falling, landing.
+// Hands and feet are put on real things and stay there; hips and back are drawn through the air between them; elbows and knees follow.
+// Everything is written down in the plan of the place: x, y on the ground, h up. y goes away from the street, she faces the street (-y).
+import * as THREE from 'three';
+const M = Math, cl = (x, a = 0, b = 1) => M.min(b, M.max(a, x)), ss = x => { x = cl(x); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, E = (x, y, z, o = 'YXZ') => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, o)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const FLAT = s => new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), s * 1.45).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -1.42));
+// a smooth line through [t, ...values], that never swings past a value it is meant to stop at
+function line(K) {
+  const n = K.length, w = K[0].length - 1, T = K.map(k => k[0]), m = K.map(() => new Array(w).fill(0)), d = [];
+  for (let i = 0; i < n - 1; i++) d.push(K[i + 1].slice(1).map((v, c) => (v - K[i][c + 1]) / (T[i + 1] - T[i])));
+  for (let i = 1; i < n - 1; i++) for (let c = 0; c < w; c++) { const a = d[i - 1][c], b = d[i][c]; if (a * b > 0) { const h0 = T[i] - T[i - 1], h1 = T[i + 1] - T[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0; m[i][c] = (w1 + w2) / (w1 / a + w2 / b); } }
+  return t => { if (t <= T[0]) return K[0].slice(1); if (t >= T[n - 1]) return K[n - 1].slice(1); let i = 0; while (t > T[i + 1]) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, u2 = u * u, u3 = u2 * u; return m[i].map((a, c) => (2 * u3 - 3 * u2 + 1) * K[i][c + 1] + (u3 - 2 * u2 + u) * h * a + (3 * u2 - 2 * u3) * K[i + 1][c + 1] + (u3 - u2) * h * m[i + 1][c]); };
+}
+// feet: { t, b: [x, y, h] under the ball of the foot, p: nose down, w: toes out, up: how high it is carried on the way here, rel: counted from her hips }
+const BALL = V(0, -.081, .105);
+function foot(K, s) {
+  return (t, hip) => { let i = 0; while (i < K.length - 1 && t > K[i + 1].t) i++; const a = K[i], b = K[M.min(i + 1, K.length - 1)], u = b === a ? 0 : cl((t - a.t) / (b.t - a.t)), e = b.lin ? u : ss(u), at = k => k.rel ? [k.b[0] + hip[0], k.b[1] + hip[1], k.b[2] + hip[2]] : k.b, A = at(a), B = at(b), p = mix(a.p || 0, b.p || 0, e), q = E(p, s * mix(a.w ?? .1, b.w ?? .1, e), 0), c = [0, 1, 2].map(j => mix(A[j], B[j], e)); c[2] += (b.up || 0) * M.sin(M.PI * M.pow(u, .85)); return { p: V(c[0], c[2], -c[1]).sub(BALL.clone().applyQuaternion(q)), q, toe: mix(a.toe || 0, b.toe || 0, e) }; };
+}
+// hands: { t, p: [x, y, h] of the wrist, k: how it lies there, w: how much of it (0: the arm hangs as it likes), up, rel, el: which way the elbow points }
+const HAND = { flat: s => FLAT(s), down: s => E(.19, 0, 0).multiply(FLAT(s)), back: s => E(-.19, s * 2.3, 0).multiply(FLAT(s)), jamb: s => E(-.2, 0, s * 3.0), sash: s => E(-2.6, s * .2, 0), free: null };
+function hand(K, s) {
+  return (t, hip) => { let i = 0; while (i < K.length - 1 && t > K[i + 1].t) i++; const a = K[i], b = K[M.min(i + 1, K.length - 1)], u = b === a ? 0 : cl((t - a.t) / (b.t - a.t)), e = ss(u), at = k => k.rel ? [k.p[0] + hip[0], k.p[1] + hip[1], k.p[2] + hip[2]] : k.p, A = at(a), B = at(b), c = [0, 1, 2].map(j => mix(A[j], B[j], e)); c[2] += (b.up || 0) * M.sin(M.PI * u); const qa = HAND[a.k || 'free'], qb = HAND[b.k || 'free'], el = k => k.el || [s * .75, -.45, -.55], x = el(a), y = el(b); return { p: V(c[0], c[2], -c[1]), qa: qa?.(s), qb: qb?.(s), e, w: mix(a.w ?? 1, b.w ?? 1, e), pole: V(...[0, 1, 2].map(j => mix(x[j], y[j], e))), grip: mix(a.g ?? (qa ? .18 : .7), b.g ?? (qb ? .18 : .7), e) }; };
+}
+export function stunt(d) {
+  const hip = line(d.hip), hr = line(d.hr), sp = line(d.sp), ch = line(d.ch), kn = line((d.kn || [[0, .16]]).map(k => k.length < 3 ? [...k, .15] : k)), hd = line(d.hd || [[0, 0, 0, 0]]), F = { L: foot(d.L, 1), R: foot(d.R, -1) }, H = { L: hand(d.hL, 1), R: hand(d.hR, -1) }, len = d.hip[d.hip.length - 1][0];
+  return { len, d, at(t, ox = 0) { const h = hip(t), [k, ku] = kn(t), o = { k: 1, h, hip: V(h[0] + ox, h[2], -h[1]), hr: E(...hr(t)), sp: E(...sp(t)), ch: E(...ch(t)), hd: hd(t) }; for (const [n, s] of [['L', 1], ['R', -1]]) { const f = o[n] = F[n](t, h), g = o['h' + n] = H[n](t, h); f.p.x += ox; g.p.x += ox; f.pole = V(s * k, ku, ku > .5 ? 1.6 - ku : 1); } return o; } };
+}
+// puts one moment of it on somebody. h0: how high her hips are when she stands
+export function wear(T, st, t, ox = 0, k = 1) { const o = st.at(t, ox), R = T.root; R.rotation.set(0, 0, 0); R.position.set(o.hip.x, o.hip.y - .845, o.hip.z); o.k = k; for (const v of [o.hip, o.L.p, o.R.p, o.hL.p, o.hR.p]) v.sub(R.position); T.st.stunt = o; return o; }
