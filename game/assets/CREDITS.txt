@@ -1,0 +1,5 @@
+The bodies, skin, eyes and clothes of Josie, Tess, Zach and Dell start from the MakeHuman project's assets, released to the public domain (CC0 1.0).
+Their features, expressions, hair, colours, backpack and bones were made for this game.
+Much of how they stand, walk and move their hands comes from real people: motion capture data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
+
+The voices are computer-made: Gemini 3.8 Flash TTS, directed line by line.

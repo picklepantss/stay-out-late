@@ -1,0 +1,786 @@
+{
+"|Dad still fills it up every June.": [
+0,
+2.39
+],
+"|Nobody in this family has fit in it since 1982.": [
+1,
+3.1
+],
+"|Tess and I swore a blood oath up there.": [
+2,
+3.02
+],
+"|It was ketchup. But we meant it.": [
+3,
+2.94
+],
+"|Bzzt. The sound of summer.": [
+4,
+3.16
+],
+"|Tigers, bottom of the ninth. He won't blink till it's over.": [
+5,
+4.42
+],
+"|…He looks kind of small from out here.": [
+6,
+2.9
+],
+"|Mom forgot the sheets again.": [
+7,
+2.34
+],
+"|Good. They smell like outside.": [
+8,
+3.03
+],
+"|Grandma's. Tess named them Cagney and Lacey.": [
+9,
+4.08
+],
+"|Hey, creep.": [
+10,
+0.87
+],
+"|…Wait. Was he always facing this way?": [
+11,
+3.37
+],
+"|Lights on, radio low, pillow under the blanket.": [
+12,
+4.3
+],
+"|As far as anyone knows, I am asleep.": [
+13,
+2.96
+],
+"|There are fries under that seat from before I was born.": [
+14,
+3.8
+],
+"|Mrs. Marlow leaves every single light on, all night.": [
+15,
+3.52
+],
+"|Mom says she's scared of the dark. I think she's waiting for somebody.": [
+16,
+5.13
+],
+"|The sign says OPEN. The door says closed Sundays. Dell says ask him tomorrow.": [
+17,
+6.14
+],
+"|I mailed one letter in this. I tried to fish it back out for an hour.": [
+18,
+5.24
+],
+"|Never got an answer, so. It worked, I guess.": [
+19,
+4.45
+],
+"|Left is school. Right is everywhere else.": [
+20,
+3.87
+],
+"|It squeaks. I oiled it Tuesday. I plan ahead.": [
+21,
+3.99
+],
+"|Okay. Nobody heard that.": [
+22,
+1.82
+],
+"|One more minute.": [
+23,
+0.94
+],
+"|I used to think if you went high enough, you could go all the way around.": [
+24,
+5.23
+],
+"|And come down somewhere else.": [
+25,
+1.73
+],
+"|…Is somebody back there?": [
+26,
+1.5
+],
+"|Who walks down the alley with a flashlight at ten at night?": [
+27,
+3.37
+],
+"|The alley goes all the way out to the old drive-in.": [
+28,
+3.0
+],
+"|Whoever it was, that's where they were headed.": [
+29,
+3.15
+],
+"|It closed when I was ten. Nobody goes there.": [
+30,
+3.56
+],
+"|…Walk. Walk like a normal person.": [
+31,
+2.29
+],
+"|Raccoon, Dad. It's a raccoon.": [
+32,
+2.57
+],
+"|Not yet. Tess said she'd call first.": [
+33,
+2.41
+],
+"|Okay. Quietly.": [
+34,
+1.25
+],
+"Josie|I'm here. Over.": [
+35,
+1.25
+],
+"Josie|Who is this? This is a secure line.": [
+36,
+3.01
+],
+"Josie|I'm in the yard. Dad's watching the game.": [
+37,
+2.94
+],
+"Josie|It's in my backpack.": [
+38,
+1.43
+],
+"Josie|No. You told me not to.": [
+39,
+1.96
+],
+"Josie|Maybe a little.": [
+40,
+1.82
+],
+"Josie|Over and out.": [
+41,
+1.39
+],
+"Tess|Josie. Josie, come in. Over.": [
+42,
+2.65
+],
+"Tess|Josie? Come in. Over.": [
+43,
+2.03
+],
+"Tess|You took forever. Are you out?": [
+44,
+2.24
+],
+"Tess|It's the only other person on earth with one of these, dummy.": [
+45,
+3.65
+],
+"Tess|Are you out?": [
+46,
+0.86
+],
+"Tess|Okay. Did you bring it?": [
+47,
+1.69
+],
+"Tess|…Did you look at it?": [
+48,
+1.57
+],
+"Tess|Good. …Thanks, Jo.": [
+49,
+3.09
+],
+"Tess|Then you know why I couldn't say it on the phone.": [
+50,
+2.55
+],
+"Tess|My house. Ten minutes. Don't knock. And don't let your dad hear the bike.": [
+51,
+3.87
+],
+"Dad|Jo? That you?": [
+52,
+1.82
+],
+"Dad|Hello?": [
+53,
+0.78
+],
+"|I could ride this with my eyes closed. I have. Once.": [
+54,
+5.63
+],
+"|At night the whole street looks like somebody forgot to turn it off.": [
+55,
+4.7
+],
+"|Light's on. She's awake.": [
+56,
+2.11
+],
+"|Tess's bike. She never locks it. Nobody would dare.": [
+57,
+4.94
+],
+"|Don't knock, she said. Her mom could hear a moth land.": [
+58,
+3.85
+],
+"|Her mom falls asleep with the TV on. Every night. It's like a night-light.": [
+59,
+5.43
+],
+"|We both used to fit.": [
+60,
+1.74
+],
+"|The flag's been broken since Tess backed her mom's car into it.": [
+61,
+3.33
+],
+"|She was eleven.": [
+62,
+1.65
+],
+"|Small ones. I learned that the hard way.": [
+63,
+2.91
+],
+"|…Gutter.": [
+64,
+1.19
+],
+"|Don't move. Don't even blink.": [
+65,
+2.63
+],
+"|Okay. Okay.": [
+66,
+2.8
+],
+"|There's a front door. She has never once used it.": [
+67,
+3.3
+],
+"Josie|It was a pebble.": [
+68,
+1.49
+],
+"Josie|Are you coming or not?": [
+69,
+1.44
+],
+"Josie|That was a rock. This is a pebble.": [
+70,
+2.59
+],
+"Josie|No.": [
+71,
+0.81
+],
+"Josie|Jump. I've got you.": [
+72,
+1.38
+],
+"Josie|You were falling on me.": [
+73,
+2.1
+],
+"Josie|You could've used the door.": [
+74,
+1.63
+],
+"Josie|It's right here.": [
+75,
+1.03
+],
+"Tess|Was that a rock?": [
+76,
+1.06
+],
+"Tess|You cracked my window in March with a pebble.": [
+77,
+3.26
+],
+"Tess|Shh. My mom just fell asleep. Hold on.": [
+78,
+2.35
+],
+"Tess|You're so dumb. Hold on.": [
+79,
+2.35
+],
+"Tess|Catch me.": [
+80,
+0.58
+],
+"Tess|Worst friend ever.": [
+81,
+1.9
+],
+"Tess|You're lying.": [
+82,
+1.57
+],
+"Tess|You moved!": [
+83,
+1.38
+],
+"Tess|Ow. …Okay. I'm fine.": [
+84,
+2.39
+],
+"Tess|The door's for people who aren't sneaking out.": [
+85,
+2.88
+],
+"Tess|Did you bring it?": [
+86,
+0.85
+],
+"Tess|Not here. Come on, get your bike.": [
+87,
+1.78
+],
+"Tess|What'd you tell your mom and dad?": [
+88,
+1.94
+],
+"Josie|I left a note. I'm at your house till Sunday.": [
+89,
+2.69
+],
+"Tess|I'm at your house till Sunday.": [
+90,
+2.44
+],
+"Josie|So nobody's anywhere.": [
+91,
+4.0
+],
+"Tess|Nobody's anywhere.": [
+92,
+1.59
+],
+"Tess|Race you to the streetlight.": [
+93,
+1.27
+],
+"Tess|I let you have that.": [
+94,
+2.58
+],
+"Josie|Sure you did.": [
+95,
+1.5
+],
+"Tess|Too slow.": [
+96,
+1.63
+],
+"Josie|I'm the one carrying the bag.": [
+97,
+2.47
+],
+"Tess|Okay. Nobody can see us here. Show me.": [
+98,
+2.6
+],
+"Josie|That's what I've been carrying around all week?": [
+99,
+2.56
+],
+"Josie|He looks worse at night.": [
+100,
+1.83
+],
+"Tess|Isn't he beautiful?": [
+101,
+2.32
+],
+"Josie|Somebody in drama club is going to notice.": [
+102,
+2.81
+],
+"Tess|There were two hooks on the wall, Jo.": [
+103,
+3.17
+],
+"Tess|The other one was already empty.": [
+104,
+2.32
+],
+"Tess|How do I look?": [
+105,
+1.48
+],
+"Josie|Like my aunt.": [
+106,
+1.17
+],
+"Tess|Your aunt's terrifying.": [
+107,
+1.83
+],
+"Josie|Take it off.": [
+108,
+1.29
+],
+"Josie|Tess. Seriously.": [
+109,
+1.82
+],
+"Tess|…Boo.": [
+110,
+1.39
+],
+"Josie|So are you going to tell me the plan?": [
+111,
+2.63
+],
+"Tess|Everybody we know is at Camp Loon Lake till Sunday.": [
+112,
+2.91
+],
+"Josie|Everybody but us. Paige crossed our names off.": [
+113,
+3.69
+],
+"Tess|With a ruler. She used a ruler, Jo.": [
+114,
+3.52
+],
+"Josie|So we're crashing it.": [
+115,
+1.18
+],
+"Tess|No. Nobody's ever going to know we were there.": [
+116,
+3.33
+],
+"Tess|They're just going to have a really, really weird weekend.": [
+117,
+4.56
+],
+"Tess|Come on. Zach's waiting.": [
+118,
+1.71
+],
+"Josie|You told Zach?": [
+119,
+2.02
+],
+"Tess|He has a rope.": [
+120,
+1.39
+],
+"Zach|And… cut. That was beautiful, you guys.": [
+121,
+4.31
+],
+"Tess|Were you filming us?": [
+122,
+1.34
+],
+"Zach|I film everything. When they find the tape, they'll want to know who we were.": [
+123,
+4.39
+],
+"Josie|When who finds it?": [
+124,
+1.31
+],
+"Zach|Whoever's left.": [
+125,
+1.7
+],
+"Tess|Zach. The stuff.": [
+126,
+1.68
+],
+"Zach|Rope. Flashlights. Six bags of marshmallows.": [
+127,
+3.86
+],
+"Josie|Why do we need six bags of marshmallows?": [
+128,
+3.31
+],
+"Tess|You'll see.": [
+129,
+0.73
+],
+"Zach|One problem. My batteries are dead, and Dell's closing.": [
+130,
+5.05
+],
+"Tess|Jo, he likes you. Go be charming.": [
+131,
+2.94
+],
+"Zach|Rule number one. Nobody ever says \"I'll be right back.\"": [
+132,
+3.78
+],
+"Josie|I'll be right back.": [
+133,
+0.75
+],
+"Zach|Why would you do that?": [
+134,
+1.47
+],
+"Josie|Where'd you get that shirt?": [
+135,
+1.17
+],
+"Zach|The old drive-in. There's a whole box of them just sitting there.": [
+136,
+3.12
+],
+"Tess|Tell him it's for school.": [
+137,
+1.5
+],
+"Josie|It's June.": [
+138,
+1.34
+],
+"Tess|Summer school.": [
+139,
+1.19
+],
+"|That is a lot of marshmallows.": [
+140,
+2.8
+],
+"|I left our gate open.": [
+141,
+1.91
+],
+"|If I go back now, Dad'll hear it. It's fine.": [
+142,
+4.97
+],
+"Dell|We're closed, Josie.": [
+143,
+1.72
+],
+"Josie|Your sign says open.": [
+144,
+1.82
+],
+"Dell|Sign's a liar.": [
+145,
+1.65
+],
+"Josie|We just need batteries. It's kind of an emergency.": [
+146,
+3.33
+],
+"Dell|Who's we?": [
+147,
+1.11
+],
+"Dell|And where are you three headed at this hour?": [
+148,
+2.53
+],
+"Josie|Just camping.": [
+149,
+1.11
+],
+"Dell|Camping where?": [
+150,
+2.15
+],
+"Josie|…Loon Lake.": [
+151,
+2.09
+],
+"Josie|Camp Loon Lake.": [
+152,
+2.14
+],
+"Dell|They should've left that place shut.": [
+153,
+2.3
+],
+"Josie|Why? What happened there?": [
+154,
+2.51
+],
+"Dell|You'd have been six.": [
+155,
+2.35
+],
+"Dell|Somebody thought it'd be funny.": [
+156,
+2.06
+],
+"Dell|Here. Take mine.": [
+157,
+1.67
+],
+"Josie|Don't you need it to get home?": [
+158,
+1.5
+],
+"Dell|I know what's waiting on my way. You don't.": [
+159,
+4.21
+],
+"Dell|You be home before dark.": [
+160,
+1.76
+],
+"Josie|Dell… it's already dark.": [
+161,
+2.72
+],
+"Dell|So it is.": [
+162,
+1.32
+],
+"Josie|Batteries.": [
+163,
+0.68
+],
+"Zach|You're a hero. What did he say?": [
+164,
+2.68
+],
+"Josie|He said be home before dark.": [
+165,
+3.41
+],
+"Zach|It is dark.": [
+166,
+1.2
+],
+"Josie|That's what I said.": [
+167,
+1.33
+],
+"Tess|Okay, creepy. Let's go before he calls your dad.": [
+168,
+3.39
+],
+"Zach|You guys know about the boy, right?": [
+169,
+1.63
+],
+"Tess|Zach.": [
+170,
+1.16
+],
+"Zach|I'm just saying. Same lake. Ten years ago this weekend.": [
+171,
+4.19
+],
+"Josie|What boy?": [
+172,
+0.64
+],
+"Zach|Some kids played a joke on him, out on the water. Everybody on the dock was laughing.": [
+173,
+5.47
+],
+"Zach|And they kept laughing. Because they thought he was joking too.": [
+174,
+4.29
+],
+"Tess|You made that up.": [
+175,
+1.34
+],
+"Zach|I wish I was that good.": [
+176,
+1.34
+],
+"Tess|Last one there sleeps by the door!": [
+177,
+1.92
+],
+"Zach|Hey! My chain's slipping! Go on, I'll be right ba… I'll catch up.": [
+178,
+4.65
+],
+"|I can't see either of them.": [
+179,
+1.71
+],
+"Josie|Tess?": [
+180,
+0.61
+],
+"Josie|Very funny, Tess.": [
+181,
+2.39
+],
+"Whisper|You left the gate open, Josie.": [
+182,
+2.23
+],
+"Tess|Why'd you stop?": [
+183,
+0.98
+],
+"Josie|Was that you? On the radio?": [
+184,
+2.54
+],
+"Tess|Jo. Mine's been off since my house.": [
+185,
+2.84
+],
+"Zach|What? …What'd I miss?": [
+186,
+2.56
+],
+"Josie|Nothing. Let's go.": [
+187,
+1.12
+],
+"Tess|You're shaking.": [
+188,
+0.86
+],
+"Josie|I'm cold.": [
+189,
+1.07
+],
+"Josie|Somebody's on our channel.": [
+190,
+1.51
+],
+"Zach|I thought there were only two of those.": [
+191,
+1.61
+],
+"Tess|There are.": [
+192,
+0.99
+],
+"Tess|Come on. We're almost there.": [
+193,
+2.32
+],
+"|I should've told them. It knew my name.": [
+194,
+3.67
+],
+"|I didn't tell them it knew my name.": [
+195,
+2.58
+]
+}

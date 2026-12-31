@@ -1,0 +1,2 @@
+# wk.sh out who 'gait' speed [yaw] : one whole step in 8 pictures, two gaits per row
+cd "$(dirname "$0")/.."; o=$1; w=$2; sp=$3; y=${4:-1.35}; shift 4; J=(); for g in "$@"; do for i in $(seq 0 7); do J+=("const c=S.C[0];S.only(c);if($i===0){c.gaits('$g');c.st.speed=$sp;S.step(1/30,50);} for(let k=0;k<80;k++){S.step(1/120,1);if(Math.abs(((c.phase-$i/8+1.5)%1)-.5)<.008)break;} S.full(c,$y,3.4,.86,30)"); done; done; COLS=8 node tests/studio.mjs $o $w ${W:-190} ${H:-330} "${J[@]}"

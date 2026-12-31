@@ -1,0 +1,18 @@
+<!doctype html><html><head><style>body{margin:0;background:#000}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head><body><canvas id="c"></canvas><script type="module">
+// a photo booth: the people of the game, its lamps, its film curve, and nothing else
+import * as THREE from 'three'; import { makeGirl } from './src/josie.js'; import { makePost } from './src/post.js'; import * as moves from './src/moves.js'; import { loadMouths } from './src/face.js';
+const Q = new URLSearchParams(location.search), who = (Q.get('who') || 'josie').split(','), V = (...a) => new THREE.Vector3(...a);
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .05, 60), post = makePost(r, { msaa: 4 }); scene.background = new THREE.Color(.10, .115, .12);
+const night = Q.has('night'); const W = { dim: night ? .45 : 1, lamps: [{ p: [1.6, -2.4, 2.9], e: night ? 60 : 26, c: [1, .62, .30] }, { p: [-2.6, -1.0, 2.6], e: 22, c: [.6, .75, 1] }, { p: [0, 5, 3.2], e: 14, c: [1, .7, .4] }], level: { lamp: () => true, indoors: () => false }, sampler: (x, z, o) => { o[0] = o[1] = o[2] = .10; return o; } };
+const flo = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: '#3b403c' })); flo.rotation.x = -Math.PI / 2; scene.add(flo);
+const C = []; for (const [i, n] of who.entries()) { const c = await makeGirl(scene, W, n, C[0] || null); c.name = n; c.st = { speed: 0, yawRate: 0 }; c.root.position.set(i * 1.1, 0, 0); c.stiff = i ? (n === 'tess' ? 1 : .4) : 1; C.push(c); }
+const size = (w, h) => { r.setSize(w, h); post.size(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }; post.u.fade.value = 1; post.u.ex.value = +(Q.get('ex') || 2.15);
+await loadMouths(); const S = window.S = { moves, C, scene, cam, r, post, THREE, V, W, size, step(dt = 1 / 30, n = 1) { for (let i = 0; i < n; i++) C.forEach((c, k) => { c.root.updateMatrixWorld(); c.update(dt, c.st); c.light(dt, 0); }); },
+  // a: turn about the head, r: how far, h: height above the eyes, f: lens
+  eye(p, w, d) { cam.fov = 24; cam.position.set(p.x + Math.sin(w) * d, p.y, p.z + Math.cos(w) * d); cam.lookAt(p); cam.updateProjectionMatrix(); },
+  head(c, a = 0, d = .95, h = .02, f = 24) { const p = c.b.head.getWorldPosition(V()); p.y += .045; const w = c.root.rotation.y + a; cam.fov = f; cam.position.set(p.x + Math.sin(w) * d, p.y + h, p.z + Math.cos(w) * d); cam.lookAt(p); cam.updateProjectionMatrix(); },
+  full(c, a = 0, d = 4.2, y = .86, f = 26) { const p = c.root.position; cam.fov = f; cam.position.set(p.x + Math.sin(a) * d, p.y + y + .25, p.z + Math.cos(a) * d); cam.lookAt(p.x, p.y + y, p.z); cam.updateProjectionMatrix(); },
+  only(c) { C.forEach(o => { o.root.visible = !c || o === c; o.blob.visible = o.root.visible; }); }, draw() { for (const c of C) c.root.updateMatrixWorld(true); post.render(scene, cam, 0); } };
+S.ready = true;
+</script></body></html>

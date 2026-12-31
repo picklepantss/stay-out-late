@@ -1,0 +1,2 @@
+# say.sh out who nr angle n step
+cd "$(dirname "$0")/.."; J=(); for i in $(seq 0 $(($5-1))); do J+=("const c=S.C[0];if($i===0){S.only(c);c.st.look=S.V(.3,c.P.head.y+.05,1.6);S.step(1/30,30);const A=await import('./src/acts.js'),F=await import('./src/face.js');c.act.say($3,A.direct($3,F.wordAt).own,5);S.step(1/60,20);}else S.step(1/60,Math.round($6*60));S.head(c,$4,.62,.0)"); done; COLS=${COLS:-6} node tests/studio.mjs $1 $2 320 360 "${J[@]}"

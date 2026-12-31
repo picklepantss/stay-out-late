@@ -1,0 +1,2 @@
+# mv.sh out who clip n [yaw]: a clip as a strip of n pictures
+cd "$(dirname "$0")/.."; o=$1; w=$2; shift 2; J=(); for spec in "$@"; do c=${spec%%:*}; r=${spec#*:}; IFS=, read n a <<< "$r"; for i in $(seq 1 $n); do J+=("const c=S.C[0];S.only(c);const M=S.moves;if($i===1){S.step(1/30,20);c.mover.g=null;c.mover.play('$c',{hold:true});}const L=M.lengthOf('$c');S.step(1/30,Math.round(L*30/($n+.3)));S.full(c,${a:-.5},3.4,.86,30)"); done; done; COLS=${COLS:-12} node tests/studio.mjs $o $w ${W:-150} ${H:-300} "${J[@]}"

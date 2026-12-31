@@ -1,0 +1,26 @@
+# keys and settings never belong here
+.env
+.env.*
+*.pem
+*.key
+
+# installed or made again by running something
+node_modules/
+__pycache__/
+*.pyc
+*.blend
+*.blend1
+*.pkl
+*.log
+
+# test pictures, trial renders and a test bench
+shots/
+art/preview/
+game/lab/
+
+# raw voice recordings; the finished ones are in game/assets/voice
+art/voice/takes/
+
+# not used by the game
+game/vendor/meshopt_decoder*.js
+game/vendor/licenses/meshoptimizer.txt
