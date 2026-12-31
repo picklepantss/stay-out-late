@@ -168,7 +168,7 @@ const FLAT = s => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0
 const HOLD = new THREE.Quaternion().setFromEuler(new THREE.Euler(-2.35, -.55, -.75, 'YXZ'));
 const RADIO = new THREE.Vector3(.034, -.066, .022);
 // who stands how; and how far their arms have to stay off their sides: standing, talking; how straight their back is: low, high
-const IDLES = { josie: ['w1', 'w2', 'w5', 'w6'], tess: ['w3', 'w1', 'w4', 'hip'], zach: ['w4', 'w2', 'w6', 'clasp'], dell: ['w4', 'w2'] }, SLIM = { josie: [-.06, -.06, -.01, 0, -.04], tess: [-.06, -.06, -.02, 0, -.04], zach: [-.04, -.03, .03, .04, -.03], dell: [-.03, .04, .06, .08, 0] }, GAITS = { josie: ['n1', 'r1'], tess: ['n3', 'r1'], zach: ['n5', 'r1'], dell: ['n8', 'r1'] };
+const IDLES = { josie: ['w1', 'w2', 'w5', 'w6'], tess: ['w3', 'w1', 'w4', 'hip'], zach: ['w4', 'w2', 'w6', 'clasp'], dell: ['w4', 'w2'] }, SLIM = { josie: [-.06, -.06, -.01, 0, -.04], tess: [-.06, -.06, -.02, 0, -.04], zach: [-.04, -.03, .03, .04, -.03], dell: [-.03, .04, .06, .08, 0] }, GAITS = { josie: ['n1', 'r1'], tess: ['n3', 'r1'], zach: ['n6', 'r1'], dell: ['n8', 'r1'] };
 // how far a lid hangs over the eye when nothing is going on, and how far the lower one comes up
 const REST = { josie: .12, tess: .13, zach: .08, dell: .06 }, LOW = { josie: .12, tess: .14, zach: .06, dell: 0 };
 // how far the top of a sleeve comes down, and in, when the arm hangs; how low the shoulders are carried

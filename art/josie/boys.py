@@ -87,9 +87,9 @@ if Z:
     v, W, f, u, fu, d = wear('male_casualsuit02'); hide |= d; lab = isles(f, len(v)); tt = lab == lab[v[:, 2].argmax()]; a_ = W[:, ARM].sum(1); neck = np.linalg.norm((v - B.J['neck'])[:, :2], axis=1) < .115; ok = tt[f[:, 0]] & ((a_[f].max(1) > .2) | (neck[f].any(1) & (v[f][..., 2].min(1) > B.J['neck'][2] - .13))); lv, lW, lf, lu, lfu = pick(v, W, f, u, fu, ok); ln = vn(lv, lf); lv = lv + ln * (.0015 + .003 * lW[:, ARM].sum(1))[:, None]
     arm_ = tW[:, ARM].sum(1); tv = hang(tv, tW, tf, 1.24, .03, .42, .006)
     for S, k in (('L', 1), ('R', -1)): m = np.clip(tW[:, arm(S, False)].sum(1), 0, 1); ax = B.J['farm' + S] - B.J['uarm' + S]; La = np.linalg.norm(ax); ax /= La; r_ = tv - B.J['uarm' + S]; t = r_ @ ax; rad = r_ - t[:, None] * ax; g = m * smo(.02, .16, t); tv += rad * (.22 * g)[:, None] + ax * (.050 * g)[:, None]        # sleeves for somebody bigger
-    WANT = .007 + .011 * smo(1.04, .94, tv[:, 2])
+    WANT = .007 + .017 * smo(1.06, .92, tv[:, 2])
     tv = off(tv, tf, (np.vstack([lv, jv]), np.vstack([lf, jf + len(lv)])), WANT, np.ones(len(tv), bool)); tv = soft(tv, tf, smo(1.36, 1.28, tv[:, 2]) * smo(.45, .2, tW[:, ARM].sum(1)), 7); tv = off(tv, tf, (np.vstack([lv, jv]), np.vstack([lf, jf + len(lv)])), .75 * WANT, np.ones(len(tv), bool))
-    lw = tW[:, LEG].sum(1); tW[:, LEG] *= .5; tW[:, bi('hips')] += lw * .5
+    lw = tW[:, LEG].sum(1); tW[:, LEG] *= .84; tW[:, bi('hips')] += lw * .16
     def tight(u, fu): k = np.unique(fu); a, b = u[k].min(0) - .004, u[k].max(0) + .004; return (u - a) / (b - a)          # no paint wasted on what nobody wears
     ju, lu, tu = tight(ju, jfu), tight(lu, lfu), tight(tu, tfu); N_ = 1024
     # cords
