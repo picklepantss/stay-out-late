@@ -1,9 +1,8 @@
 """puts one of the heads in src/ (see rocket.py) on a body: the skin down to under the collar, eyes on their bones, a mouth, lashes, hair -> the same <who>.face as before"""
-import os, numpy as np
+import os, json, numpy as np, bpy
 from mathutils import Vector; from mathutils.bvhtree import BVHTree
-import head as HD_, paint, brush
-from body import BF, BFT, BG, BT, BV, BONES
-HERE = os.path.dirname(os.path.abspath(__file__)); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+import brush
+HERE = os.path.dirname(os.path.abspath(__file__)); GA = os.path.abspath(HERE + '/../../game/assets') + '/'; HINGE = np.array([0, -.016, .004]); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # how big the head is on this body, and how it sits: right, back, up
 FIT = {'josie': (1.02, (0, 0, -.014)), 'tess': (1.02, (0, 0, -.012)), 'zach': (.97, (0, 0, -.010)), 'dell': (1.0, (0, 0, -.004))}
 LOOSE = ('hair', 'mane', 'lash', 'eyes', 'lens', 'frame', 'mouth')      # what throws no soft shade
@@ -16,9 +15,10 @@ def shade(o, bake, H, *a):
     c[:, :3] = b0 * (1 + (c[:, :3] / np.maximum(b0, 1e-3) - 1) * k[:, None]); at.data.foreach_set('color', c.ravel())
 # how much bigger the eyes, how much smaller the nose, how much narrower the jaw
 STYLE = {'josie': (.13, .10, .08), 'tess': (.12, .08, .06), 'zach': (.10, .07, .05), 'dell': (.05, .0, .0)}
+def normals(v, T): n = np.zeros_like(v); q = np.cross(v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]]); [np.add.at(n, T[:, i], q) for i in range(3)]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 class Head:
-    def __init__(s, B, who, add, over):
-        """over: [(corners, faces)...] of what is worn: the neck goes inside it"""
+    def __init__(s, B, who, add, over, rim=None):
+        """over: [(corners, faces)...] of what is worn: the neck goes inside it. rim: the upper edge of a collar, if it has one that lies close"""
         s.B, s.who, s.P_, s.add = B, who, who[0] + '_', add; H = s.H = B.J['head']; z = np.load(f'{HERE}/src/{who}_head.npz'); k, mv = FIT[who]; X = z['X'].astype(float) * k + mv; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; S = dict(zip(z['names'].tolist(), z['S'].astype(float) * k)); s.eye = {S_: z['eye' + S_] * k + mv for S_ in 'LR'}; s.R = s.eye['r'] = float(z['r']) * k; s.X = S; s.parts = {}
         # drawn, not measured: larger eyes, a smaller nose. what is near moves along, and so does everything it does
         g, ns, jw = STYLE.get(who, (0, 0, 0))
@@ -31,26 +31,33 @@ class Head:
             c = sm(.012, -.030, X[:, 2]) * sm(-.055, -.040, X[:, 2]) * sm(-.02, -.06, X[:, 1]); X[:, 2] += c * (0 if who == 'dell' else .0035); l = kind == 3; lo = np.array([X[t].mean(0)[2] < s.eye['L'][2] - .002 for t in T]); ok = ~(l & lo); T, UV, kind = T[ok], UV[ok], kind[ok]
         if who == 'josie':    # her hair comes further down on her forehead
             brush.lower(X, np.unique(T[kind >= 4]))
-        s.hands()
         # under a collar, inside a shirt
-        cl = [BVHTree.FromPolygons([Vector(x) for x in v - H], [list(map(int, q)) for q in f]) for v, f in over]; far = np.zeros(len(X), bool)
+        cl = [BVHTree.FromPolygons([Vector(x) for x in v - H], [list(map(int, q)) for q in f]) for v, f in over]; far = np.zeros(len(X), bool); dp = .006 if rim is None else .018      # when he turns his head his neck turns inside the collar: there has to be room
         for i in np.unique(T[kind == 0]):
-            p = X[i]; t = sm(-.060, -.085, p[2])
+            p = X[i]; t = sm(-.060, -.085, p[2]) if rim is None else (lambda e: sm(e + .001, e - .008, p[2]))(rim(np.arctan2(p[0], .018 - p[1])))
             if t <= 0: continue
             c = np.array([0, .018, p[2] - .02]); d = p - c; L = np.linalg.norm(d); d /= L; hit = [h[3] for h in (b.ray_cast(Vector(c), Vector(d), .5) for b in cl) if h[0] is not None]
-            if hit and min(hit) < L + .006: X[i] = c + d * (L + (min(hit) - .006 - L) * t); far[i] = L > min(hit) + .02 or p[2] < -.12
+            if hit and min(hit) < L + dp: X[i] = c + d * (L + (min(hit) - dp - L) * t); far[i] = L > min(hit) + .02 or p[2] < -.12
         for i in np.unique(T[kind == 0]):        # shoulders stay under the coat: nothing of them above it
             p = X[i]; t = sm(.050, .074, abs(p[0])) * sm(-.055, -.075, p[2]) * sm(-.050, -.022, p[1])
             if t <= 0: continue
             top = [h[0][2] for h in (b.ray_cast(Vector((p[0], p[1], .02)), Vector((0, 0, -1)), .6) for b in cl) if h[0] is not None]
             if top and p[2] > max(top) - .008: X[i, 2] += (max(top) - .008 - p[2]) * t
+        # behind, her neck ends inside the collar: nothing of it outside
+        cv = over[0][0] - H; ax = np.array([0, .018]); rc = np.linalg.norm(cv[:, :2] - ax, axis=1); q = (rc < .118) & (cv[:, 2] > -.22); cv, rc = cv[q], rc[q]; ac = np.arctan2(cv[:, 0], cv[:, 1] - .018); wrap = lambda a: np.abs((a + np.pi) % (2 * np.pi) - np.pi)
+        for i in np.unique(T[kind == 0]):
+            p = X[i]; a = np.arctan2(p[0], p[1] - .018)
+            if p[2] > -.060 or (wrap(a) > 1.9 and who != 'zach'): continue
+            m = wrap(ac - a) < .30; top = cv[m, 2].max() if m.any() else -9
+            if p[2] < top - .012: X[i, :2] = ax + (p[:2] - ax) * min(1, (rc[m & (np.abs(cv[:, 2] - p[2]) < .03)].min(initial=.075) - .008) / max(np.linalg.norm(p[:2] - ax), 1e-6)); far[i] |= p[2] < top - .045
         W = z['W']; nm = ['head', 'neck', 'chest', 'clavL', 'clavR', 'uarmL', 'uarmR']; W = np.c_[W[:, :3], W[:, 3:].sum(1) * 0]; W[:, 2] += z['W'][:, 3:].sum(1); W = W[:, :3]; nm = nm[:3]
         s.P = X[np.unique(T[kind == 0])]; fu = UV[kind == 0].reshape(-1, 2); fi = T[kind == 0].ravel(); q = np.hypot(fu[:, 0] - .243, fu[:, 1] - .690) < .022; e = X[fi[q]]; s.ear = np.array([np.abs(e[:, 0]).max(), np.median(e[:, 1]), e[:, 2].max()]); print('ear', s.ear.round(3))       # where glasses hang
         for n, ks, mat in (('skin', (0,), 'face'), ('mouth', (2,), 'mouth'), ('lash', (3,), 'lash'), ('mane', (4,), 'mane'), ('hair', (5,), 'strand'), ('eyes', (1,), 'ball')):
             q = np.isin(kind, ks)
             if n == 'skin': q &= ~far[T].all(1)
             if not q.any(): continue
-            t, uv = T[q], UV[q]; us, inv = np.unique(t, return_inverse=True); t = inv.reshape(-1, 3); v = X[us]; w = W[us]; F = [list(map(int, f)) for f in t]; FT = np.arange(len(t) * 3).reshape(-1, 3); nrm = HD_.normals(v, t); col = np.ones((len(v), 3)); bones = (nm, w)
+            t, uv = T[q], UV[q]; us, inv = np.unique(t, return_inverse=True); t = inv.reshape(-1, 3); v = X[us]; w = W[us]; F = [list(map(int, f)) for f in t]; FT = np.arange(len(t) * 3).reshape(-1, 3); nrm = normals(v, t); col = np.ones((len(v), 3)); bones = (nm, w)
+            if n == 'mane': g_ = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].ravel(); a_ = np.zeros((g_.max() + 1, 3)); np.add.at(a_, g_, nrm); nrm = (a_ / (np.linalg.norm(a_, axis=1, keepdims=True) + 1e-9))[g_]      # one light over all its pieces
             if n == 'skin' and who != 'dell': col = col * (1 - (.62 if who == 'josie' else .30) * sm(-.02, .045, v[:, 1]) * sm(.05, -.03, v[:, 2]))[:, None]      # it is dark under all that hair
             if n == 'eyes': l = v[:, 0] > 0; bones = (['eyeL', 'eyeR'], np.c_[l, ~l].astype(float))
             if n == 'mouth': col = np.repeat(np.clip(sm(.036, .005, v[:, 1] - v[:, 1].min()) ** 1.7, .010, 1)[:, None], 3, 1)     # it gets dark further in
@@ -63,9 +70,26 @@ class Head:
                         if g[0] is None: continue
                         c, m = np.array(g[0]), np.array(g[1]); m = m * np.sign(m @ (c - [0, .0, c[2]]) + 1e-9); e = (v[i] - c) @ m
                         if e < .006: v[i] += m * (.006 - e)
-            HD_.Head.mesh(s, n, v + H, F, uv.reshape(-1, 2), FT, bones, s.P_ + mat, col, nrm if n != 'hair' else None)
+            s.mesh( n, v + H, F, uv.reshape(-1, 2), FT, bones, s.P_ + mat, col, nrm if n != 'hair' else None)
             if n in ('skin', 'mouth', 'lash'):
-                d = {a: b[us] for a, b in S.items() if np.abs(b[us]).max() > 1e-4}; s.parts[n] = (len(v), d, {a: HD_.normals(v + b, t) - nrm for a, b in d.items()})
-    def hands(s):
-        B = s.B; bf, bt = BF[BG['body']], BFT[BG['body']]; uv2, hit = paint.where(BT); lost = ~hit[bt].all(1); uv2 = np.vstack([HD_.warp(uv2), [.87, .90]]); low = B.v[bf][..., 2].max(1) < 1.1; q = low & ~lost; s.add('hands', B.v, bf[q], uv2, bt[q], (BONES, B.W), s.P_ + 'skin')
-    save = HD_.Head.save
+                d = {a: b[us] for a, b in S.items() if np.abs(b[us]).max() > 1e-4}; s.parts[n] = (len(v), d, {a: normals(v + b, t) - nrm for a, b in d.items()})
+    def mesh(s, n, v, F, uv, FT, W, mat, col, nrm=None):
+        """like add(), for any faces, and with every corner numbered"""
+        used = np.unique(np.concatenate([np.asarray(f) for f in F])); inv = np.full(len(v), -1); inv[used] = np.arange(len(used)); me = bpy.data.meshes.new(n); me.from_pydata(v[used].tolist(), [], [[int(inv[i]) for i in f] for f in F]); o = bpy.data.objects.new(n, me); bpy.context.collection.objects.link(o); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv[np.concatenate([np.asarray(t) for t in FT])].astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+        m = bpy.data.materials.get(mat) or bpy.data.materials.new(mat); m.use_nodes = True; me.materials.append(m); at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', np.c_[np.broadcast_to(col, (len(v), 3))[used], np.ones(len(used))].astype(np.float32).ravel()); me.color_attributes.active_color = at; me.color_attributes.render_color_index = 0; a = me.attributes.new('_SID', 'FLOAT', 'POINT'); a.data.foreach_set('value', used.astype(np.float32))
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']
+        if not b.inputs['Base Color'].links: q = nt.nodes.new('ShaderNodeAttribute'); q.attribute_name = 'Col'; nt.links.new(q.outputs[0], b.inputs['Base Color'])
+        for k, bn in enumerate(W[0]):
+            w = W[1][used, k]; i = np.nonzero(w > .015)[0]
+            if len(i): g = o.vertex_groups.new(name=bn); [g.add([int(x)], float(w[x]), 'REPLACE') for x in i]
+        if nrm is not None: me.normals_split_custom_set_from_vertices(nrm[used].tolist())
+        s.add.link(o); print(f'{n:8} {len(used)} corners, {sum(len(p.vertices) - 2 for p in me.polygons)} tris'); return o
+    def save(s):
+        """who.face: how long the notes are, the notes (json), then for every shape: which corners, how far (2 thousandths of a mm), and how their light turns"""
+        g3 = lambda a: np.c_[a[:, 0], a[:, 2], -a[:, 1]]; blob = bytearray(); info = {'q': 2e-6, 'parts': {}, 'eye': {S: np.round(g3((s.H + s.eye[S])[None])[0], 5).tolist() for S in 'LR'}, 'r': round(float(s.R), 5)}
+        for p, (n, X, N) in s.parts.items():
+            e = info['parts'][p] = {'n': int(n), 's': {}}
+            for k, d in X.items():
+                d, m = g3(d), g3(N[k]); i = np.nonzero((np.abs(d).max(1) > 1.2e-5) | (np.abs(m).max(1) > .02))[0]; e['s'][k] = [len(blob), len(i)]; blob += i.astype('<u2').tobytes() + np.clip(np.round(d[i] / 2e-6), -32767, 32767).astype('<i2').tobytes() + np.clip(np.round(m[i] * 63), -127, 127).astype('i1').tobytes()
+                if len(blob) % 2: blob += b'\0'
+        j = json.dumps(info, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); open(GA + s.who + '.face', 'wb').write(np.uint32(len(j)).tobytes() + j + bytes(blob)); print('face', round((4 + len(j) + len(blob)) / 1000), 'KB,', len(s.X), 'shapes')

@@ -98,7 +98,8 @@ def sheet(who, h, piece, line, under):
     top = scalp(who, h); own = who in EDGE or who == 'zach'; a = np.maximum(gf(piece.astype(float), 1.), top); L = lum(h); n = h.shape[0]; y, x = np.mgrid[0:n, 0:n] / n
     b, m = skin(h, LOOK[who], a if own else None); band = (gf(L, 4) < .14) & (a > .5) & (((np.abs(x - .5) > .39) & (y < .20)) | (y > .6)) if who == 'tess' else np.zeros((n, n), bool); hm = (a > .6) & ~band; t = hair(L, hm, RIBBON[who]); band = gf(band.astype(float), 2.)[..., None]; t = t * (1 - band) + (h * .8 + .012) * band
     root = hx(RIBBON[who][2][1]) * .92; o = h.copy(); s = line[..., None]
-    if own: sk = (y < (.70 if who != 'zach' else .80)) & ((y < .60) | (np.abs(x - .5) < .36)) & (gf(L, 3) > .16) | (top > .01)
+    low = (np.abs(x - .5) < .20) & (y < .86) & ((x < .678 - (y - .722) * 1.24) | (who != 'tess'))      # the foot of the neck
+    if own: sk = ((y < .70) | low) & ((y < .60) | (np.abs(x - .5) < .36)) & (gf(L, 3) > .16) | (top > .01)
     else: sk = np.clip((lum(gf(h, (3, 3, 0))) > .16) * (y > .11) + (line > 0), 0, 1).astype(bool) & ~piece
     o = np.where(sk[..., None], b, o)
     o = o * (1 - (under * .38)[..., None]) + o * hx(LOOK[who]['shade']) * (under * .38)[..., None]

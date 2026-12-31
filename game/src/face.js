@@ -70,7 +70,7 @@ export class Actor {
   feel(m, k = 1) { if (!E[m]) m = 'rest'; if (m !== this.mood || M.abs(k - this.k) > .2) { this.age = 0; if (M.random() < .55 && this.bp < 0) this.bt = M.min(this.bt, rnd(0, .18)); } this.mood = m; this.k = k; }
   // n: which recording, at: how far it has got. cues: [[seconds, what, how much]]
   say(n, cues, len) { this.line = { n, t: 0, tr: track(n), len, b: 0 }; this.cues = cues || []; this.ci = 0; }
-  hush() { this.line = null; this.cues = []; }
+  hush() { this.line = null; this.cues = []; this.muse = false; }
   // how somebody takes what is being said to them
   react(cues) { this.take = cues.map(c => [c[0], c[1], c[2]]); this.tt = 0; }
   blink(k = 1) { if (this.bp < 0) { this.bp = 0; this.bk = k; } }

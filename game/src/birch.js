@@ -8,13 +8,13 @@ const BOX = [[1.4, 10.6, 15, 24], [1.5, 4.12, 12.66, 12.86], [6.08, 10.5, 12.66,
 export const keep = c => CIR.push(c);
 const CARS = [[-94, -2.5], [-49, 2.5]];
 export const BIRCH = { name: 'birch', rect: [-140, -34, 176, 68], lamp: () => true, lines: false, CARS,
-  ground: (x, z) => { const y = -z, a = Math.abs(y); if (a < 3.62) return -.075; if (a < 3.82) return x > 11.4 && x < 14.8 && y > 0 ? 0 : .045; if (inb(x, y, 1.5, 10.5, 12.6, 15)) return .32; if (inb(x, y, 4.35, 5.85, 12, 12.6)) return y > 12.3 ? .24 : .14; if (a > 5.4 && a < 6.8) return .04; return a > 7.2 ? .035 * Math.sin(x * .31 + 1) * Math.sin(y * .43) * cl((a - 7.2) / 2, 0, 1) : 0; },
+  ground: (x, z) => { const y = -z, a = Math.abs(y); if (a < 3.62) return -.075; if (a < 3.82) return x > 11.4 && x < 14.8 && y > 0 ? 0 : .045; if (inb(x, y, 1.5, 10.5, 12.599, 15)) return .32; if (inb(x, y, 4.35, 5.85, 11.99, 12.6)) return y > 12.3 ? .245 : .14; if (inb(x, y, 4.57, 5.64, 7.02, 11.77)) return .025; if (a > 5.4 && a < 6.8) return .04; return a > 7.2 ? .035 * Math.sin(x * .31 + 1) * Math.sin(y * .43) * cl((a - 7.2) / 2, 0, 1) : 0; },
   indoors: (l, p) => l.z < -15.05 && l.y > 2.9 && p.z > -15 && Math.abs(p.x - 3.6) > 1.8,
   hard: (x, y) => Math.abs(y) < 3.8 || Math.abs(Math.abs(y) - 6.1) < .72 || inb(x, y, 1.5, 10.5, 12, 15),
   show: (p, W) => { W.lawn.visible = p.x > -42; W.grass.visible = p.x < 3 || p.z < -11 && p.x < 5; }, wet: p => p.y < 4 && Math.abs(p.z) < 9,
   solve: p => { for (let i = 0; i < 3; i++) { p.x = cl(p.x, -3.9, 16.2); p.y = cl(p.y, -3.3, 18.2); keepOut(p, BOX, CIR); } return p; },
   blocked: (x, y, h) => h < 7 && inb(x, y, 1.3, 10.7, 14.9, 24) || h > 2.35 && h < 3.35 && inb(x, y, 1.3, 10.7, 12.2, 15) || h < 1.6 && inb(x, y, 12.3, 14.3, 10.7, 16.2) || h < 1.8 && (inb(x, y, -9, -5.4, 7.6, 24) || inb(x, y, 16.4, 18, 9, 20) || y > 18.4) || h < 4.5 && Math.hypot(x + 1.6, y - 10.4) < .45 };
-const FILES = ['birch.glb', 'birch_near.webp', 'birch_far.webp', 'birch_row.webp', 'birch_ground.webp', 'birch_mask.webp', 'birch_lamps.json', 'bike.glb', 'tess.glb', 'tess.face', ...['coat', 'coat_n', 'face', 'face_n', 'strand', 'shoes', 'skin', 'tee', 'tee_n'].map(n => `tex/t_${n}.webp`)];
+const FILES = ['birch.glb', 'birch_near.webp', 'birch_far.webp', 'birch_row.webp', 'birch_ground.webp', 'birch_mask.webp', 'birch_lamps.json', 'bike.glb', 'tess.glb', 'tess.face', ...['coat', 'coat_n', 'face', 'face_n', 'strand', 'skin', 'tee', 'tee_n'].map(n => `tex/t_${n}.webp`)];
 // asks for everything ahead of time, one thing after another, so that the ride can start without a wait
 export async function prefetch() { for (const f of FILES) { try { await (await fetch('assets/' + f)).arrayBuffer(); } catch { } } }
 export async function buildBirch(world, q) {

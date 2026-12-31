@@ -3,8 +3,6 @@ import { $ } from './ui.js';
 import { gate } from './player.js';
 import { prefetch } from './birch.js';
 import { direct } from './acts.js'; import { wordAt } from './face.js';
-// small things people do with their hands while they talk
-const SMALL = { Josie: ['a10', 'c1', 'a8', 'a9', 'b7'], Tess: ['a9', 'talk2', 'a10', 'b9', 'a8'], Zach: ['a5', 'b5', 'a4', 'b9', 'teach', 'a9'], Dell: ['a10', 'c1'] };
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 export function makeStory(G) {
   const { P, J, ui, I, S, W } = G, st = G.st = { step: 'title', called: false, looked: null, seen: {}, dad: 0, beam: 0 };
@@ -36,9 +34,8 @@ export function makeStory(G) {
   const say = (who, tx, dur) => { const d = S.speak(who, tx); ui.say(who, tx, d ? Math.max(1.4, d + .5) : dur); act(who, tx, d); return d; };
   // everybody plays their part in it: the one who says it, and the ones who hear it
   function act(who, tx, d) {
-    const v = S.list?.[who + '|' + tx]; for (const c of [J, ...G.cast]) c.act?.hush(); if (!v) return; const n = v[0], len = d || v[1], cue = direct(n, wordAt), me = !who ? J : who === 'Josie' ? J : G.cast.find(c => c.name === who && c.root.visible); if (me) { if (who) me.act.say(n, cue.own, len); else me.act.react(cue.own); }
+    const v = S.list?.[who + '|' + tx]; for (const c of [J, ...G.cast]) c.act?.hush(); if (!v) return; const n = v[0], len = d || v[1], cue = direct(n, wordAt), me = !who ? J : who === 'Josie' ? J : G.cast.find(c => c.name === who && c.root.visible); if (me) { if (who) me.act.say(n, cue.own, len); else { me.act.react(cue.own); me.act.muse = true; } }
     for (const k in cue.other) { const c = k === 'Josie' ? J : G.cast.find(c => c.name === k); if (c && c !== me) c.act.react(cue.other[k]); }
-    if (me && who && !cue.own.some(c => c[1] === 'g') && len > 1.3 && Math.random() < .55) me.act.cues.push([Math.random() * .3 + .1, 'g', SMALL[who]?.[Math.random() * SMALL[who].length | 0] || 'a10', { k: .3 + Math.random() * .25 }]), me.act.cues.sort((a, b) => a[0] - b[0]);
   }
   ui.onhush = () => S.quiet();
   G.say = say;

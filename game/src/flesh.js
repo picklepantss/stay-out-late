@@ -40,14 +40,17 @@ function headpiece(o, J, who, jobs, n) {
     s.fragmentShader = f.replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition), nn=normalize(normal); float f=pow(1.-clamp(dot(nn,vv),0.,1.),3.); ${FILL} ${glow} }\n#include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'k' + n; return m;
 }
+// what is worn underneath stays underneath: for the eye it lies a finger's breadth further away than it is (metres; position is the place on the untouched body)
+const LAYER = { jeans: '-.016*smoothstep(.50,.66,position.y)', tee: '-.007', hem: '-.007', sleeves: '-.006', shoes: '-.007*smoothstep(.055,.095,position.y)', canvas: '.005', apron: '.006' };
 export function material(o, J, who, jobs) {
-  const file = o.material.name, n = file.replace(/^._/, 'j_'); if (SHEET[n]) return headpiece(o, J, who, jobs, n); const skin = n === 'j_skin', cloth = n === 'j_coat' || n === 'j_tee', m = new THREE.MeshLambertMaterial({ vertexColors: true, side: n === 'j_coat' || n === 'canvas' ? 2 : 0 });
+  const file = o.material.name, n = file.replace(/^._/, 'j_'); if (SHEET[n]) return headpiece(o, J, who, jobs, n); const skin = n === 'j_skin', cloth = n === 'j_coat' || n === 'j_tee', m = new THREE.MeshLambertMaterial({ vertexColors: true, side: n === 'j_coat' || n === 'canvas' ? 2 : 0 }), lay = LAYER[o.name.split(/[._]/)[0]] || '';
   m.color.setScalar(GAIN[n] || 1); if (skin && who === 'dell') m.color.multiply(new THREE.Color(.90, 1.02, 1.18));
   jobs.push(tex('assets/tex/' + file + '.webp', true, n === 'canvas' || n === 'metal').then(t => { m.map = t; m.needsUpdate = true; })); if (cloth) jobs.push(tex('assets/tex/' + file + '_n.webp', false, false).then(t => { m.normalMap = t; m.normalScale.setScalar(n === 'j_tee' ? 1.5 : .9); m.needsUpdate = true; }));
   const u = { uRim: J.rim, uWarm: { value: V3(...(WARM[who] || [.24, .185, .160])) } };
   m.onBeforeCompile = s => {
+    if (lay) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-(${lay})/max(.1,length(mvPosition.xyz))),1.); gl_Position.z=q.z/q.w*gl_Position.w; }`);
     Object.assign(s.uniforms, u); let f = 'uniform vec3 uRim,uWarm;\n' + s.fragmentShader, glow = 'outgoingLight+=uRim*f*(.09+diffuseColor.rgb*1.15);';
     if (skin) { f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, WRAP)); glow = 'float sp=pow(clamp(dot(normalize(vv+vec3(-.25,.85,.3)),nn),0.,1.),22.); outgoingLight+=uRim*smoothstep(.05,.25,diffuseColor.g)*(sp*.55+f*(.25+diffuseColor.rgb));'; }
     s.fragmentShader = f.replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition), nn=normalize(normal); float f=pow(1.-clamp(dot(nn,vv),0.,1.),3.); ${FILL} ${glow} }\n#include <opaque_fragment>`);
-  }; m.customProgramCacheKey = () => 'j' + (skin ? 's' : 'c'); return m;
+  }; m.customProgramCacheKey = () => 'j' + (skin ? 's' : 'c') + lay; return m;
 }

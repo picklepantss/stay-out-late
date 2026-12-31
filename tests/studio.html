@@ -13,6 +13,8 @@ await loadMouths(); const S = window.S = { moves, C, scene, cam, r, post, THREE,
   eye(p, w, d) { cam.fov = 24; cam.position.set(p.x + Math.sin(w) * d, p.y, p.z + Math.cos(w) * d); cam.lookAt(p); cam.updateProjectionMatrix(); },
   head(c, a = 0, d = .95, h = .02, f = 24) { const p = c.b.head.getWorldPosition(V()); p.y += .045; const w = c.root.rotation.y + a; cam.fov = f; cam.position.set(p.x + Math.sin(w) * d, p.y + h, p.z + Math.cos(w) * d); cam.lookAt(p); cam.updateProjectionMatrix(); },
   full(c, a = 0, d = 4.2, y = .86, f = 26) { const p = c.root.position; cam.fov = f; cam.position.set(p.x + Math.sin(a) * d, p.y + y + .25, p.z + Math.cos(a) * d); cam.lookAt(p.x, p.y + y, p.z); cam.updateProjectionMatrix(); },
+  // really walks: n moments, at v metres a second (getting there as the game does), turning w a second
+  go(c, n, v = 0, w = 0, dt = 1 / 30, each) { const R = c.root; for (let i = 0; i < n; i++) { const o = c.st.speed; c.st.speed = o + (v - o) * (1 - Math.exp(-(v > o ? 5.5 : 6) * dt)); if (c.st.speed < .04 && !v) c.st.speed = 0; c.st.accel = (c.st.speed - o) / dt; c.st.yawRate = (c.st.yawRate || 0) + (w - (c.st.yawRate || 0)) * (1 - Math.exp(-14 * dt)); R.rotation.y += c.st.yawRate * dt; R.position.x += Math.sin(R.rotation.y) * c.st.speed * dt; R.position.z += Math.cos(R.rotation.y) * c.st.speed * dt; R.updateMatrixWorld(); c.update(dt, c.st); c.light(dt, 0); each?.(i); } },
   only(c) { C.forEach(o => { o.root.visible = !c || o === c; o.blob.visible = o.root.visible; }); }, draw() { for (const c of C) c.root.updateMatrixWorld(true); post.render(scene, cam, 0); } };
 S.ready = true;
 </script></body></html>
