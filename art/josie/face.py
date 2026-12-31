@@ -67,7 +67,7 @@ def shapes(B, eye=None):
     two('frown', ease(u('mouth-depression'), 1)); two('stretch', ease(u('mouth-depression-retraction'), 1)); two('upper', ease(u('mouth-elevation'), 1) * .9); two('dimple', ease(re, 1) * .9 + V(0, .0022, .0004) * g(.026, -.092, -.026, .008)[:, None])
     X['pucker'] = ease(u('mouth-pursing'), 1); X['funnel'] = ease(u('mouth-protusion'), 1) * .9; X['pout'] = ease(u('mouth-eversion'), 1); X['part'] = u('mouth-parling'); X['press'] = ease(u('mouth-compression'), 1)
     # lips rolled in (m, b, p), lower lip under the teeth (f, v), lower lip down
-    seam = -.0268; red = np.clip(1 - np.abs(z - seam) / .0115, 0, 1) * (ax < .026) * (y < -.0925) * sm(.027, .017, ax); lowr = (lo > .3) & (up < .3); X['roll'] = ease(V(0, .0042 * red, np.where(lowr, .0016, -.0018) * red), 1); lr_ = np.where(lowr, 1, 0) * sm(-.0425, -.029, z) * sm(.024, .012, ax) * (y < -.095); X['fv'] = ease(V(0, .0050 * lr_, .0040 * lr_), 1) + ease(u('mouth-parling'), 1) * np.where(lowr, 0., .9)[:, None]
+    seam = lipline(B)[0]; red = np.clip(1 - np.abs(z - seam) / .0115, 0, 1) * (ax < .026) * (y < -.0925) * sm(.027, .017, ax); lowr = (lo > .3) & (up < .3); X['roll'] = ease(V(0, .0030 * red, np.where(lowr, .0016, -.0018) * red), 1); lr_ = np.where(lowr, 1, 0) * sm(-.0425, -.029, z) * sm(.024, .012, ax) * (y < -.095); X['fv'] = ease(V(0, .0050 * lr_, .0040 * lr_), 1) + ease(u('mouth-parling'), 1) * np.where(lowr, 0., .9)[:, None]
     lw = np.where(lowr, 1, 0) * sm(-.050, -.030, z) * sm(.026, .010, ax) * (y < -.09); X['lower'] = ease(V(0, -.0012 * lw, -.0058 * lw), 2)
     X['shrug'] = ease(V(0, -.0016 * lw, .0042 * np.where(lowr, 1, 0) * sm(-.062, -.045, z) * sm(.034, .008, ax) * (y < -.08)), 2) + ease(V(0, -.001 * up, .0030 * up * sm(.026, .010, ax) * sm(-.004, -.018, z)) * (y < -.09)[:, None], 1)
     rg = np.clip(up + lo, 0, 1) * sm(-.066, -.045, z) * sm(.05, .02, ax) * (y < -.07); X['shift'] = ease(V(.0055 * rg, .0008 * rg * sx, 0), 3); X['puff'] = ease(V(sx * .0085, -.0045, 0) * (g(.040, -.080, -.018, .020) * face_)[:, None], 2)
@@ -107,10 +107,17 @@ def lids(P, X, eye, r, T=None):
             print('lid', S, 'gain', round(float(g), 2), 'still open', seen)
         d = X['blink' + S] = end(g) - P; a, b = P[m] - c, P[m] + d[m] - c; h = (a + b) / 2; ra = np.maximum((np.linalg.norm(a, axis=1) + np.linalg.norm(b, axis=1)) / 2, R * np.clip(np.linalg.norm(d[m], axis=1) / .004, 0, 1)); k = np.linalg.norm(h, axis=1); e = np.zeros_like(P); e[m] = h / k[:, None] * np.maximum(ra - k, 0)[:, None]; out['mid' + S] = e
     return out
+def lipline(B):
+    """where the lips meet, and how far out they stand. seen from the front"""
+    from mathutils.bvhtree import BVHTree; from mathutils import Vector; P = B.v - B.J['head']; F = BF[BG['body']]; F = F[(np.abs(P[F].mean(1)[:, 0]) < .03) & (P[F].mean(1)[:, 1] < -.06)]; t = BVHTree.FromPolygons([Vector(p) for p in P], [list(map(int, f)) for f in F]); zs = np.arange(-.046, -.012, .0003); ys = np.array([(lambda h: h[1] if h is not None else np.nan)(t.ray_cast(Vector((.0012, -.2, z)), Vector((0, 1, 0)), .2)[0]) for z in zs])
+    pk = [i for i in range(3, len(ys) - 3) if ys[i] == np.nanmin(ys[i - 3:i + 4])]; print('lips', [(round(float(zs[i]), 4), round(float(ys[i]), 4)) for i in pk]); pk = sorted(sorted(pk, key=lambda i: ys[i])[:2]); m = pk[0] + int(np.nanargmax(ys[pk[0]:pk[1] + 1])); return zs[m], ys[pk].mean()
+def teethpart(f, n):
+    """which piece each corner belongs to"""
+    from scipy.sparse.csgraph import connected_components; e = np.concatenate([f[:, [i, (i + 1) % 4]] for i in range(4)]); return connected_components(sp.coo_matrix((np.ones(len(e)), e.T), shape=(n,) * 2), False)[1]
 def teethlow(v, f):
     """1 for what sits in the lower jaw"""
     from scipy.sparse.csgraph import connected_components; e = np.concatenate([f[:, [i, (i + 1) % 4]] for i in range(4)]); l = connected_components(sp.coo_matrix((np.ones(len(e)), e.T), shape=(len(v),) * 2), False)[1]; mz = np.array([v[l == c, 2].mean() for c in range(l.max() + 1)]); return (mz < (mz.min() + mz.max()) / 2)[l].astype(float)
 
-def shut(B):
+def shut(B, raw=False):
     """at rest the lips of the open head stand a hair apart. these meet"""
-    P = B.v - B.J['head']; x, y, z = P.T; ax = np.abs(x); lo = np.clip(rw('oris01', 'oris07.L', 'oris07.R') + rw('jaw'), 0, 1); up = np.clip(rw('oris03.L', 'oris03.R', 'oris05'), 0, 1); seam = -.0266; k = np.clip(1 - np.abs(z - seam) / .0062, 0, 1) ** .7 * sm(.0235, .015, ax) * (y < -.090) * (y > -.1075); d = np.zeros_like(P); low = (lo > .3) & (up < .3); d[:, 2] = np.where(low, .00085, -.00060) * k; return ease(d, 1)
+    P = B.v - B.J['head']; x, y, z = P.T; ax = np.abs(x); lo = np.clip(rw('oris01', 'oris07.L', 'oris07.R') + rw('jaw'), 0, 1); up = np.clip(rw('oris03.L', 'oris03.R', 'oris05'), 0, 1); seam = -.0266 if raw else lipline(B)[0]; k = np.clip(1 - np.abs(z - seam) / .0062, 0, 1) ** .7 * sm(.0235, .015, ax) * (y < -.090) * (y > -.1075); d = np.zeros_like(P); low = (lo > .3) & (up < .3); d[:, 2] = np.where(low, .00085, -.00060) * k; return ease(d, 1)

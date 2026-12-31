@@ -66,7 +66,7 @@ sv, sW, dele, _ = B.wear(CL + 'shoes02/shoes02.mhclo'); sf, su, sfu = npz(CL + '
 # ---- skin
 uv2, hit = paint.where(BT); bf, bt = BF[BG['body']], BFT[BG['body']]; e = np.zeros(len(B.v), bool)      # ears lie flat under all that hair
 for y0_, y1_ in ((500, 668), (1392, 1535)): px, py = uv2[:, 0] * 1536, (1 - uv2[:, 1]) * 2048; in_ = hit & (px > 556) & (px < 748) & (py > y0_) & (py < y1_); q = np.zeros(len(B.v), bool); q[bf[in_[bt]]] = True; ax = np.abs(B.v[q, 0]); x_ = np.percentile(ax, 12); B.v[q, 0] = np.sign(B.v[q, 0]) * np.minimum(ax, x_ - .0015 + (ax - x_) * .03); e |= q; print('ear', q.sum(), x_.round(3), ax.max().round(3))
-dark = np.array([.09, .11, .10] if WHO == 'josie' else [.34, .43, .38])
+dark = np.array([.09, .11, .10] if WHO == 'josie' else [.20, .24, .21])
 HD = HDM.Head(B, WHO, hide, add, lambda q: 1 - hair.scalp(q)[:, None] * (q[:, 2:] > -.08) * (1 - dark), None, faces.LENS[WHO]); HD.save(); eye = {S: H + HD.eye[S] for S in 'LR'}
 if not os.environ.get('NP'): skin2.paint_face(HD, faces.LENS[WHO])
 # ---- hair
