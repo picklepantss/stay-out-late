@@ -29,7 +29,7 @@ def all_(P):
     for s, w in (('f', 'josie'), ('m', 'zach')):
         of_rb(P, s + '_crouch0', s + '_crouch_idle'); of_rb(P, s + '_crouchsay', s + '_crouch_gestic'); of_m2m(P, s + '_arms', 'idle-foldarms', w); of_m2m(P, s + '_floor', 'sit-ground-idle', w, centre=True); gait(P, s + '_sneak', 'walk-stealth', w)
         for n, x in dict(seat1='neutral_02', seat2='relaxed_01', seat3='waiting_01').items(): of_rb(P, f'{s}_{n}', f'{s}_sit_chair_idle_{x}', b=14, centre=True)
-    of_m2m(P, 'f_seatsay', 'sitting-talking', 'tess', centre=True); of_rb(P, 'm_seat4', 'm_sit_chair_idle_nervous_01', b=14, centre=True); of_rb(P, 'm_laugh3', 'm_gestic_laugh_extreme', loop=0, fps=15); of_m2m(P, 'm_torch', 'idle-torch', 'zach'); guitar(P, 'm_guitar'); P.gait('m_run_fast_02', 'm_run_fast_02')
+    of_m2m(P, 'f_seatsay', 'sitting-talking', 'tess', centre=True); of_rb(P, 'm_seat4', 'm_sit_chair_idle_nervous_01', b=14, centre=True); of_rb(P, 'm_laugh3', 'm_gestic_laugh_extreme', loop=0, fps=15); of_m2m(P, 'm_torch', 'idle-torch', 'zach'); guitar(P, 'm_guitar'); of_rb(P, 'm_cheer4', 'm_cheer_04', loop=0, fps=15); of_m2m(P, 'm_cheer1', 'cheer-one-arms', 'zach', centre=True); of_rb(P, 'f_seathair', 'f_sit_chair_idle_touch_hair', loop=0, centre=True); P.gait('m_run_fast_02', 'm_run_fast_02')
 if __name__ == '__main__':
     import sys, choice, io, contextlib; P = pack.Pack()
     with contextlib.redirect_stdout(io.StringIO()): choice.fill(P)

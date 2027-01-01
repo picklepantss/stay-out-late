@@ -30,7 +30,8 @@ function four(f, len, round, at, z) { if (round === 2) { const i = M.floor(f) % 
 const S1 = 1 / 4095, S2 = 1 / 127; function read(at, f, len, round, o) { const d = D.d, n = D.b.length, e = n * 3, k = four(f, len, round, at, D.z); for (let c = 0; c < n; c++) turn4(d, S1, c * 3, o.q[c]); o.h.set(along(d, e), along(d, e + 1), along(d, e + 2)).multiplyScalar(2 * S1); const g = A4[k < .5 ? 1 : 2] + e; o.on[0] = d[g + 3] > 0 ? 1 : 0; o.on[1] = d[g + 4] > 0 ? 1 : 0; }
 const fing = (at, f, len, round, o) => { const nb = D.b.length; four(f, len, round, at, D.zf); for (let c = 0; c < D.f.length; c++) turn4(D.g, S2, c * 3, o.q[nb + c]); };
 // o: the pose to fill; at time t of clip n. the last moment of one that goes round is its first
-export function sample(n, t, o) { const [at, len, loop, fps, fa, fn, ff] = D.c[n], L = len - 1, f = loop ? ((t * fps) % L + L) % L : cl(t * fps, 0, L); read(at, f, len, loop, o); fing(fa, M.min(fn - 1, f / ff), fn, false, o); return o; }
+// (one that is not there, because a browser still has yesterday's file: they just stand)
+export function sample(n, t, o) { const [at, len, loop, fps, fa, fn, ff] = D.c[n] || D.c[(n[0] === 'f' ? 'f' : 'm') + '_calm'], L = len - 1, f = loop ? ((t * fps) % L + L) % L : cl(t * fps, 0, L); read(at, f, len, loop, o); fing(fa, M.min(fn - 1, f / ff), fn, false, o); return o; }
 // a performance: recorded from somebody, and fitted beforehand to this body and to the place it happens in (art/moves/takes.py). n: which one, t: seconds into it
 // fills the pose, and says where the hips are (metres, from where it is measured), how far fingers are bent, left and right, and how much of that counts
 // a recording that fits anybody (sitting, squatting) can be one as well. H: how high this one's hips are when standing

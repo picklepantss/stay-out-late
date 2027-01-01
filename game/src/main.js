@@ -14,6 +14,7 @@ import { moving, SWING } from './solid.js';
 import { Sound } from './audio.js';
 import { UI, $ } from './ui.js';
 import { makeStory } from './story.js';
+import { Menu, kept } from './menu.js';
 const el = $('c'), phone = matchMedia('(pointer: coarse)').matches, q = phone ? { grass: 14000, flies: 26, msaa: 2, dpr: 2 } : { grass: 42000, flies: 40, msaa: 4, dpr: 2 }, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const params = new URLSearchParams(location.search); if (params.has('low')) Object.assign(q, { grass: 9000, dpr: .7, msaa: 0 });
 const r = new THREE.WebGLRenderer({ canvas: el, antialias: false, powerPreference: 'high-performance' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
@@ -89,9 +90,12 @@ G.travel = async (to = 'birch', kids = [], more) => {
   try {
     await document.fonts.load('40px Reenie').catch(() => { }); G.W = ours(await buildYard(scene, q)); G.W.solid.movers = moving(G); road = mirror(r, G.W, scene); G.J = await makeGirl(scene, G.W); G.P = new Player(G.J, cam, I); G.P.onstep = (v, hard) => S.step(v, hard); makeTakes(G); makeStory(G); makeNight(G); const gl = c => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex(), color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); o.visible = false; scene.add(o); return o; }; G.glow = gl; makeRide(G); makeFriday(G); G.beam = gl('#ffe9b0'); G.beam.scale.set(.62, .62, 1); G.screen = driveIn(); G.beam2 = gl('#ffdf9a'); G.beam2.scale.set(3.2, 2.6, 1);
     size(); G.P.locked = true; G.P.pos = { x: 60, y: 60 }; G.J.root.position.set(60, 0, 0); r.compile(scene, cam); bar(1); document.body.classList.add('ready'); if (!params.has('hold')) requestAnimationFrame(t => { last = t; frame(t); }); G.ready = true;
-    const hot = window.claude?.hot, back = s => { if (s && (s.x != null || s.at)) G.resume(s); }; hot?.snapshot?.(() => G.st.step === 'walk' || G.st.step === 'bike' ? { x: G.P.pos.x, y: G.P.pos.y, yaw: G.P.yaw, cy: G.P.cy, called: G.st.called, looked: G.st.looked, gate: gate.open } : G.where()); if (hot?.ready) hot.ready(back);
+    const hot = window.claude?.hot, back = s => { if (s && (s.x != null || s.at)) G.resume(s); }, here = () => G.st.step === 'walk' || G.st.step === 'bike' ? { x: G.P.pos.x, y: G.P.pos.y, yaw: G.P.yaw, cy: G.P.cy, called: G.st.called, looked: G.st.looked, gate: gate.open } : G.where(); hot?.snapshot?.(here); if (hot?.ready) hot.ready(back);
+    // where you are is written down every few seconds: a phone closes the page whenever it likes
+    const keep = () => { const s = here(); if (s) kept.set(s); else if (G.st.step === 'end') kept.set(null); }; setInterval(keep, 2500); addEventListener('pagehide', keep);
   } catch (e) { console.error(e); $('load').textContent = 'Something went wrong while opening the yard. Please reload the page.'; }
 })();
 $('skip').addEventListener('click', () => { S.start(); I.free = true; $('title').classList.add('gone'); G.toCamp({}); });
 S.load(); S.loadFx(); $('begin').addEventListener('click', () => { S.start(); I.free = true; G.begin(); });
+I.menu = new Menu(); { const s = kept.get(); if (s) { document.body.classList.add('kept'); $('begin').textContent = 'or start from the beginning'; $('on').addEventListener('click', () => { S.start(); I.free = true; G.resume(s); }); } }
 addEventListener('visibilitychange', () => { if (S.c) document.hidden ? S.c.suspend() : S.c.resume(); });

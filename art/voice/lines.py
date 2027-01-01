@@ -390,4 +390,13 @@ L = [
  ('Mitch', "(laughs)", 'CAMP. no words at all: only laughter, a loud dumb snorting laugh at a joke of his hero, much too long, then he catches his breath'),
  ('Amy', "(laughs)", 'CAMP. no words at all: only a short, small, uncomfortable laugh of a girl who does not find it funny'),
  ('', "I still haven't told them it knew my name.", 'guilty, alone in the dark'),
+ # behind the woodpile: what she did with the radio
+ ('Tess', "So who won?", 'CAMP. whispering, light, as if she only asks to pass the time. but she asks'),
+ ('Josie', "Who won what?", 'CAMP. whispering, she has no idea what is meant'),
+ ('Tess', "The sports.", 'CAMP. whispering, very dry. she knows she was lied to, and lets her friend know that she knows'),
+ ('Tess', "You could've just turned it off.", 'CAMP. whispering, quiet and soft, looking straight ahead. it is a thank-you, and she would never call it that'),
+ ('Josie', "You'd have known.", 'CAMP. whispering, soft and simple'),
+ ('Tess', "Yeah.", 'CAMP. whispering, soft, with half a smile'),
+ # nobody pulls the rope
+ ('Tess', "Oh my God. Give me that.", 'CAMP. an urgent, exasperated whisper, grabbing something out of her friend\'s hands'),
 ]

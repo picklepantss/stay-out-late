@@ -1,5 +1,5 @@
 """phones -> what the mouth does. game/assets/voice/mouth.json {nr: [sounds, beats, words]}: sounds 'M12T18A25..' (letter, then hundredths since the last one, in base 36), beats and words in hundredths"""
-import json; P = {k: v for f in ('part0', 'part1', 'fix', 'camp0', 'camp1', 'camp2', 'campfix', 'campfix2') for k, v in json.load(open(f + '.json')).items()}
+import json; P = {k: v for f in ('part0', 'part1', 'fix', 'camp0', 'camp1', 'camp2', 'campfix', 'campfix2', 'campfix3') for k, v in json.load(open(f + '.json')).items()}
 V = dict(M='P B M', F='F V', H='TH DH', T='T D N L', S='S Z', C='SH ZH CH JH', K='K G NG HH', R='R ER', U='UW UH W', O='OW AO OY', A='AA AY AW', B='AH', E='AE EH', I='IY IH EY Y'); V = {p: k for k, s in V.items() for p in s.split()}; out = {}
 D = '0123456789abcdefghijklmnopqrstuvwxyz'
 for n, r in sorted(P.items(), key=lambda x: int(x[0])):
