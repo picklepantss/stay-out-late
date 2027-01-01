@@ -102,6 +102,6 @@ export function makeStory(G) {
     if (!st.called) { P.locked = true; P.face(-7.0, -1.55); await lines([['', "Not yet. Tess said she'd call first."]]); P.locked = false; return; }
     P.locked = true; P.face(-7.0, -1.55); ui.note(''); await lines([['', 'Okay. Quietly.', 'smile']]); G.busy++; G.fade = 0; S.latch(); await wait(2.6); G.busy--; G.toBirch({ part: 'ride' });
   }
-  $('stay').addEventListener('click', e => { e.stopPropagation(); $('end').classList.remove('on'); I.free = true; G.toRoad({}); });
+  $('stay').addEventListener('click', e => { e.stopPropagation(); $('end').classList.remove('on'); I.free = true; G.toCamp({}); });
   return G;
 }

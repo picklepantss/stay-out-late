@@ -1,25 +1,26 @@
-"""stores normals, second uvs and bone weights at the precision they need (KHR_mesh_quantization). in place; safe to run twice"""
-import json, struct, sys
-import numpy as np
-DT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
-for path in sys.argv[1:]:
-    b = open(path, 'rb').read(); l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + l]); raw = b[20 + l + 8:]; A, V = j['accessors'], j['bufferViews']; how = {}
-    for m in j['meshes']:
-        for p in m['primitives']:
-            for k, a in p['attributes'].items():
-                if A[a]['componentType'] == 5126 and k in ('NORMAL', 'TEXCOORD_1', 'WEIGHTS_0'): how[a] = k
-    out, views = bytearray(), []
-    for i, a in enumerate(A):
-        v = V[a['bufferView']]; n = NC[a['type']]; d = np.dtype(DT[a['componentType']]); o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', d.itemsize * n); x = np.ndarray((a['count'], n), d, raw, o, (st, d.itemsize)).copy(); nv = {'buffer': 0}
-        k = how.get(i)
-        if k == 'NORMAL': y = np.zeros((len(x), 4), np.int16 if any(w in path for w in ('josie', 'tess')) else np.int8); y[:, :3] = np.round(np.clip(x, -1, 1) * np.iinfo(y.dtype).max); a['componentType'] = 5122 if any(w in path for w in ('josie', 'tess')) else 5120; a['normalized'] = True; nv['byteStride'] = y.dtype.itemsize * 4; x = y
-        elif k == 'TEXCOORD_1' and x.min() >= 0 and x.max() <= 1: x = np.round(x * 65535).astype(np.uint16); a['componentType'] = 5123; a['normalized'] = True
-        elif k == 'WEIGHTS_0': y = np.round(x / np.maximum(x.sum(1, keepdims=True), 1e-9) * 65535).astype(np.int64); y[np.arange(len(y)), y.argmax(1)] += 65535 - y.sum(1); x = y.astype(np.uint16); a['componentType'] = 5123; a['normalized'] = True
-        elif 'byteStride' in v: nv['byteStride'] = x.dtype.itemsize * (4 if st > x.dtype.itemsize * n else n); x = np.c_[x, np.zeros((len(x), nv['byteStride'] // x.dtype.itemsize - n), x.dtype)]
-        for q in ('target',):
-            if q in v: nv[q] = v[q]
-        if k: a.pop('min', None); a.pop('max', None)
-        a.pop('byteOffset', None); d_ = x.tobytes(); nv.update(byteOffset=len(out), byteLength=len(d_)); a['bufferView'] = len(views); views.append(nv); out += d_; out += b'\0' * (-len(out) % 4)
-    assert not j.get('images'); j['bufferViews'] = views; j['buffers'] = [{'byteLength': len(out)}]
-    for q in ('extensionsUsed', 'extensionsRequired'): j[q] = sorted(set(j.get(q, [])) | {'KHR_mesh_quantization'})
-    js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(out)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(out), b'BIN\0') + bytes(out)); print(path, len(b) // 1024, '->', (28 + len(js) + len(out)) // 1024, 'KB')
+"""python3 squeeze.py in.glb out.glb: the same model in about half the space (normals, weights and pictures' places need no 32 bits)"""
+import sys, json, struct, numpy as np
+b = open(sys.argv[1], 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); bo = 28 + n; T = {5126: '<f4', 5123: '<u2', 5121: 'u1', 5125: '<u4', 5120: 'i1', 5122: '<i2'}; C = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+def acc(a): v = j['bufferViews'][a['bufferView']]; c = C[a['type']]; return np.frombuffer(b, T[a['componentType']], a['count'] * c, bo + v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, c)
+D = [acc(a).copy() for a in j['accessors']]; seen = {}
+def put(i, d, ct, norm): j['accessors'][i]['componentType'] = ct; D[i] = d; [j['accessors'][i].pop(k, None) for k in ('min', 'max')]; norm and j['accessors'][i].__setitem__('normalized', True)
+for m in j['meshes']:
+    for p in m['primitives']:
+        for k, i in p['attributes'].items():
+            if i in seen: continue
+            seen[i] = k; d = D[i]
+            if k == 'NORMAL': q = np.clip(np.round(d * 127), -127, 127).astype(np.int8); put(i, np.c_[q, np.zeros(len(q), np.int8)], 5120, True)
+            elif k.startswith('TEXCOORD') and d.min() >= 0 and d.max() <= 1: put(i, np.round(d * 65535).astype('<u2'), 5123, True)
+            elif k.startswith('WEIGHTS') and j['accessors'][i]['componentType'] == 5126: w = d / np.maximum(d.sum(1, keepdims=True), 1e-9); q = np.floor(w * 255).astype(int); q[np.arange(len(q)), w.argmax(1)] += 255 - q.sum(1); put(i, q.astype(np.uint8), 5121, True)
+for a in j.get('animations', []):
+    for c in a['channels']:
+        i = a['samplers'][c['sampler']]['output']
+        if c['target']['path'] == 'rotation' and i not in seen: seen[i] = 1; put(i, np.round(D[i] * 32767).astype('<i2'), 5122, True)
+views, out = [], b''
+for a, d in zip(j['accessors'], D):
+    r = d.tobytes(); v = {'buffer': 0, 'byteOffset': len(out), 'byteLength': len(r)}; old = j['bufferViews'][a['bufferView']]
+    if 'target' in old: v['target'] = old['target']
+    if a['type'] == 'VEC3' and a['componentType'] == 5120: v['byteStride'] = 4
+    a['bufferView'] = len(views); a.pop('byteOffset', None); views.append(v); out += r + b'\0' * (-len(r) % 4)
+j['bufferViews'] = views; j['buffers'] = [{'byteLength': len(out)}]; j['extensionsUsed'] = j['extensionsRequired'] = ['KHR_mesh_quantization']; t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
+open(sys.argv[2], 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(t) + len(out)) + struct.pack('<II', len(t), 0x4E4F534A) + t + struct.pack('<II', len(out), 0x004E4942) + out); print(len(b) // 1024, '->', (28 + len(t) + len(out)) // 1024, 'KB')

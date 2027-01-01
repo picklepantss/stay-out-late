@@ -65,7 +65,7 @@ export function makeRide(G) {
   });
   const props = () => G.props, hang = (o, n, bone, p, q) => { props()[n].visible = true; return o.hang(props()[n], bone, p, q); }, drop = n => { props()[n].removeFromParent(); };
   // ------------------------------------------------ 1. nobody's anywhere
-  const reset = () => { film(false); G.busy = 0; G.cut = null; G.cine = null; P.locked = true; P.noclip = false; P.closeUp = false; for (const k in G.things) ui.untag(k); G.things = {}; ui.note(''); ui.hush(); $('end').classList.remove('on'); $('card').className = ''; J.body.visible = true; };
+  const reset = () => { film(false); G.ask = null; G.busy = 0; G.cut = null; G.cine = null; P.locked = true; P.noclip = false; P.closeUp = false; for (const k in G.things) ui.untag(k); G.things = {}; ui.note(''); ui.hush(); $('end').classList.remove('on'); $('card').className = ''; J.body.visible = true; };
   const dark = () => { nightfall(G.W, G.scene); G.ex.value = 2.3; };
   G.two = async () => {
     st.step = 'two'; G.fade = 0; P.locked = true; await over(1.0); reset(); J.root.visible = true; dark(); G.W.node.sash.position.y = BIRCH.sash; S.stand(); S.cloth(.12); G.tbike ||= await makeBike(G.scene, '#a4462c'); G.tbike.root.visible = G.bike.root.visible = true; await over(.6);

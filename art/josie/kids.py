@@ -12,7 +12,7 @@ KIDS = {
  'dex':    dict(k=.990, head=M + '12', wear=[('top', M + '16', 'raglan'), ('legs', M + '12', ('jeans', 0)), ('feet', M + '12', ('keep', .4, .85))], hands=M + '16', pj=('#a9a08c', 'green')),
  'ray':    dict(k=1.00, head=M + '11', wear=[('top', M + '20', 'athletic'), ('legs', M + '20', ('jeans', 2)), ('feet', M + '20', ('keep', .6, 1.3))], hands=M + '20', pj=('#6f7d86', 'blue')),
  'gus':    dict(k=.960, head=M + '20', wear=[('top', M + '16', 'jersey'), ('legs', M + '10', ('dye', '#4a4f57')), ('feet', M + '10', ('keep', .5, .95))], hands=M + '16', pj=('#a5533f', 'bear')),
- 'luke':   dict(k=.975, head=M + '06', wear=[('top', M + '12', 'leather'), ('legs', M + '06', ('jeans', 2)), ('feet', M + '06', ('keep', .7, .9))], hands=M + '12'),
+ 'luke':   dict(k=.975, up=.11, head=M + '06', wear=[('top', M + '12', 'leather'), ('legs', M + '06', ('jeans', 2)), ('feet', M + '06', ('keep', .7, .9))], hands=M + '12'),
  'howard': dict(k=.965, head=M + '08', wear=[('top', M + '11', 'scout'), ('legs', M + '01', ('dye', '#55593f')), ('feet', M + '01', ('keep', .6, .95))], hands=M + '11', socks='#8d362e', sock='#5b5f45'),
  'fitz':   dict(k=.995, head=M + '04', wear=[('top', M + '16', 'tiedye'), ('legs', M + '04', ('keep', .8, 1.25)), ('feet', M + '04', ('keep', .12, .8))], hands=M + '16'),
  'paige':  dict(k=.965, head=F + '15', wear=[('top', F + '02', 'sweater'), ('legs', F + '17', ('jeans', 0)), ('feet', F + '17', ('keep', .8, 1.1))], hands=F + '02'),
@@ -51,6 +51,15 @@ def pick(av, what):
 def tuck(top, legs):
     """under a hem trousers lie closer than they would by themselves"""
     from tailor import sm; b = top.X[(np.abs(top.X[:, 0]) < .20) & (top.X[:, 2] < 1.15)]; z0 = b[:, 2].min(); legs.X = legs.X - legs.normals() * (.016 * sm(z0 - .004, z0 + .022, legs.X[:, 2]))[:, None]
+def higher(legs, up=.11):
+    """a short jacket, and trousers from somebody who wears them low: they go on further up, where it covers them"""
+    from tailor import Part; g = legs.seam(); T = g[legs.T]; z = np.zeros(g.max() + 1); z[g] = legs.X[:, 2]; seen = {}
+    for f, t in enumerate(T):
+        for k in range(3): seen.setdefault(tuple(sorted((t[k], t[(k + 1) % 3]))), []).append((f, k))
+    top = z[np.unique(T)].max(); E_ = [v[0] for e, v in seen.items() if len(v) == 1 and e[0] != e[1] and min(z[e[0]], z[e[1]]) > top - .09]; mid = legs.X[legs.X[:, 2] > top - .05].mean(0); X, F, U, W_ = [], [], [], []
+    for f, k in E_:
+        i, j = legs.T[f, k], legs.T[f, (k + 1) % 3]; ui, uj = legs.UV[f, k], legs.UV[f, (k + 1) % 3]; n = len(X); lift = lambda p: np.array([mid[0] + (p[0] - mid[0]) * .96, mid[1] + (p[1] - mid[1]) * .96, top + up]); X += [legs.X[i], legs.X[j], lift(legs.X[j]), lift(legs.X[i])]; W_ += [legs.W[i], legs.W[j], legs.W[j], legs.W[i]]; F += [(n + 1, n, n + 3), (n + 1, n + 3, n + 2)]; U += [(uj, ui, ui), (uj, ui, uj)]
+    return legs + Part(np.array(X), np.array(F), np.array(U), np.array(W_))
 def shirt(top, neck, W, h, kind='shirt', box=None, skin=None):
     """a wide collar shows what is under it. kind 'shirt': a plain one worn underneath, up to the neck, on its own strip of the sheet (box); 'skin': for a loose tee, the neck goes on.
     neck: her own, as a tree; W(point): what the neck hangs on there; h: the joint her head turns on"""
@@ -108,6 +117,7 @@ def dress(who):
     from tailor import Av, outside, tree, sm; import tailor; d = KIDS[who]; av = {}; A = lambda n: av.setdefault(n, Av(n)); take = lambda n, w: A(n).take([i for i in pick(A(n), w) if w != 'top' or 'shirt' not in d or i not in bare_chest(A(n), pick(A(n), w))]); ps = [take(n, w) for w, n, _ in d['wear']] + [take(d['hands'], 'hands')]; sk = A(d['wear'][0][1]).sk
     if 'big' in d: import era; era.big(ps[0], sk.J)
     if d['wear'][0][1] != d['wear'][1][1] or 'big' in d: tuck(ps[0], ps[1]); outside(ps[0], ps[1], .006, sm(1.10, 1.02, ps[0].X[:, 2]))      # the hem goes over trousers from somebody else
+    if 'up' in d: ps[1] = higher(ps[1], d['up'])
     nk, nw = her_neck(who, sk.J['head']); d['names'] = [n for _, n, _ in d['wear']] + [d['hands']]
     if 'shirt' in d: d['box'] = room(ps); ps.append(shirt(ps[0], nk, nw, sk.J['head'], box=d['box'])); d['names'] += ['']
     d['_'] = ps; body = ps[0]; q = ps[3]; c_ = np.abs(q.X[q.T].mean(1) - sk.J['handL'] - (sk.J['handL'] - sk.J['farmL']) * .22).sum(1)

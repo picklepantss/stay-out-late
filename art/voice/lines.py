@@ -20,6 +20,7 @@ CAMP = {
  'Zach': ('Fenrir', "Zach, a sixteen-year-old American boy from Michigan in 1989, a skinny horror-movie nerd with a camcorder, sneaking around a summer camp at night with two girls he is happy to be hanging out with. Keeps his voice low. Quick, dry, a little nervous. Natural and understated, like a real film. Never an announcer."),
  'Troy': ('Puck', "Troy, a seventeen-year-old American high school football captain from Michigan in 1989: loud, lazy, charming, sure that everybody is listening. A teenager, not a grown man. Natural, like a real film."),
  'Mitch': ('Sadachbia', "Mitch, a seventeen-year-old American high school boy from Michigan in 1989, the sidekick: eager, a bit dim, always half laughing. A teenager, not a grown man. Natural, like a real film."),
+ 'Ray': ('Charon', "Ray, a big heavy seventeen-year-old American boy, fast asleep."),
  'Luke': ('Umbriel', "Luke, a seventeen-year-old American boy in 1989, new in town, charming, easy, soft-spoken, makes things up about himself. Natural, like a real film."),
  'Howard': ('Schedar', "Howard, an eighteen-year-old camp counselor from Michigan in 1989 who takes the rules very seriously: stiff, polite, slightly nasal, easily worried. A teenager trying to sound like an adult. Natural, like a real film comedy."),
  'Paige': ('Zephyr', "Paige, a seventeen-year-old American girl from Michigan in 1989, the most popular girl in school: cool, bored, never raises her voice, every word lands. Natural, like a real film."),
@@ -384,4 +385,8 @@ L = [
  ('Josie', "Did one of you light that?", 'CAMP. the laughing has stopped in her, slow, looking at something'),
  ('Zach', "I thought you did.", 'CAMP. quiet, still half smiling'),
  ('Tess', "No.", 'CAMP. one word, very quiet'),
+ # without words
+ ('Ray', "(snores)", 'CAMP. no words at all: only very loud, slow, rattling snoring of a big teenage boy, in and out, three times, like a lawn mower'),
+ ('Mitch', "(laughs)", 'CAMP. no words at all: only laughter, a loud dumb snorting laugh at a joke of his hero, much too long, then he catches his breath'),
+ ('Amy', "(laughs)", 'CAMP. no words at all: only a short, small, uncomfortable laugh of a girl who does not find it funny'),
 ]
