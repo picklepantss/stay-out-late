@@ -40,7 +40,8 @@ export function inHand(n, t, p, q) { const d = D.d, [, len, fps, , go] = D.k[n];
 let SP; const SV = new THREE.Vector3(); export function stands(n, t) { const h = perform(n, t, SP ||= new Pose()); SV.set(1, 0, 0).applyQuaternion(SP.q[0]); return [h[0], h[2], M.atan2(-SV.z, SV.x)]; }
 export const lasts = n => (D.k[n][1] - 1) / D.k[n][2], acts = () => Object.keys(D?.k || {});
 // ph: 0 when her left heel comes down
-export function gait(n, ph, o) { const [at, len, , , fa] = D.w[n], f = ((ph % 1) + 1) % 1 * len; read(at, f, len, 2, o); fing(fa, 0, 1, false, o); return o; }
+// (everybody who was recorded had their own idea of where their middle is, and who runs was a hand's breadth further ahead of it than who walks. here it is the same for all of them: nobody lurches when she starts to run, or stops)
+const MID = {}; export function gait(n, ph, o) { const [at, len, , , fa] = D.w[n], f = ((ph % 1) + 1) % 1 * len; if (MID[n] == null) { let z = 0; for (let i = 0; i < len; i++) { read(at, i, len, 2, o); z += o.h.z; } MID[n] = z / len; } read(at, f, len, 2, o); o.h.z -= MID[n]; fing(fa, 0, 1, false, o); return o; }
 // how much of a beat a moment in a talking clip is, 0..1; how far up the hands are
 export const beatOf = (n, t) => { const c = D.c[n]; return D.t[c[7] + cl(M.round(t * c[3]), 0, c[1] - 1)] / 255; }, upOf = (n, t) => { const c = D.c[n]; return D.t[c[7] + c[1] + cl(M.round(t * c[3]), 0, c[1] - 1)] / 255; };
 export const stride = n => D.w[n][1] && D.w[n][2], pace = n => D.w[n][2] * D.w[n][3] / D.w[n][1], gaits = () => Object.keys(D.w);
