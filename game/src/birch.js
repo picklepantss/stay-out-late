@@ -25,7 +25,9 @@ export async function buildBirch(world, q) {
   W.flies = fireflies({ flies: Math.round(q.flies * 1.6) }, r => r() < .6 ? [-5 + r() * 20, .3 + r() * r() * 2, -(7.5 + r() * 9)] : [-120 + r() * 120, .4 + r() * 1.6, (r() < .5 ? -1 : 1) * (7.5 + r() * 6)]); W.moths = moths([[4.35, 2.15, -14.05], [9.2, 6.7, 2.45], [3.6, 4.5, -14.85]]); scene.add(W.flies, W.moths); world.fog = new THREE.FogExp2(new THREE.Color(.235, .262, .258), .0085); BIRCH.solid = W.solid = readPlace(W, [-6.2, 16.9, -3.6, 19.6], [[9.7, 8]], BIRCH.ground, 3.4); return W;
 }
 // everything in a place, put away for good
-export function putAway(world, W) { const seen = new Set(); W.group.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const k of ['map', 'lightMap']) if (m[k]) seen.add(m[k]); for (const k in m.uniforms || {}) if (m.uniforms[k].value?.isTexture) seen.add(m.uniforms[k].value); m.dispose(); } }); seen.add(W.gl); for (const t of seen) t.dispose(); world.remove(W.group); }
+// (people remember the last place they stood in: so its shapes are really let go. what was only put there for a while goes on living)
+const NONE = new THREE.BufferGeometry(); export const ours = W => { W.ours = new Set(); W.group.traverse(o => { if (o.geometry) W.ours.add(o); }); return W; };
+export function putAway(world, W) { const seen = new Set(); W.group.traverse(o => { o.geometry?.dispose(); if (W.ours?.has(o)) o.geometry = NONE; for (const m of [o.material].flat()) if (m) { for (const k of ['map', 'lightMap']) if (m[k]) seen.add(m[k]); for (const k in m.uniforms || {}) if (m.uniforms[k].value?.isTexture) seen.add(m.uniforms[k].value); m.dispose(); } }); seen.add(W.gl); for (const t of seen) t.dispose(); world.remove(W.group); }
 // ---- the bike
 // tint: whose it is. nothing for Josie's, which is the blue one
 export async function makeBike(world, tint = null, basket = true) {
