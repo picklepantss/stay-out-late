@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 const UP = [0, 1, 0], REST = {
   tess_lean: [['handL', 2.15, 3, UP], ['handR', 2.15, 3, UP]],
   tess_sill: [['handL', 0, 99, UP], ['handR', 0, 99, UP]],
-  tess_out: [['handR', .45, 3.65, [1, 0, 0]], ['handL', .45, 2.4, UP], ['handL', 3.15, 3.9, UP], ['seat', 1.95, 3.5, UP], ['footL', 1.6, 4, UP], ['footR', 3.1, 3.9, UP], ['footL', 7.25, 9.2, UP], ['footR', 7.25, 10, UP], ['handL', 7.95, 9.5, UP], ['handR', 9.1, 10.2, UP], ['seat', 8.5, 11.9, UP], ['handL', 10.7, 11.9, UP], ['handR', 11.2, 11.9, UP]],
+  tess_out: [['handR', .45, 1.45, UP], ['handR', 1.95, 2.3, [1, 0, 0]], ['handR', 3.15, 3.9, UP], ['handL', .45, 2.4, UP], ['handL', 3.15, 3.9, UP], ['seat', 1.95, 3.5, UP], ['footL', 1.6, 4, UP], ['footR', 3.1, 3.9, UP], ['footL', 7.25, 9.2, UP], ['footR', 7.25, 10, UP], ['handL', 7.95, 9.5, UP], ['handR', 9.1, 10.2, UP], ['seat', 8.5, 11.9, UP], ['handL', 10.7, 11.9, UP], ['handR', 11.2, 11.9, UP]],
   tess_edge: [['handL', 0, 99, UP], ['handR', 0, 99, UP], ['seat', 0, 99, UP]],
   tess_jump: [['handL', .05, .5, UP], ['handR', .05, .5, UP], ['seat', .05, .25, UP], ['footL', 1.65, 2.9, UP], ['footR', 1.75, 2.9, UP]] };
 // how far above it something may be (cm), and how far in: flesh and cloth give way, and a shoe has an edge
