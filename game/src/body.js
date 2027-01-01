@@ -238,7 +238,7 @@ export function makeBody(J, who, act) {
     const [x, y, z, gl, gr, wl, wr] = perform(K.n, K.t, TP), a = K.yaw || 0, c = Math.cos(a), s = Math.sin(a), own = mover.step(dt); root.rotation.set(0, a, 0); root.position.set(K.x + x * c + z * s, K.h + y - R.hips.p.y, K.z - x * s + z * c);
     if (K.top) { root.rotateX(K.tilt); tv.set(x, y - R.hips.p.y - K.top, z).applyQuaternion(root.quaternion); root.position.set(K.x + tv.x, K.h + K.top + tv.y, K.z + tv.z); }        // all of her hangs from up there, and swings
     hip.set(0, 0, 0); D.root.identity(); P.root.copy(R.root.p); for (const n of WHOLE) { D[n].copy(D[R[n].parent]).multiply(TP.get(n)); place(n); }
-    sm.w_x = sm.w_v = J.w = J.run = J.was = sm.idle = 0; mover.still(); J.going = false; sm.hy = null; const o = gaze(TP, dt, st, K.look ?? 1, 0, null, 0, act.breath); grip.set(gl, gr); fingers(own, wl, wr); for (const [n] of SIDES) ball(n, BL[n]); return o;
+    sm.w_x = sm.w_v = J.w = J.run = J.was = sm.idle = 0; mover.still(); J.going = false; sm.hy = null; const o = gaze(TP, dt, st, K.look ?? 1, 0, null, 0, act.breath); grip.set(gl, gr); fingers(wl < 0 ? TP : own, Math.max(0, wl), Math.max(0, wr)); for (const [n] of SIDES) ball(n, BL[n]); return o;
   }
   // feet that stood somewhere go on standing there, until the one she plays lifts them
   const PUT = { L: { w: 0, x: 0, z: 0 }, R: { w: 0, x: 0, z: 0 }, n: '', ok: false }, ball = (n, o) => { const a = turnOf(), c = Math.cos(a), d = Math.sin(a), b = P['toe' + n], p = root.position; o.x = p.x + b.x * c + b.z * d; o.z = p.z - b.x * d + b.z * c; o.y = p.y + b.y; o.a = a + yawOf(D['foot' + n]); return o; }, BL = { L: {}, R: {} };
@@ -294,7 +294,8 @@ export function makeBody(J, who, act) {
     { const ry = turnOf(), e = RM.d < .55 ? cl(Math.cos(ry) * RM.y - Math.sin(ry) * RM.x) * (1 - ss(.36, .55, RM.d)) : 0; sm.front = damp(sm.front || 0, e, 14, dt); } if (WK > 0) mixLegs(LS, LA, WK * (1 - .75 * sm.front));
     if (SW + WK > .02) plant(dt, go && WK > 0 ? gA.on : clipOn, go && WK > 0, st.yawRate || 0, Math.min(st.rem || 0, .45)); else FT.ok = false;
     // standing, her weight goes where her feet are
-    sm.fx = damp(sm.fx, cl(FT.mx, -.12, .12) * .8 + (FT.L.s >= 0 ? -.022 : FT.R.s >= 0 ? .022 : 0), 6, dt); sm.fz = damp(sm.fz, cl(FT.mz, -.12, .12) * .8, 6, dt); hip.x += sm.fx * SW; hip.z += sm.fz * SW;
+    for (const [k, to] of [['fx', cl(FT.mx, -.12, .12) * .8 + (FT.L.s >= 0 ? -.022 : FT.R.s >= 0 ? .022 : 0)], ['fz', cl(FT.mz, -.12, .12) * .8]]) { const w = 9, x = (sm[k] || 0) - to, v = sm[k + 'v'] || 0, j = v + w * x, e = Math.exp(-w * dt); sm[k] = to + (x + j * dt) * e; sm[k + 'v'] = (v - w * j * dt) * e; }        // (her weight goes over gently: it does not set off at full speed)
+    hip.x += sm.fx * SW; hip.z += sm.fz * SW;
     // but not into the wall beside her
     { const ry = turnOf(), c = Math.cos(ry), d = Math.sin(ry), nx = RM.x * c + RM.y * d, nz = RM.x * d - RM.y * c, e = RM.d < .6 && !ride ? Math.max(0, -hip.x * nx - hip.z * nz - Math.max(0, RM.d - .33)) : 0; sm.wx = damp(sm.wx || 0, e * nx, 14, dt); sm.wz = damp(sm.wz || 0, e * nz, 14, dt); hip.x += sm.wx; hip.z += sm.wz; }
     // on the saddle ; when it goes hard she comes forward and the bicycle swings under her ; stopped, she is off it, astride, with her weight on one foot

@@ -9,6 +9,7 @@ const WARM = {};
 // when the camera has no room but inside her she fades, all of her alike, so that nobody ever sees what is in there. 1: all there, 0: gone
 const MELT = '#include <clipping_planes_fragment>', melt = f => 'uniform float uFade;\n' + f.replace(MELT, MELT + '\nif(uFade<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=uFade) discard;\n');
 // hair twice over: once solid, and once more for the fine ends, which you can see through
+export const SEA = { value: new THREE.Vector4(0, 0, 0, 0) }; const WADE = `if(uSea.w>0.){ vec3 wp=-vViewPosition*mat3(viewMatrix)+cameraPosition; if(length(wp.xz-uSea.xy)<.86){ float h=wp.y-uSea.z-.004*sin(wp.x*41.+wp.z*23.+uSea.w*6.); float wob=.022*sin(wp.x*57.+wp.y*9.)+.016*sin(wp.z*71.-wp.y*13.); outgoingLight*=mix(1.,.42,smoothstep(.17,.11,h+wob)); outgoingLight=mix(outgoingLight*vec3(.62,.86,1.)+vec3(.004,.016,.026),outgoingLight,smoothstep(-.004,.004,h)); outgoingLight+=vec3(.030,.042,.050)*smoothstep(.007,.0,abs(h)); } }`;
 export function fringe(o) { const f = o.clone(), m = o.material.clone(); m.onBeforeCompile = (s, r) => { o.material.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'if(diffuseColor.a>.72||diffuseColor.a<.03) discard; diffuseColor.a=smoothstep(.02,.62,diffuseColor.a);'); }; m.customProgramCacheKey = () => 'kf'; m.alphaTest = 0; m.transparent = true; m.forceSinglePass = true; m.depthWrite = false; f.material = m; f.castShadow = false; f.renderOrder = 3; f.frustumCulled = o.frustumCulled; f.boundingSphere = o.boundingSphere; return f; }
 // light goes a little way into skin and comes out warmer; and there is a thin shine on top. WRAP is that.
 // the heads: skin, hair, eyes and mouth are all on one photographed sheet; loose locks and lashes on another
@@ -49,10 +50,10 @@ export function material(o, J, who, jobs) {
   m.color.setScalar(GAIN[n] || 1); if (skin && who === 'dell') m.color.multiply(new THREE.Color(.90, 1.02, 1.18));
   jobs.push(tex('assets/tex/' + file + '.webp', true, n === 'canvas' || n === 'metal').then(t => { m.map = t; m.needsUpdate = true; })); if (cloth) jobs.push(tex('assets/tex/' + file + '_n.webp', false, false).then(t => { m.normalMap = t; m.normalScale.setScalar(n === 'j_tee' ? 1.5 : .9); m.needsUpdate = true; }));
   const u = { uFade: J.fade ||= { value: 1 }, uRim: J.rim, uWarm: { value: V3(...(WARM[who] || [.24, .185, .160])) } };
-  m.onBeforeCompile = s => {
+  u.uSea = SEA; m.onBeforeCompile = s => {
     if (lay) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-(${lay})/max(.1,length(mvPosition.xyz))),1.); gl_Position.z=q.z/q.w*gl_Position.w; }`);
-    Object.assign(s.uniforms, u); let f = 'uniform vec3 uRim,uWarm;\n' + s.fragmentShader, glow = 'outgoingLight+=uRim*f*(.09+diffuseColor.rgb*1.15);';
+    Object.assign(s.uniforms, u); let f = 'uniform vec3 uRim,uWarm; uniform vec4 uSea;\n' + s.fragmentShader, glow = 'outgoingLight+=uRim*f*(.09+diffuseColor.rgb*1.15);';
     if (skin) { f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, WRAP)); glow = 'float sp=pow(clamp(dot(normalize(vv+vec3(-.25,.85,.3)),nn),0.,1.),22.); outgoingLight+=uRim*smoothstep(.05,.25,diffuseColor.g)*(sp*.55+f*(.25+diffuseColor.rgb));'; }
-    s.fragmentShader = melt(f).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition), nn=normalize(normal); float f=pow(1.-clamp(dot(nn,vv),0.,1.),3.); ${FILL} ${glow} }\n#include <opaque_fragment>`);
+    s.fragmentShader = melt(f).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition), nn=normalize(normal); float f=pow(1.-clamp(dot(nn,vv),0.,1.),3.); ${FILL} ${glow} ${WADE} }\n#include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'j' + (skin ? 's' : 'c') + lay; return m;
 }
