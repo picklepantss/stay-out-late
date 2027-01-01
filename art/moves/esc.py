@@ -27,7 +27,7 @@ def leap(say=True):
 if __name__ == '__main__':
     V = takes.every(takes.ALL); P = pack.Pack(); [P.take(takes.split(s)[2], *v[0], it=v[1]) for s, v in zip(takes.ALL, V)]; L = all_(P)
     for k, n in (('seat', 'sitting-idle'), ('getup', 'sitting-exit')): q, h = seat(n); put(P, L, 'tess_' + k, q, h); F = R.fk(acc(q[:, :NB]), h); print(k, 'hips', h[[0, -12, -1]].round(3).tolist(), 'head', F[[0, 12, -12], IX['head']].round(2).tolist(), 'toes', F[[0, -12], IX['toeL']].round(3).tolist())
-    import climb as CL; q, h = CL.climb(say=False); put(P, L, 'tess_climb', q, h)
+    import climb as CL; q, h = CL.climb(say=False, belly=.02, legs=0.); put(P, L, 'tess_climb', q, h)
     # Josie: one step back
     D, H, hip = m2m.load('walk-backwards', 'josie'); q, f, h, v = m2m.walk(D, H, hip, 'josie', 2, -1.003); i = slice(7, 24); q, f, h = q[i], f[i], h[i]; h = h - [h[0, 0] * 0, 0, h[0, 2]]; put(P, L, 'josie_back', np.concatenate([rel(q), m2m.fingers(q, f)], 1), h); print('josie back', h[[0, -1]].round(2).tolist())
     q, h, n = leap(); put(P, L, 'tess_leap', q, h); L['lands'] = n / HZ
