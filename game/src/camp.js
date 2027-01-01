@@ -108,7 +108,7 @@ function mist() {
 }
 const inR = (f, x, y, m = 0) => x > f[0] - m && x < f[1] + m && y > f[2] - m && y < f[3] + m;
 // parts of the place that somebody walks in. what is solid is read for one of them at a time. where: x0, x1, y0, y1. from: somewhere open in it
-export const ZONES = { hill: { rect: [-9, 9, -78, -59], from: [[0, -69.5]] }, nine: { rect: [-56.5, -35.5, -36.5, -17.5], from: [[-41, -27]] }, backs: { rect: [-45, 35, -30.5, -7.2], from: [[-38, -24.5]] }, shore: { rect: [8, 36, -9.5, 30.4], from: [[20, 10]] }, yard: { rect: [6, 34, -14.2, 4], from: [[16, -5]] } };
+export const ZONES = { hill: { rect: [-9, 9, -78, -59], from: [[0, -69.5]], lift: 11.8 }, nine: { rect: [-56.5, -35.5, -36.5, -17.5], from: [[-41, -27], [-47.6, -27]] }, backs: { rect: [-45, 35, -30.5, -7.2], from: [[-38, -24.5]] }, shore: { rect: [8, 36, -9.5, 30.4], from: [[20, 10]] }, yard: { rect: [6, 34, -14.2, 4], from: [[16, -5]] } };
 export const CAMP = {
   name: 'camp', rect: RECT, lamp: () => true, lines: false, dim: .46, floors: [], rooms: [],
   ground(x, z) { const y = -z; if (y > -33 && y < 47) for (const f of this.floors) if (x > f[0] && x < f[1] && y > f[2] && y < f[3]) return f[4]; return gh(x, y); },
@@ -153,5 +153,5 @@ export async function buildCamp(world, q, cam) {
   W.sun = { d: [MOON.x + .1, .62, -.78], c: [.62, .80, 1], k: (x, z) => CAMP.room(x, -z) >= 0 ? 0 : cl(W.light3(x, z)[0] / .95) * 1.5 };
   // the fire breathes, and everything it shines on breathes with it
   const fb = C.fire.value.clone(), cb = new THREE.Color(1.9, .86, .30); W.tickle = dt => { const t = U.time.value, n = s => Math.sin(t * s) * .5 + Math.sin(t * s * 1.73 + 1.3) * .3 + Math.sin(t * s * 2.91 + 4) * .2, k = W.fire.k * (1 + .10 * n(5.1) + .07 * n(11.3)); C.fire.value.copy(fb).multiplyScalar(k); W.fire.uK.value = W.fire.k; W.fire.halo.material.opacity = .10 * k; W.fire.bed.material.opacity = .9 * k; W.reg(8, k); const c = (W.candle || 0) * (1 + .05 * n(7.3) + .05 * n(13.1)); C.candle.value.copy(cb).multiplyScalar(c); W.reg(9, c); };
-  const zones = {}; W.zone = (n, movers) => { const z = ZONES[n]; if (!zones[n]) { zones[n] = readPlace(W, z.rect, z.from, (x, zz) => CAMP.ground(x, zz), z.more ?? 2.4); } W.solid = CAMP.solid = zones[n]; if (movers) W.solid.movers = [...movers, () => [...W.door.door4.line(), ...W.door.door9.line()]]; return W.solid; }; return W;
+  const zones = {}; W.zone = (n, movers) => { const z = ZONES[n]; if (!zones[n]) { zones[n] = readPlace(W, z.rect, z.from, (x, zz) => CAMP.ground(x, zz), z.more ?? 2.4, z.lift); } W.solid = CAMP.solid = zones[n]; if (movers) W.solid.movers = [...movers, () => [...W.door.door4.line(), ...W.door.door9.line()]]; return W.solid; }; return W;
 }

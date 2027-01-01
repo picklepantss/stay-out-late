@@ -63,4 +63,4 @@ if __name__ == '__main__':
             if re.match(r'^' + (sys.argv[2] if len(sys.argv) > 2 else 'f') + r'_(idle|gestic|crouch|wave|cheer_0[34]|knock|listen_door|sit_chair)', n): P.clip(n, n, fps=10)
             if re.match(r'^[fm]_(walk|run)', n) and not re.search('start|stop|_to_', n): P.gait(n, n)
         P.write(OUT)
-    else: import choice; choice.fill(P); P.write(OUT)
+    else: import choice, camping; choice.fill(P); camping.all_(P); P.write(OUT)

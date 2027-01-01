@@ -13,16 +13,16 @@ function distance(on, w, h) {
 // how far it is from (x, y) to the middle of the i-th thing in a list like that, and which way is away from it
 function gap(L, i, x, y, o) { const bx = L[i + 2] - L[i], by = L[i + 3] - L[i + 1], t = Math.min(1, Math.max(0, ((x - L[i]) * bx + (y - L[i + 1]) * by) / (bx * bx + by * by || 1))), dx = x - L[i] - bx * t, dy = y - L[i + 1] - by * t, l = Math.hypot(dx, dy) || 1e-4; if (o) { o.x = dx / l; o.y = dy / l; } return l; }
 export class Solid {
-  // rect: [x0, x1, y0, y1], as far as anybody walks. start: somewhere in it that is open ground. floor(x, -y): how high you stand there. more: how far it knows what is there past that: the camera stands behind whoever walks there
-  constructor(rect, start, floor, more = 0) { const e = Math.round(more / C), [a, b, c, d] = rect; Object.assign(this, { e, x0: a - e * C, y0: c - e * C, w: Math.ceil((b - a) / C) + 2 * e, h: Math.ceil((d - c) / C) + 2 * e, start, floor, movers: [] }); this.bits = new Uint32Array(this.w * this.h); this.low = new Float32Array(this.w * this.h); this.g = new Float32Array(this.w * this.h).fill(NaN); }
+  // lift: how high above the sea all of it is, if it is on a hill. rect: [x0, x1, y0, y1], as far as anybody walks. start: somewhere in it that is open ground. floor(x, -y): how high you stand there. more: how far it knows what is there past that: the camera stands behind whoever walks there
+  constructor(rect, start, floor, more = 0, lift = 0) { this.lift = lift; const e = Math.round(more / C), [a, b, c, d] = rect; Object.assign(this, { e, x0: a - e * C, y0: c - e * C, w: Math.ceil((b - a) / C) + 2 * e, h: Math.ceil((d - c) / C) + 2 * e, start, floor, movers: [] }); this.bits = new Uint32Array(this.w * this.h); this.low = new Float32Array(this.w * this.h); this.g = new Float32Array(this.w * this.h).fill(NaN); }
   under(i) { const g = this.g[i]; if (g === g) return g; const x = i % this.w, y = (i - x) / this.w; return this.g[i] = this.floor(this.x0 + (x + .5) * C, -(this.y0 + (y + .5) * C)); }
   mark(x, y, h) { const i = (x - this.x0) / C | 0, j = (y - this.y0) / C | 0; if (x < this.x0 || y < this.y0 || i >= this.w || j >= this.h) return; const k = j * this.w + i, r = h - this.under(k); if (r > 0 && r < 4) { this.bits[k] |= 1 << storey(r); if (r < .12 && r > this.low[k]) this.low[k] = r; } }
   // everything one model is made of
   read(o) {
-    const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), X1 = this.x0 + this.w * C, Y1 = this.y0 + this.h * C, S = C * .8; o.updateWorldMatrix(true, false); const M = o.matrixWorld;
+    const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), X1 = this.x0 + this.w * C, Y1 = this.y0 + this.h * C, S = C * .8, U = this.lift && this.lift + 2, L = this.lift && this.lift - 3; o.updateWorldMatrix(true, false); const M = o.matrixWorld;
     for (let t = 0; t < n; t += 3) {
       a.fromBufferAttribute(p, ix ? ix.getX(t) : t).applyMatrix4(M); b.fromBufferAttribute(p, ix ? ix.getX(t + 1) : t + 1).applyMatrix4(M); c.fromBufferAttribute(p, ix ? ix.getX(t + 2) : t + 2).applyMatrix4(M);
-      if (Math.min(a.y, b.y, c.y) > 4.6 || Math.max(a.y, b.y, c.y) < 0 || Math.min(a.x, b.x, c.x) > X1 || Math.max(a.x, b.x, c.x) < this.x0 || Math.min(-a.z, -b.z, -c.z) > Y1 || Math.max(-a.z, -b.z, -c.z) < this.y0) continue;
+      if (Math.min(a.y, b.y, c.y) > 4.6 + U || Math.max(a.y, b.y, c.y) < L || Math.min(a.x, b.x, c.x) > X1 || Math.max(a.x, b.x, c.x) < this.x0 || Math.min(-a.z, -b.z, -c.z) > Y1 || Math.max(-a.z, -b.z, -c.z) < this.y0) continue;
       const u = Math.max(1, Math.ceil(a.distanceTo(b) / S)), v = Math.max(1, Math.ceil(a.distanceTo(c) / S));
       for (let i = 0; i <= u; i++) { const e = i / u, m = Math.ceil(v * (1 - e)); for (let j = 0; j <= m; j++) { const f = Math.min(j / v, 1 - e), x = a.x + (b.x - a.x) * e + (c.x - a.x) * f, y = a.y + (b.y - a.y) * e + (c.y - a.y) * f, z = a.z + (b.z - a.z) * e + (c.z - a.z) * f; this.mark(x, -z, y); } }
     }
@@ -107,8 +107,8 @@ export class Solid {
   }
 }
 // reads a whole place: every model in it that is not the ground, a light, or something that moves
-const NOT = /^(ground|land|road|pave|flat|glow|door[49]|decal|lake|pines|momlamp|tv|water|leaves|gate|swing|duck|dadhead|sash|sky)/;
-export function readPlace(W, rect, start, floor, more) { const s = new Solid(rect, start, floor, more); s.names = {}; W.group.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material) return; let n = o.name.replace(/_\d+$/, ''); if (!W.node[n]) n = o.parent?.name; if (!n || !W.node[n]) return; if (n === 'leaves') s.leaves(o); else if (!NOT.test(n)) { s.read(o); s.names[n] = 1; } }); return s.done(); }
+const NOT = /^(ground|land|road|pave|flat|glow|door[49]|decal|lake|pines|shores|momlamp|tv|water|leaves|gate|swing|duck|dadhead|sash|sky)/;
+export function readPlace(W, rect, start, floor, more, lift) { const s = new Solid(rect, start, floor, more, lift); s.names = {}; W.group.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material) return; let n = o.name.replace(/_\d+$/, ''); if (!W.node[n]) n = o.parent?.name; if (!n || !W.node[n]) return; if (n === 'leaves') s.leaves(o); else if (!NOT.test(n)) { s.read(o); s.names[n] = 1; } }); return s.done(); }
 // ---- and what does not stand still: the gate, a bicycle somebody left, a hanging seat, somebody
 export const SWING = { y: 9.6, L: 1.85, A: -4.85, B: -3.45 };
 export function moving(G) {

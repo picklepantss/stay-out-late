@@ -138,8 +138,8 @@ def jersey(e, *a):
     ink(e, o, n, 0, 1.270, .125, .107, -1, '#d3c9af', .95); ink(e, o, n, 0, 1.27, .145, .125, 1, '#d3c9af', .95); return o
 def athletic(e, *a): o = e.cloth('#8f8d86') * (1 + .05 * e.w2)[..., None]; ink(e, o, letters(1000, 520, [('ATHLETIC', 500, 200, 176, 6, 34, .88), ('DEPT.', 500, 390, 190, 14, 0, .95)], SLAB()), 0, 1.300, .135, .070, -1, '#27344a', .90); return o
 def leather(e, *a):      # black, worn, with light along every fold. and the tee under it stays white
-    from scipy.ndimage import gaussian_filter as gf; src = e.src; L = e.L; wh = gf(((e.y < .125) & (e.x > .25) & (e.x < .75) & (L > .40)).astype(np.float32), 2.)[..., None]; l = gf(L, 1.2); f = l / np.maximum(gf(l, 22), .03); f2 = l / np.maximum(gf(l, 7), .03); t = np.clip(.16 + .16 * (f - 1) * 2 + .10 * (f2 - 1) * 3 + .010 * e.w2, .03, 1); hi = gf(ss(1.15, 1.75, f) * .45 + ss(1.10, 1.45, f2) * .20, 1.6)
-    o = e.hx('#6b6461') * t[..., None] * 1.25 + e.hx('#9aa3ad') * (hi * .42)[..., None]; br = ((src[..., 0] > src[..., 2] + .12) & (L > .45)); br = gf(br.astype(np.float32), 1.)[..., None]; o = o * (1 - br) + e.hx('#b3b6b8') * np.clip(L, .3, 1)[..., None] * br
+    from scipy.ndimage import gaussian_filter as gf; src = e.src; L = e.L; wh = gf(((e.y < .125) & (e.x > .25) & (e.x < .75) & (L > .40)).astype(np.float32), 2.)[..., None]; l = gf(L, 3.2); f = l / np.maximum(gf(l, 30), .03); s_ = gf(L, 1.) / np.maximum(gf(L, 5), .03); t = np.clip(.15 + .30 * (f - 1) - .10 * ss(.92, .70, s_) + .006 * e.w2, .025, 1); hi = gf(ss(1.04, 1.42, f) ** 1.6 * .85, 1.2) * (1 + .10 * e.w2)
+    o = e.hx('#6a615c') * t[..., None] * 1.25 + e.hx('#a9b0b8') * (hi * .34)[..., None]; br = ((src[..., 0] > src[..., 2] + .12) & (L > .45)); br = gf(br.astype(np.float32), 1.)[..., None]; o = o * (1 - br) + e.hx('#b3b6b8') * np.clip(L, .3, 1)[..., None] * br
     return o * (1 - wh) + e.hx('#ddd8cb') * np.clip(.42 + .62 * L, .4, 1.05)[..., None] * wh
 def badge(e, o, at, r, c1, c2, kind):      # a round one, with something little in it
     q = at < r; o[q] = (e.hx(c1) * np.clip(e.f, .8, 1.2)[..., None])[q]; q = (at < r) & (at > r * .80); o[q] = (e.hx(c2) * np.clip(e.f, .8, 1.2)[..., None])[q]; q = at < r * (.34 if kind % 2 else .45); o[q] = (e.hx(c2) * np.clip(e.f, .8, 1.2)[..., None])[q]
@@ -168,9 +168,9 @@ def moon(w=800, h=900):      # the shirt of a band that nobody else at school ha
     def grow(x, y, an, ln, wd, n):
         x1, y1 = x + math.cos(an) * ln, y - math.sin(an) * ln; g.line((x, y, x1, y1), fill=255, width=max(6, int(wd)))
         if n: [grow(x1, y1, an + q.normal(s, .16), ln * q.uniform(.68, .86), wd * .66, n - 1) for s in (-.42, .40)]
-    grow(400, 690, math.pi / 2 + .05, 140, 26, 5); b = np.maximum(np.asarray(a), np.asarray(t)).astype(np.float32) / 255; x = letters(w, h, [('THE PALE HOURS', 400, 780, 92, 6, 0, .92)], TITLE()); return np.clip(np.maximum(gf(b, 1.), x), 0, 1)
+    grow(400, 665, math.pi / 2 + .05, 130, 26, 5); b = np.maximum(np.asarray(a), np.asarray(t)).astype(np.float32) / 255; x = letters(w, h, [('PALE HOURS', 400, 800, 150, 6, 0, .86)], TITLE()); return np.clip(np.maximum(gf(b, 1.), x), 0, 1)
 def band(e, *a):
-    lo = (np.hypot((e.x - .5) / .062, (e.y - .545) / .075) < 1) & e.m; e.fill(lo, e.i); o = e.hx('#232226') * (np.clip(e.f, .5, 1.6) ** 1.2 * (1 + .06 * e.w2 + .05 * e.w1))[..., None]; ink(e, o, moon(), 0, 1.235, .122, .137, -1, '#c9c2b2', .92, .35); return o
+    lo = (np.hypot((e.x - .5) / .062, (e.y - .545) / .075) < 1) & e.m; e.fill(lo, e.i); o = e.hx('#232226') * (np.clip(e.f, .5, 1.6) ** 1.2 * (1 + .06 * e.w2 + .05 * e.w1))[..., None]; ink(e, o, moon(), 0, 1.232, .126, .142, -1, '#cfc8b8', .95, .22); return o
 def ripped(e, *a):      # black, washed to death, open at the knees
     from scipy.ndimage import gaussian_filter as gf; o = e.jeans(0); l = (o @ np.array([.3, .59, .11], np.float32)); o = e.ramp(np.clip((l - .22) / .5, 0, 1), [(0, '#151517'), (.35, '#212226'), (.7, '#35373d'), (1, '#5b5e66')]); X, Y, Z = e.P[..., 0], e.P[..., 1], e.P[..., 2]; skin = e.hx(e.tone)
     for cx, cz, rx, rz in ((.098, .485, .040, .016), (.088, .535, .030, .009), (-.100, .500, .042, .018), (-.092, .610, .028, .010), (.104, .690, .026, .009)):
