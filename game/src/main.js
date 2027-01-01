@@ -33,7 +33,7 @@ function cine(dt) {
     if (c === 0) { s(b.x - 1.35 + u * .55, 1.30, b.z - 3.0 - .1 * u, b.x + .22, 1.16, b.z + 1.2); fov = port() ? 56 : 38; } else if (c === 1) { s(b.x + .85 - u * .5, 1.45 + u * .12, b.z + 3.3 - u * .35, b.x - .35, 1.55, b.z - 3); fov = port() ? 62 : 44; } else { s(b.x + 1.55 - u * .1, 1.18, b.z - 1.05 - u * .2, b.x - .05, 1.10 + sw * .05, b.z - sw * .55); fov = port() ? 58 : 40; } }
   if (G.cine === 'peek') { const u = Math.min(1, t / 9), e = u * u * (3 - 2 * u); s(-2.6 + Math.sin(t * .7) * .015, 1.5 + Math.sin(t * .9) * .01, -18.0 - e * .5, -14, 1.9 + e * .55, -22.6 + e * 1.3); fov = port() ? 60 : 44 - e * 14; }
   if (G.cine === 'end') { const u = Math.min(1, t / 26), e = u * u * (3 - 2 * u); s(-2.6 - e * .8, 1.45 + e * .5, 20.4, port() ? 9.0 - e * .8 : 3.4 - e * 1.2, 2.0 + e * .25, port() ? 32 : 34); fov = port() ? 66 : 48; }
-  if (G.views[G.cine]) fov = G.views[G.cine](t, dt, port()); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  if (G.views[G.cine]) fov = G.views[G.cine](t, dt, port()); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.near = fov < 16 ? 1.2 : .08; cam.updateProjectionMatrix(); }
 }
 G.swingCam = to => { G.camTo = to; };
 // the old drive-in, across the fields at the end of the alley
@@ -77,9 +77,9 @@ G.step = step; G.draw = draw;
 const people = async (...who) => { await Promise.all(who.map(async ([k, n]) => { if (G[k]) return; const c = await makeGirl(scene, G.W, n, G.J); Object.assign(c, { st: { speed: 0, yawRate: 0 }, gy: 0, name: n[0].toUpperCase() + n.slice(1), stiff: k === 'T' ? 1 : .4 }); c.root.visible = false; G[k] = c; G.cast.push(c); })); }; G.people = people;
 const things = async () => { if (G.props.mask) return; const g = await glb('assets/props.glb'); const L = []; g.scene.traverse(o => { if (o.isMesh) L.push(o); }); for (const o of L) { const n = o.name.replace(/_\d+$/, ''); o.material = n === 'rec' ? new THREE.MeshBasicMaterial({ color: '#ff2a18' }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }); o.castShadow = true; o.removeFromParent(); G.props[n] = o; } G.props.mask.add(G.props.ribbon); };
 // kids: who else is there
-G.travel = async (to = 'birch', kids = []) => {
+G.travel = async (to = 'birch', kids = [], more) => {
   G.loading = true; try {
-    putAway(scene, G.W); road = () => { }; const W = to === 'birch' ? await buildBirch(scene, q) : to === 'road' ? await buildRoad(scene, q) : to === 'camp' ? await buildCamp(scene, q, cam) : await buildYard(scene, { ...q, grass: Math.round(q.grass * .5) }, true); G.W = W; if (W.solid) W.solid.movers = moving(G); if (to !== 'road' && to !== 'camp') road = mirror(r, W, scene); G.J.setWorld(W); await Promise.all([things(), people(['T', 'tess'], ...(to === 'birch' ? [] : to === 'road' || to === 'camp' ? [['Z', 'zach']] : [['Z', 'zach'], ['D', 'dell']])), (async () => { G.bike ||= await makeBike(scene); })(), people(...kids.map(k => [k, k]))]); G.kids = [...new Set([...(G.kids || []), ...kids])];
+    putAway(scene, G.W); road = () => { }; const W = to === 'birch' ? await buildBirch(scene, q) : to === 'road' ? await buildRoad(scene, q) : to === 'camp' ? await buildCamp(scene, q, cam) : await buildYard(scene, { ...q, grass: Math.round(q.grass * .5) }, true); G.W = W; if (W.solid) W.solid.movers = moving(G); if (to !== 'road' && to !== 'camp') road = mirror(r, W, scene); G.J.setWorld(W); await Promise.all([things(), people(['T', 'tess'], ...(to === 'birch' ? [] : to === 'road' || to === 'camp' ? [['Z', 'zach']] : [['Z', 'zach'], ['D', 'dell']])), (async () => { G.bike ||= await makeBike(scene); })(), people(...kids.map(k => [k, k]))]); G.kids = [...new Set([...(G.kids || []), ...kids])]; await more?.();
     G.ex = post.u.ex; post.u.ex.value = to === 'corner' ? 2.3 : to === 'road' ? 2.5 : to === 'camp' ? 2.7 : 2.15; S.away = to === 'camp' ? 'road' : true; S.inPerson = true; S.how = null; const at = to === 'birch' ? [-120, 2, 0, 0, 2, 0] : to === 'road' ? [300, 1.4, 0, 340, 1.4, 0] : to === 'camp' ? [0, 14, 69, 0, 2, -10] : [6, 2, 24, 10, 1, 31]; cam.position.set(...at.slice(0, 3)); cam.lookAt(...at.slice(3)); cam.updateMatrixWorld(); for (const c of G.cast) c.root.visible = true; r.compile(scene, cam); for (const c of G.cast) c.root.visible = false; size(); G.loading = false;
   } catch (e) { console.error(e); $('card').innerHTML = 'The next street would not open.<br><small>Please reload the page.</small>'; $('card').className = 'on'; throw e; }
 };
@@ -90,6 +90,6 @@ G.travel = async (to = 'birch', kids = []) => {
     const hot = window.claude?.hot, back = s => { if (s && (s.x != null || s.at)) G.resume(s); }; hot?.snapshot?.(() => G.st.step === 'walk' || G.st.step === 'bike' ? { x: G.P.pos.x, y: G.P.pos.y, yaw: G.P.yaw, cy: G.P.cy, called: G.st.called, looked: G.st.looked, gate: gate.open } : G.where()); if (hot?.ready) hot.ready(back);
   } catch (e) { console.error(e); $('load').textContent = 'Something went wrong while opening the yard. Please reload the page.'; }
 })();
-$('skip').addEventListener('click', () => { S.start(); I.free = true; $('title').classList.add('gone'); G.toBirch({ part: 'two' }); });
+$('skip').addEventListener('click', () => { S.start(); I.free = true; $('title').classList.add('gone'); G.toCamp({}); });
 S.load(); S.loadFx(); $('begin').addEventListener('click', () => { S.start(); I.free = true; G.begin(); });
 addEventListener('visibilitychange', () => { if (S.c) document.hidden ? S.c.suspend() : S.c.resume(); });

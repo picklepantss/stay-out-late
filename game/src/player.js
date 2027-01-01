@@ -75,7 +75,7 @@ export class Player {
     // low down, it goes over a kerb or a step the way a hand would carry it there
     const qx = wx + this.ox, qz = -wy - this.oy;
     const fl = Math.max(Math.max(ground(ax, -ay), Math.min(ground(qx, qz), this.y + .8)) + .18, S ? S.top(qx, -qz, snap ? high(this.d) : cam.position.y) : 0), up = py + sp * this.d + .05; if (snap || this.fl == null) { this.fl = fl; this.flv = 0; } else ease(this, 'fl', fl, fl > this.fl ? 9 : 5, dt); const u = up - this.fl;
-    cam.position.set(qx, this.fl + (u + Math.sqrt(u * u + .006)) / 2, qz); const b = Math.sin(this.J.phase * 12.566) * .005 * this.v; cam.lookAt(ax + s * 3 * cp, py - sp * 3 + .02 + b * .3, -ay + c * 3 * cp); this.fov = damp(this.fov || 46, (port ? 60 : 46) + (this.v > 2.4 ? 3 : 0) - this.cu * 6, 3, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    cam.position.set(qx, this.fl + (u + Math.sqrt(u * u + .006)) / 2, qz); const b = Math.sin(this.J.phase * 12.566) * .005 * this.v; cam.lookAt(ax + s * 3 * cp, py - sp * 3 + .02 + b * .3, -ay + c * 3 * cp); this.fov = damp(this.fov || 46, (port ? 60 : 46) + (this.v > 2.4 ? 3 : 0) - this.cu * 6, 3, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.near = .08; cam.updateProjectionMatrix(); }
     this.J.fade.value = ss(.44, .66, this.d);
   }
 }
