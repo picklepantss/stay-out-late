@@ -2,6 +2,7 @@
 // Nobody types in where a wall is, so nobody can be wrong about it. x east, y north, h up
 import * as THREE from 'three';
 const C = .05, TOP = 31, storey = r => r < .4 ? r / .05 | 0 : Math.min(TOP, 8 + ((r - .4) / .15 | 0)), upTo = r => { const k = storey(r); return k >= 31 ? -1 : (1 << k + 1) - 1; };       // 32 storeys above the floor: 5 cm each up to a knee, then 15 cm each up to 4 m
+const FAN = .045;
 export const BODY = .32, ELBOW = .50;        // from the middle of somebody to the sleeve of their coat; and with their arms swinging. a gap with no room for that is one that nobody squeezes into
 // distance, in cells, from every cell to the nearest one that is on
 function distance(on, w, h) {
@@ -57,7 +58,7 @@ export class Solid {
   push(p, from, R = this.R) {
     const o = this.o ||= { x: 0, y: 0 }, { D, E } = this, far = C * .5, L = this.now();
     for (let k = 0; k < 5; k++) {
-      let moved = false; const e = this.at(E, p.x, p.y, o); if (e > .12) { p.x -= o.x * (e - .02); p.y -= o.y * (e - .02); moved = true; } const d = this.at(D, p.x, p.y, o) - far; if (d < R) { p.x += o.x * (R - d); p.y += o.y * (R - d); moved = R - d > .002; }
+      let moved = false; const e = this.at(E, p.x, p.y, o); if (e > .12) { p.x -= o.x * (e - .119); p.y -= o.y * (e - .119); moved = true; } const d = this.at(D, p.x, p.y, o) - far; if (d < R) { p.x += o.x * (R - d); p.y += o.y * (R - d); moved = R - d > .002; }
       for (let i = 0; i < L.length; i += 5) { const g = gap(L, i, p.x, p.y, o), r = L[i + 4] + R; if (g < r) { p.x += o.x * (r - g); p.y += o.y * (r - g); moved = true; } } if (!moved) break;
     } if (from) { const d = this.deep(p.x, p.y, L, R); if (d > .02 && d > this.deep(from.x, from.y, L, R) + .002) { p.x = from.x; p.y = from.y; } } return p;
   }
@@ -83,8 +84,15 @@ export class Solid {
   foot(x, y, H, L) { for (let i = 0; i < L.length; i += 5) if (gap(L, i, x, y) < L[i + 4] + .03) return false; const i = (x - this.x0) / C | 0, j = (y - this.y0) / C | 0; if (i < 1 || j < 1 || i >= this.w - 1 || j >= this.h - 1) return true; const w = this.w, k = j * w + i, r = H - this.under(k); if (r < -.1 || r > 2) return true; const s = storey(Math.max(0, r)), m = 1 << s | 1 << s + 1; for (const q of [k, k + 1, k - 1, k + w, k - w]) if (this.on[q] && this.bits[q] & m) return false; return true; }
   // is there anything as close to this place as a hand is wide? for the camera, which must not put its nose into a wall, or into a post
   tight(x, y, H, r = .13) { if (this.full(x, y, H) || this.full(x, y, H + .1) || this.full(x, y, H - .1)) return true; for (let i = 0; i < 8; i++) if (this.full(x + r * Math.cos(i * .7854), y + r * Math.sin(i * .7854), H)) return true; return false; }
-  // how far the camera can go back from a, in the direction n, before a wall. a chain or a pole does not count: it is seen past. but where the camera stops there is nothing at all
-  back(ax, ay, ah, nx, ny, nh, far) { const l = Math.hypot(nx, ny) || 1, sx = -ny / l * .13, sy = nx / l * .13; let d = far; for (let k = .30; k <= far + .15; k += .05) { const x = ax + nx * k, y = ay + ny * k, H = ah + nh * k; if (this.full(x, y, H) + this.full(x + sx, y + sy, H) + this.full(x - sx, y - sy, H) > 1) { d = Math.max(.42, k - .16); break; } } while (d > .42 && this.tight(ax + nx * d, ay + ny * d, ah + nh * d)) d -= .05; return Math.max(.42, d); }
+  // how far it is to the first thing in one direction. 9: there is none
+  ray(ax, ay, ah, q, cp, sp, far, k = .3) { const x = -Math.sin(q) * cp, y = Math.cos(q) * cp; for (; k <= far + .2; k += C) if (this.full(ax + x * k, ay + y * k, ah + sp * k)) return k; return 9; }
+  // what stands round her, seen from above her shoulder: for every direction between two angles the distance to the first thing that would hide her. a post, a chain, a pole is seen past. those go into thin, for the camera must not run into them either
+  fan(ax, ay, ah, yaw, cp, sp, lo, hi, far) {
+    const n = Math.min(64, Math.round((hi - lo) / FAN) + 1), o = this.f ||= { a: new Float32Array(64), h: new Float32Array(64), r: new Float32Array(64), thin: [] }, go = (i, k) => this.ray(ax, ay, ah, yaw + o.a[i], cp, sp, far, k); o.n = n; o.thin.length = 0;
+    for (let i = 0; i < n; i++) { o.a[i] = lo + i * FAN; o.h[i] = o.r[i] = go(i, .3); }
+    for (let i = 0, j; i < n; i = j + 1) { let m = o.r[i]; for (j = i; j + 1 < n && Math.abs(o.r[j + 1] - o.r[j]) < .3; j++) m = Math.min(m, o.r[j + 1]); if (m < 9 && i && j < n - 1 && (j - i + 1) * FAN * m < .48 && o.r[i - 1] > m + .3 && o.r[j + 1] > m + .3) { o.thin.push(o.a[i], o.a[j], m); for (let k = i; k <= j; k++) o.h[k] = go(k, o.r[k] + .3); } }
+    return o;
+  }
 }
 // reads a whole place: every model in it that is not the ground, a light, or something that moves
 const NOT = /^(ground|land|road|pave|flat|glow|momlamp|tv|water|leaves|gate|swing|duck|dadhead|sash|sky)/;
