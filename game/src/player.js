@@ -67,9 +67,15 @@ export class Player {
       this.round = damp(this.round || 0, free < 1.3 && idle > .7 && !this.camLock ? cl(((r - l) || .2 * Math.sign(wrap(this.yaw - this.cy))) * 2, -1, 1) * (1.3 - free) * 1.7 : idle > .7 && !this.camLock ? by : 0, 5, dt);
     }
     if (snap) { this.d = to; this.dv = 0; } else ease(this, 'd', to, to < this.d ? 10 : 2.6, dt);
+    // and then it is a thing of its own, as big as a fist, on a spring: where a post has to come through, or the leg of the swing, or somebody, they push it softly aside and it slides round them
+    const wx = ax - s * cp * this.d, wy = ay + c * cp * this.d; if (snap || this.wx == null || Math.hypot(wx - this.wx, wy - this.wy) > .5) this.ox = this.oy = this.oxv = this.oyv = 0; else {
+      const x = this.ox, y = this.oy, vx = (wx - this.wx) / dt, vy = (wy - this.wy) / dt; ease(this, 'ox', 0, 7, dt); ease(this, 'oy', 0, 7, dt);
+      if (S) { const v = { x: vx + (this.ox - x) / dt, y: vy + (this.oy - y) / dt }; if (S.hold(this.wx + x, this.wy + y, cam.position.y, v, S.who(this.J), Math.max(0, Math.hypot(x, y) - .45) * 20)) { this.ox = this.wx + x + v.x * dt - wx; this.oy = this.wy + y + v.y * dt - wy; this.oxv = v.x - vx; this.oyv = v.y - vy; } }
+    } this.wx = wx; this.wy = wy;
     // low down, it goes over a kerb or a step the way a hand would carry it there
-    const fl = Math.max(ground(ax, -ay), Math.min(ground(ax - s * cp * this.d, -ay - c * cp * this.d), this.y + .8)) + .18, up = py + sp * this.d + .05; if (snap || this.fl == null) { this.fl = fl; this.flv = 0; } else ease(this, 'fl', fl, fl > this.fl ? 9 : 5, dt); const u = up - this.fl;
-    cam.position.set(ax - s * cp * this.d, this.fl + (u + Math.sqrt(u * u + .006)) / 2, -ay - c * cp * this.d); const b = Math.sin(this.J.phase * 12.566) * .005 * this.v; cam.lookAt(ax + s * 3 * cp, py - sp * 3 + .02 + b * .3, -ay + c * 3 * cp); this.fov = damp(this.fov || 46, (port ? 60 : 46) + (this.v > 2.4 ? 3 : 0) - this.cu * 6, 3, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    const qx = wx + this.ox, qz = -wy - this.oy;
+    const fl = Math.max(Math.max(ground(ax, -ay), Math.min(ground(qx, qz), this.y + .8)) + .18, S ? S.top(qx, -qz, snap ? high(this.d) : cam.position.y) : 0), up = py + sp * this.d + .05; if (snap || this.fl == null) { this.fl = fl; this.flv = 0; } else ease(this, 'fl', fl, fl > this.fl ? 9 : 5, dt); const u = up - this.fl;
+    cam.position.set(qx, this.fl + (u + Math.sqrt(u * u + .006)) / 2, qz); const b = Math.sin(this.J.phase * 12.566) * .005 * this.v; cam.lookAt(ax + s * 3 * cp, py - sp * 3 + .02 + b * .3, -ay + c * 3 * cp); this.fov = damp(this.fov || 46, (port ? 60 : 46) + (this.v > 2.4 ? 3 : 0) - this.cu * 6, 3, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     this.J.fade.value = ss(.44, .66, this.d);
   }
 }

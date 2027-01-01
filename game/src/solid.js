@@ -86,6 +86,18 @@ export class Solid {
   tight(x, y, H, r = .13) { if (this.full(x, y, H) || this.full(x, y, H + .1) || this.full(x, y, H - .1)) return true; for (let i = 0; i < 8; i++) if (this.full(x + r * Math.cos(i * .7854), y + r * Math.sin(i * .7854), H)) return true; return false; }
   // how far it is to the first thing in one direction. 9: there is none
   ray(ax, ay, ah, q, cp, sp, far, k = .3) { const x = -Math.sin(q) * cp, y = Math.cos(q) * cp; for (; k <= far + .2; k += C) if (this.full(ax + x * k, ay + y * k, ah + sp * k)) return k; return 9; }
+  // and how high it has to stay to get over what is under it, or right beside it: the roof of a car, a railing, a hedge. H: how high it is now. what is higher than that is no matter of this
+  top(x, y, H) {
+    const i0 = (x - this.x0) / C | 0, j0 = (y - this.y0) / C | 0; let t = -9; for (let j = Math.max(0, j0 - 9); j <= Math.min(this.h - 1, j0 + 9); j++) for (let i = Math.max(0, i0 - 9); i <= Math.min(this.w - 1, i0 + 9); i++) { const k = j * this.w + i, b = this.bits[k]; if (!b) continue; const m = Math.hypot(x - this.x0 - (i + .5) * C, y - this.y0 - (j + .5) * C); if (m > .45) continue;
+      const g = this.under(k), s = storey(Math.max(0, H - g)), q = s >= TOP ? b : b & (1 << s + 1) - 1; if (!q || s < TOP && b >> s & 1 && b >> s + 1 & 1) continue; const e = 31 - Math.clz32(q); t = Math.max(t, g + (e < 8 ? (e + 1) * .05 : .4 + (e - 7) * .15) + .16 - Math.max(0, m - .17)); } return t;
+  }
+  // something as big as a fist, h up in the air, moves at v: whatever it would run into within a moment slows it down, and what it loses that way takes it round. did anything? give: how much of that it ignores
+  hold(x, y, h, v, who, give) {
+    const T = .12, R = Math.min(1, .25 + T * Math.hypot(v.x, v.y)), n = Math.ceil(R / C), i0 = (x - this.x0) / C | 0, j0 = (y - this.y0) / C | 0, L = this.hl ||= []; L.length = 0; let d = 9; const put = (dx, dy, r) => { const m = Math.hypot(dx, dy) || .001, g = m - r; if (g < R) { L.push(dx / m, dy / m, g); d = Math.min(d, g); } };
+    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const X = this.x0 + (i0 + i + .5) * C, Y = this.y0 + (j0 + j + .5) * C; if (this.full(X, Y, h)) put(x - X, y - Y, .12); } for (const o of who) put(x - (o[0] + o[2]) / 2, y - (o[1] + o[3]) / 2, .30); if (!L.length) return false;
+    let nx = 0, ny = 0; for (let i = 0; i < L.length; i += 3) { const w = Math.exp((d - L[i + 2]) / .03); nx += w * L[i]; ny += w * L[i + 1]; } const l = Math.hypot(nx, ny); if (l < .05) return false; nx /= l; ny /= l;
+    const a = v.x * nx + v.y * ny, b = -a - d / T - give; if (b <= 0) return false; const t = -v.x * ny + v.y * nx + .04, s = t / Math.hypot(t, .25 * b + .01) * b; v.x += nx * b - ny * s; v.y += ny * b + nx * s; return true;
+  }
   // what stands round her, seen from above her shoulder: for every direction between two angles the distance to the first thing that would hide her. a post, a chain, a pole is seen past. those go into thin, for the camera must not run into them either
   fan(ax, ay, ah, yaw, cp, sp, lo, hi, far) {
     const n = Math.min(64, Math.round((hi - lo) / FAN) + 1), o = this.f ||= { a: new Float32Array(64), h: new Float32Array(64), r: new Float32Array(64), thin: [] }, go = (i, k) => this.ray(ax, ay, ah, yaw + o.a[i], cp, sp, far, k); o.n = n; o.thin.length = 0;

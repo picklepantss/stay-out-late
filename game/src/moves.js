@@ -86,7 +86,7 @@ export class Ease {
 }
 // one body's worth of it. sets: for each way of being, the clips that go with it
 export class Mover {
-  constructor(sets, o) { this.sets = sets; this.o = o; this.way = 'stand'; this.p = new Pose(); this.b = new Pose(); this.was = new Pose(); this.was2 = new Pose(); this.e = new Ease(o); this.ha = new Pose(); this.ha2 = new Pose(); this.he = new Ease(o, [2, 3]); this.g = null; this.gf = new Pose(); this.gw = 0; this.pick(); this.t = rnd(0, lengthOf(this.i)); sample(this.i, this.t, this.p); this.was.copy(this.p); this.was2.copy(this.p); this.jump = 0; }
+  constructor(sets, o) { this.sets = sets; this.o = o; this.way = 'stand'; this.p = new Pose(); this.b = new Pose(); this.was = new Pose(); this.was2 = new Pose(); this.e = new Ease(o); this.ha = new Pose(); this.ha2 = new Pose(); this.he = new Ease(o, [2, 3]); this.g = null; this.gf = new Pose(); this.gw = 0; this.still(); this.pick(); this.t = rnd(0, lengthOf(this.i)); sample(this.i, this.t, this.p); this.was.copy(this.p); this.was2.copy(this.p); this.jump = 0; }
   pick() { const L = this.sets[this.way] || this.sets.stand, O = L.filter(x => (x.map ? x[0] : x) !== this.i), c = (O.length ? O : L)[M.random() * (O.length || L.length) | 0], [n, a, b] = Array.isArray(c) ? c : [c]; this.i = n; const T = lengthOf(n); this.a0 = a ?? 0; this.a1 = b ?? T; this.t = this.a0 + (b == null ? 0 : rnd(0, (b - a) * .3)); this.left = b == null ? T * (T < 12 ? 2 : 1) - .05 : rnd(.8, 1.4) * (b - a); }
   be(way) { if (way === this.way) return; this.way = way; this.pick(); this.jump = .75; }
   // k: how much, arms: 'L' | 'R' | 'LR', body: how much of the rest of her goes with it
@@ -96,11 +96,18 @@ export class Mover {
   // has she got a hand on her hip, or her arms folded, t seconds from now?
   placed(t) { const o = this.o, q = sample(this.i, this.t + t, this.b).q; return ['L', 'R'].some(S => { arm(q, S, o, A1); return A1.w.y - A1.s.y > -.86 * (o[S][1].length() + o[S][2].length()); }); }
   step(dt) {
-    if (!D) return null; const p = this.p; if (this.next) { this.jump = M.max(this.jump, this.next); this.next = 0; } this.t += dt; this.left -= dt; if (this.left <= 0) { const o = this.i, whole = this.a1 >= lengthOf(o) - .1; this.pick(); this.jump = M.max(this.jump, whole && this.a0 === 0 ? .5 : 1.1); } else if (this.t > this.a1) { if (this.a1 >= lengthOf(this.i) - .1) this.t = this.a0 + (this.t - this.a1); else { this.t = this.a0; this.jump = M.max(this.jump, .9); } }
+    if (!D) return null; const p = this.p; if (this.next) { this.jump = M.max(this.jump, this.next); this.next = 0; } this.t += dt; this.left -= dt; if (this.left <= 0) { const o = this.i, whole = this.a1 >= lengthOf(o) - .1; this.pick(); this.jump = M.max(this.jump, whole && this.a0 === 0 ? .5 : 1.1); } else if (this.t > this.a1) { if (!this.a0 && this.a1 >= lengthOf(this.i) - .1) this.t -= this.a1; else { this.t = this.a0; this.jump = M.max(this.jump, .9); } }
     sample(this.i, this.t, p); const g = this.g; this.gw = 0; if (g) { g.t += dt * g.sp; g.age += dt; g.left = g.hold ? 9 : (g.end - g.t) / g.sp; if (g.left <= 0) this.g = null; else { sample(g.n, g.hold ? M.min(g.t, g.end) : g.t, this.gf); if (g.left < .7) g.out ??= M.max(.2, g.left); const a = jerk(g.age / .6) * (g.out ? jerk(g.left / g.out) : 1), b = a * g.body * (.35 + .65 * g.k); this.gw = g.k * a; blend(p, this.gf, [b, b, 0, 0, b]);
       // while her hands are busy talking nobody sees what they would be doing otherwise: afterwards they hang, and do not go straight back to her hip
       if (b > .995 && !g.seen && this.way !== 'sit') { g.seen = true; if ([0, .5, 1].some(u => this.placed(g.hold ? 0 : g.left + u))) { this.pick(); this.next = .9; } } } }
     if (this.jump) { this.e.begin(p, this.was, this.was2, dt, this.jump); this.jump = 0; } this.e.run(p, dt); const w = this.was2; this.was2 = this.was; this.was = w.copy(p); return p;
+  }
+  still() { this.wL = this.wR = this.wLv = this.wRv = 0; }
+  // her arms, when she sets off and when she stops. a: how she goes ; w: how much of her does that by now. a hand that comes off her hip for that needs longer than her legs, and comes the short way
+  swing(p, a, dt, w, go) {
+    for (const S of ['L', 'R']) { const k = 'w' + S, far = arm(p.q, S, this.o, A1).w.distanceTo(arm(a.q, S, this.o, A2).w), q = cl((far - .28) / .25), f = (go ? 15 : 12) * (1 - .6 * q), d = this[k] - (go ? 1 : 0), v = this[k + 'v'], j = v + f * d, e = M.exp(-f * dt); this[k] = cl((go ? 1 : 0) + (d + j * dt) * e); this[k + 'v'] = (v - f * j * dt) * e; armTo(p, a, S, this.o, this[k]); }
+    // and while she walks nobody sees how she would be standing: her arms are to hang when she stops. a hand on her hip comes later, by itself
+    if (w > .995 && !this.g && (this.rt = (this.rt || 0) - dt) < 0) { this.rt = .25; for (let i = 0; i < 6 && [0, .3, .7, 1.1, 1.6].some(u => this.placed(u)); i++) this.pick(); }
   }
   // and what her hands have to say, over whatever her arms are doing just now. p: all of her, standing or walking ; walk: how much of that is walking
   hands(p, dt, walk = 0) {
