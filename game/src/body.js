@@ -257,10 +257,14 @@ export function makeBody(J, who, act) {
   // and from one to the other without a jump: what is left of how she just moved runs out by itself
   const EZ = new Ease(LONG), RQ = Q(); let F0 = makePose(), F1 = makePose(), F2 = makePose(), known = false;
   const SHOWN = { L: { at: V(), y: 0, v: 9, ok: false }, R: { at: V(), y: 0, v: 9, ok: false } }, read = f => { RQ.copy(root.quaternion).invert(); for (const n of NAMES) if (n !== 'hips') f.get(n).copy(D[R[n].parent]).conjugate().multiply(D[n]); f.get('hips').copy(root.quaternion).multiply(D.hips); f.h.copy(P.hips).applyQuaternion(root.quaternion).add(root.position); return f; };
+  // a hand that rests on something while one movement runs over into the next stays where it is, whatever her back and her shoulders do meanwhile
+  const REST = { L: { at: V(), to: V(), d: V(), on: false, ok: false }, R: { at: V(), to: V(), d: V(), on: false, ok: false } }, outside = (n, o) => o.copy(P['hand' + n]).applyQuaternion(root.quaternion).add(root.position);
   function lead(K, dt) {
     const f = read(F0);
-    const n = K ? K.n : ''; if (n !== (sm.take || '')) { const T = K ? K.ease ?? .45 : sm.out ?? .5; sm.take = n; if (known && T > 0 && f.h.distanceTo(F1.h) < .9) EZ.begin(f, F1, F2, dt, T, true); else EZ.t = EZ.T; } if (K) sm.out = K.out;
-    if (EZ.t < EZ.T) { EZ.run(f, dt); D.hips.copy(RQ).multiply(f.get('hips')); P.hips.copy(f.h).sub(root.position).applyQuaternion(RQ); for (const n of NAMES) if (n !== 'hips') { D[n].copy(D[R[n].parent]).multiply(f.get(n)); place(n); } }
+    const n = K ? K.n : ''; if (n !== (sm.take || '')) { const T = K ? K.ease ?? .45 : sm.out ?? .5; if (!sm.take) REST.L.ok = REST.R.ok = false; sm.take = n; for (const [m] of SIDES) { const o = REST[m]; o.on = !!(K && o.ok && outside(m, tv).distanceTo(o.at) < .07); if (o.on) o.d.copy(o.at).sub(tv); } if (known && T > 0 && f.h.distanceTo(F1.h) < .9) EZ.begin(f, F1, F2, dt, T, true); else EZ.t = EZ.T; } if (K) sm.out = K.out;
+    if (EZ.t < EZ.T) { for (const [m] of SIDES) if (REST[m].on) outside(m, REST[m].to); EZ.run(f, dt); D.hips.copy(RQ).multiply(f.get('hips')); P.hips.copy(f.h).sub(root.position).applyQuaternion(RQ); for (const n of NAMES) if (n !== 'hips') { D[n].copy(D[R[n].parent]).multiply(f.get(n)); place(n); }
+      for (const [m] of SIDES) { const o = REST[m]; if (!o.on) continue; const k = V().copy(P['farm' + m]).addScaledVector(P['uarm' + m], -.5).addScaledVector(P['hand' + m], -.5).normalize(); tv.copy(o.to).addScaledVector(o.d, 1 - ss(0, 1, EZ.t / EZ.T)).sub(root.position).applyQuaternion(RQ); reach('uarm' + m, 'farm' + m, 'hand' + m, V().copy(tv), k); place('farm' + m); place('hand' + m); read(f); } }
+    for (const [m] of SIDES) { outside(m, REST[m].at); REST[m].ok = !!K; }
     if (K) { if (stayput(K, dt)) read(f); keep(); } else PUT.n = ''; PUT.ok = true; for (const [n] of SIDES) { const o = SHOWN[n]; tv.copy(P['toe' + n]).applyQuaternion(root.quaternion).add(root.position); o.v = o.ok && dt > 0 ? Math.max(tv.distanceTo(o.at) / dt, damp(Math.min(o.v, 3), 0, 20, dt)) : 9; o.at.copy(tv); o.y = tv.y; o.ok = true; }
     F0 = F2; F2 = F1; F1 = f; known = true;
   }
