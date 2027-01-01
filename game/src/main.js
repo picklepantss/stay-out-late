@@ -87,5 +87,5 @@ G.travel = async (to = 'birch') => {
   } catch (e) { console.error(e); $('load').textContent = 'Something went wrong while opening the yard. Please reload the page.'; }
 })();
 $('skip').addEventListener('click', () => { S.start(); I.free = true; $('title').classList.add('gone'); G.toBirch({ part: 'two' }); });
-S.load(); $('begin').addEventListener('click', () => { S.start(); I.free = true; G.begin(); });
+S.load(); S.loadFx(); $('begin').addEventListener('click', () => { S.start(); I.free = true; G.begin(); });
 addEventListener('visibilitychange', () => { if (S.c) document.hidden ? S.c.suspend() : S.c.resume(); });

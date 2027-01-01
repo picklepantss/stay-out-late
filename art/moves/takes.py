@@ -1,9 +1,8 @@
 """takes.py [out.bin [module:function=name ...]] : whole movements, each for one moment of the story: a hand on a sill, a mask handed over, a jump off a roof. real people did them (CMU's and Rocketbox's recordings); t_*.py say which
-pieces, where things are and what hands and feet are on; cut.py puts the pieces one after the other, fit.py lays them onto our bodies. packed together with everything that pack.py packs -> game/assets/moves.bin
+pieces, where things are and what hands and feet are on; cut.py puts the pieces one after the other, fit.py lays them onto our bodies. window.py: whole movements made for games, nothing glued. packed together with everything that pack.py packs -> game/assets/moves.bin
 what has been fitted once is kept in rig.NP, as long as nothing that it depends on changes"""
 import sys, os, hashlib, pickle, io, contextlib; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-ALL = '''t_tess:lean=tess_lean t_tess:sill=tess_sill t_tess:back=tess_back t_tess:out=tess_out t_tess:edge=tess_edge t_tess:jump=tess_jump
-t_mask:hold=josie_mask t_mask:give=josie_give t_mask:take=tess_mask t_mask:up=tess_up
+ALL = '''t_mask:hold=josie_mask t_mask:give=josie_give t_mask:take=tess_mask t_mask:up=tess_up
 t_stone:gather=josie_gather t_stone:throw=josie_throw
 t_yard:gate=josie_gate t_yard:call=josie_call t_yard:talk=josie_talk t_yard:away=josie_away
 t_swing:sit=josie_sit t_swing:swing=josie_swing t_swing:up=josie_up
@@ -26,6 +25,7 @@ def jumps(L, V):
         o = [(round((i + 1) / fps, 2), n, round(e[i, RG.IX[n]] * 100, 1)) for n in ('head', 'chest', 'hips', 'handL', 'handR', 'farmL', 'farmR', 'footL', 'footR') for i in np.where(e[:, RG.IX[n]] > .055 * 30 / fps)[0]]; print(f'{a:13s} {T:5.2f} s ', '  '.join(f'{t} s {n} {x} cm' for t, n, x in sorted(o)[:6]) or 'smooth')
 def main():
     L = sys.argv[2:] or ALL; V = every(L); import pack, choice; P = pack.Pack(); [P.take(split(s)[2], *v[0], it=v[1]) for s, v in zip(L, V)]
+    if L is ALL: import window; window.all_(P)
     with contextlib.redirect_stdout(io.StringIO()): choice.fill(P)
     P.write(sys.argv[1] if len(sys.argv) > 1 else pack.OUT); jumps(L, V)
 if __name__ == '__main__': main()

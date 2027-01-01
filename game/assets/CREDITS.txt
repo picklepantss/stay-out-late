@@ -1,5 +1,9 @@
 Josie, Tess, Zach and Dell are built from the Microsoft Rocketbox avatar library, copyright (c) 2020 Microsoft, used under the MIT license (see vendor/licenses/rocketbox-LICENSE.txt): their heads, bodies and clothes, and the recorded movement they stand, walk and talk with. The library's face shapes were made by Matias Volonte and Fang Ma. For this game the clothes were cut, mixed and repainted, skin, hair and eyes were painted over in code, the eyes made a little larger, and a backpack, an apron and glasses added.
 
-Some of what they do (climbing out of a window, sitting down on an edge, jumping off it, handing something over, putting on a mask, knocking, throwing, picking something up) was made from recordings in the CMU Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Some movements (climbing out of the window, jumping off the porch roof, sitting in the grass, a step back) come from the animation library of mesh2motion by Scott Petrovic (github.com/scottpetrovic/mesh2motion-app), art and animations CC0.
+
+Some of what they do (handing something over, putting on a mask, knocking, throwing, picking something up) was made from recordings in the CMU Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+The sounds of things (a window, steps on shingles, a bump, a pebble on glass) are put together from "Impact Sounds" and "RPG Audio" by Kenney (kenney.nl), CC0.
 
 The voices are computer-made: Gemini 3.8 Flash TTS, directed line by line.

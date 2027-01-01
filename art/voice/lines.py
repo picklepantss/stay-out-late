@@ -211,4 +211,6 @@ L = [
  ('Tess', "Come on. We're almost there.", 'ROAD. gentle, deciding for all of them'),
  ('', "I should've told them. It knew my name.", 'very quiet, thinking, afraid'),
  ('', "I didn't tell them it knew my name.", 'very quiet, thinking, afraid'),
+ ('Tess', "I'm okay! I'm okay.", 'LIVE. climbing out of her window while her mom sleeps downstairs, she has just bumped something with a loud thump; whispers loudly down to the yard, quick, sheepish, trying not to laugh'),
+ ('Tess', "(oof)", 'LIVE. lands on the grass: the air goes out of her, short, no word'),
 ]

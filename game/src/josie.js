@@ -5,13 +5,15 @@ import { material, fringe } from './flesh.js'; import { makeFace, Actor, loadMou
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), E = (x, y, z, o = 'YXZ') => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, o));
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)); const sn = (t, s) => Math.sin(t + s) * .6 + Math.sin(t * 1.73 + s * 2.1) * .4;
+// a shirt lies over the skin, not in it: when she leans forward her chest came through
+const loose = (g, d) => { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + n.getZ(i) * d); p.needsUpdate = true; };
 // host: the one whose lamps these are. anybody else shares them
 export async function makeGirl(scene, W, who = 'josie', host = null) {
   const g = await glb(`assets/${who}.glb`), root = new THREE.Group(), body = g.scene; root.add(body); scene.add(root); const J = { root, body, b: {}, phase: 0, speed: 0, w: 0, yawRate: 0, t: Math.random() * 9, mood: 'rest', look: null, pose: 'stand', poseT: 0, swing: 0, talk: 0 };
   const jobs = [];
   J.amb = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
   J.uLid = { value: new THREE.Vector4(.42, .42, -.42, -.42) }; J.uPit = { value: new THREE.Vector2() }; J.uMo = { value: .4 }; J.uEye = { value: [V(), V()] }; J.rim = host ? host.rim : { value: new THREE.Color() };
-  const curls = []; body.traverse(o => { if (o.isBone) J.b[o.name] = o; if (!o.isMesh) return; o.frustumCulled = false; if (o.material.name === 'lens') { o.material = lens(J); o.renderOrder = 4; return; } const n = o.material.name.replace(/^._/, 'j_'); o.castShadow = !/lash|ball|mouth/.test(n); o.material = material(o, J, who, jobs); o.frustumCulled = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .95, 0), 1.35); if (n === 'j_strand') curls.push(o); });
+  const curls = []; body.traverse(o => { if (o.isBone) J.b[o.name] = o; if (!o.isMesh) return; o.frustumCulled = false; if (who === 'tess' && o.name === 'tee') loose(o.geometry, .009); if (o.material.name === 'lens') { o.material = lens(J); o.renderOrder = 4; return; } const n = o.material.name.replace(/^._/, 'j_'); o.castShadow = !/lash|ball|mouth/.test(n); o.material = material(o, J, who, jobs); o.frustumCulled = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .95, 0), 1.35); if (n === 'j_strand') curls.push(o); });
   let face; jobs.push(makeFace(who, body).then(f => { J.face = face = f; J.uEye.value[0].set(...f.eye.L); J.uEye.value[1].set(...f.eye.R); })); const act = J.act = new Actor(who), mw = act.w;
   jobs.push(loadMoves(), loadMouths());
   await Promise.all(jobs); for (const o of curls) o.parent.add(fringe(o));

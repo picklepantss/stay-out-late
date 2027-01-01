@@ -18,7 +18,7 @@ def turned(q, s):
 def load(n): z = np.load(RB + n + '.npz'); return z['q'].astype(float), z['p'].astype(float), float(z['fps'])
 class Pack:
     """b: bodies (13 bit), f: fingers (8 bit), t: for talking, how much of a beat every moment is, and how far the hands are up"""
-    def __init__(s): s.b, s.f, s.t = [], [], []; s.nb = s.nf = s.nt = 0; s.c, s.w, s.k = {}, {}, {}
+    def __init__(s): s.b, s.f, s.t = [], [], []; s.nb = s.nf = s.nt = 0; s.c, s.w, s.k, s.kg = {}, {}, {}, {}
     def body(s, a): at = s.nb; s.b.append(np.round(np.clip(a, -1, 1) * 4095).astype(np.int32)); s.nb += a.size; return at
     def hands(s, a): at = s.nf; s.f.append(np.round(np.clip(a, -1, 1) * 127).astype(np.int32)); s.nf += a.size; return at
     def clip(s, name, src, a=0, b=None, loop=1, fps=15, ff=None, beats=False):
@@ -32,16 +32,17 @@ class Pack:
         """one whole stride, begun when her left heel comes down, walking on the spot"""
         q, p, f = load(src); go = p[-1, 0, 2] - p[0, 0, 2]; n = len(q) - 1; w = p[:n, 3:5]; w = np.concatenate([w[-3:] - [0, 0, go], w, w[:3] + [0, 0, go]]); v = np.linalg.norm(w[4:-2] - w[2:-4], axis=-1) * f / 2; on = (v < max(.35, .12 * go / n * f)) & (w[3:-3, :, 1] < w[..., 1].min(0) + .03); on = np.stack([calm(on[:, i]) for i in (0, 1)], 1); t = np.arange(n + 1) / n; p = p.copy(); p[..., 2] -= (go * t)[:, None]; q, p = q[:n], p[:n]; z = p[:, 1, 2]; k = int(np.argmax(z - 2. * np.maximum(p[:, 1, 1] - p[:, 1, 1].min() - .05, 0))); q, p, on = np.roll(q, -k, 0), np.roll(p, -k, 0), np.roll(on, -k, 0).astype(float); c = p[:, 1:3, 2].mean(); D = turned(q, src[0]); L = LEGH[src[0]]
         h = (p[:, 0] - [0, L, c]) / L; body = np.concatenate([D[:, :len(BODY), :3].reshape(n, -1), h / 2, on], 1); g = D[:, [ALL.index(x) for x in HAND], :3].mean(0, keepdims=True); s.w[name] = [s.body(body), n, round(go / L, 4), round(f, 2), s.hands(g.reshape(1, -1))]; print(f'{name:18} {n} frames, stride {go:.2f} m, {go / n * f:.2f} m/s, down', ''.join('LR'[0] if a and not b else 'R' if b and not a else '2' if a else '.' for a, b in on))
-    def take(s, name, q, grip, go, fps, it=None):
+    def take(s, name, q, grip, go, fps, it=None, fing=None):
         """a performance (takes.py): q: how far every bone has turned from the one it hangs on, grip: how far fingers bend left and right, and how much that counts, go: where the hips are, in metres. it: something she has in her right hand: where it is, seen from there, and how it is turned"""
         n = len(q); q = q * np.where(q[..., 3:] < 0, -1, 1); at = s.body(np.concatenate([q[..., :3].reshape(n, -1), grip[:, :2] / 4, np.zeros((n, 1)), grip[:, 2:]], 1)); g = np.round(go * 4096).astype(np.int32); assert np.abs(g).max() < 32767, name; s.k[name] = [at, n, fps, s.nb]; s.b.append(g); s.nb += g.size
+        if fing is not None: f = fing * np.where(fing[..., 3:] < 0, -1, 1); s.kg[name] = [s.hands(f[..., :3].reshape(len(f), -1)), len(f)]
         if it is not None: v = np.array(it); v[:, 3:] *= np.where(v[:, 6:] < 0, -1, 1); g = np.round(np.concatenate([v[:, :3] * 4096, v[:, 3:6] * 4095], 1)).astype(np.int32); s.k[name].append(s.nb); s.b.append(g); s.nb += g.size
     def write(s, out):
         """every channel by itself, only what changes from one frame to the next, small numbers first: that packs well"""
         import zlib
         def lay(L): o = []; [o.append(np.diff(x, axis=0, prepend=0).T.ravel()) for x in L]; d = np.concatenate(o); return np.where(d < 0, -2 * d - 1, 2 * d).astype(np.uint16)
         B, F = lay(s.b), lay(s.f); raw = (B & 255).astype(np.uint8).tobytes() + (B >> 8).astype(np.uint8).tobytes() + (F & 255).astype(np.uint8).tobytes() + (F >> 8).astype(np.uint8).tobytes() + np.concatenate(s.t or [np.zeros(0, np.uint8)]).tobytes()
-        j = json.dumps({'b': BODY, 'f': HAND, 'nb': s.nb, 'nf': s.nf, 'nt': s.nt, 'c': s.c, 'w': s.w, 'k': s.k}, separators=(',', ':')).encode(); c = zlib.compressobj(9, zlib.DEFLATED, -15); z = c.compress(raw) + c.flush(); open(out, 'wb').write(np.uint32(len(j)).tobytes() + j + z); print(out, os.path.getsize(out) // 1000, 'KB (', len(raw) // 1000, ')', len(s.c), 'clips', round(sum((c[1] - 1) / c[3] for c in s.c.values())), 's', len(s.w), 'gaits', len(s.k), 'performances', round(sum((k[1] - 1) / k[2] for k in s.k.values())), 's')
+        j = json.dumps({'b': BODY, 'f': HAND, 'nb': s.nb, 'nf': s.nf, 'nt': s.nt, 'c': s.c, 'w': s.w, 'k': s.k, 'kg': s.kg}, separators=(',', ':')).encode(); c = zlib.compressobj(9, zlib.DEFLATED, -15); z = c.compress(raw) + c.flush(); open(out, 'wb').write(np.uint32(len(j)).tobytes() + j + z); print(out, os.path.getsize(out) // 1000, 'KB (', len(raw) // 1000, ')', len(s.c), 'clips', round(sum((c[1] - 1) / c[3] for c in s.c.values())), 's', len(s.w), 'gaits', len(s.k), 'performances', round(sum((k[1] - 1) / k[2] for k in s.k.values())), 's')
 def calm(o):
     """a foot comes down once in every stride: the longest stretch, and no gaps in it"""
     n = len(o); best = (0, 0)
