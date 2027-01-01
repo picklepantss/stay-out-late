@@ -1,9 +1,9 @@
 // What happens in the yard, and at the corner, on the first night. Lines are ['who', 'what', mood]; '' is Josie thinking.
 import * as THREE from 'three';
 import { $ } from './ui.js';
-import { gate, OPEN } from './player.js';
+import { gate, OPEN } from './player.js'; import { level } from './world.js';
 import { prefetch } from './birch.js';
-import { direct } from './acts.js'; import { wordAt } from './face.js';
+import { lasts } from './moves.js'; import { direct } from './acts.js'; import { wordAt } from './face.js';
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 export function makeStory(G) {
   const { P, J, ui, I, S, W } = G, st = G.st = { step: 'title', called: false, looked: null, seen: {}, dad: 0, beam: 0 };
@@ -27,13 +27,12 @@ export function makeStory(G) {
     corner: { p: [5.05, -28.2, 1.8], r: 1.6, name: 'Maple and 3rd', verb: 'Look', lines: [['', 'Left is school. Right is everywhere else.', 'curious']] },
     bike: { p: [-7.0, -1.55, 1.25], r: 1.7, name: 'my bike', verb: 'Take', act: leave },
   };
-  // she stands by the latch, lifts it and gives the gate a push, and it goes round by itself: away from her, and squeaking
-  const LATCH = new THREE.Vector3(1.10, 1.03, -.05), PALM = (a, b = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(a, b, -1.35, 'ZYX'));
+  // she lifts the latch and gives the gate a push: as long as her hand is on it it gets faster, then it goes on by itself and comes to rest. her side of it was fitted to this (art/moves/t_yard.py)
+  const swung = t => { const u = Math.min(1, Math.max(0, (t - .98) / .72)), w = .68 / .72, T = 2.16 / w, v = Math.min(T, Math.max(0, t - 1.70)); return .34 * u * u + w * v - w * v * v / (2 * T); };
   async function opengate() {
-    P.locked = true; G.busy++; await new Promise(ok => { P.auto = { x: -8.14, y: -2.12, t: 4, done: ok }; }); P.want = -.12; P.st.look = G.at([-8.3, -2.6, .95]); await over(.35); if (!st.seen.gate) await lines([['', 'It squeaks. I oiled it Tuesday. I plan ahead.', 'smile']], { keep: 1 }); st.seen.gate = 1; P.st.busy = true;
-    const g = G.W.node.gate, v = new THREE.Vector3(), hand = { R: { p: [0, 0, 0], q: PALM(-1.35), pole: [-.8, -.8, -.2], grip: 1.7, k: 5 } }, hold = () => { v.copy(LATCH); g.localToWorld(v); J.root.worldToLocal(v); hand.R.p = [v.x, v.y + .035, v.z - .085]; }; G.tasks.add(hold); hold(); P.st.hands = hand; await over(.62); S.latch(); hand.R.grip = 1.1; await over(.16);
-    gate.open = true; S.creak(1, .5); await over(2.1, (u, dt) => { const a = u * u * (3 - 2 * u); G.gate = OPEN * (1 - Math.pow(1 - a, 1.25)); if (G.gate < -.34 && P.st.hands) { P.st.hands = null; G.tasks.delete(hold); S.creak(-1, .35); J.mood = 'wince'; } if (u > .5) P.st.look = null; }); S.hitN(420, 2, .10, .06);
-    J.mood = 'rest'; P.st.busy = false; P.locked = false; G.busy--; delete T.gate; ui.untag?.('gate');
+    P.locked = true; G.busy++; await new Promise(ok => { P.auto = { x: -8.33, y: -2.08, t: 4, done: ok }; }); P.want = 0; P.st.look = G.at([-8.3, -2.6, .95]); await over(.5); if (!st.seen.gate) await lines([['', 'It squeaks. I oiled it Tuesday. I plan ahead.', 'smile']], { keep: 1 }); st.seen.gate = 1; P.st.busy = true;
+    const g = G.W.node.gate, at = (t, s, f) => { if (s <= t && s > at.t) f(); }; at.t = -1; const turn = over(4.1, (u, dt) => { const t = u * 4.1; G.gate = g.rotation.y = -swung(t); at(t, .80, () => S.latch()); at(t, .98, () => { gate.open = true; J.mood = 'wince'; S.creak(1, .5); }); at(t, 1.72, () => S.creak(-1, .35)); at(t, 3.6, () => S.hitN(420, 2, .08, .06)); at.t = t; });
+    await G.play(J, 'josie_gate', [-8.33, -2.08, undefined, 0], { to: 2.95, look: 0, free: true }, t => { if (t > 1.9) P.st.look = null; }); J.mood = 'rest'; P.st.busy = false; P.locked = false; G.busy--; delete T.gate; ui.untag?.('gate'); await turn;
   }
   const over = (T, f = () => { }) => new Promise(ok => { let t = 0; const h = dt => { t += dt; f(Math.min(1, t / T), dt); if (t >= T) { G.tasks.delete(h); ok(); } }; G.tasks.add(h); });
   G.things = T; G.wait = wait;
@@ -61,22 +60,35 @@ export function makeStory(G) {
   G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = OPEN; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) setTimeout(call, 4000); addEventListener('pointerdown', () => S.start(), { once: true }); };
   const help = on => { $('help').textContent = I.mode === 'touch' ? 'left thumb to walk · right thumb to look' : I.mode === 'pad' ? 'left stick to walk · right stick to look' : 'W A S D to walk · mouse to look · Shift to run'; $('help').className = on ? 'on' : ''; if (on) setTimeout(() => $('help').className = '', 7500); };
   async function call() {
-    while (G.busy || P.auto || P.st.sit) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else setTimeout(f, 1000); }; setTimeout(f, 1000); });
-    $('ring2').classList.remove('on'); st.ring = false; while (G.busy) await wait(.1); P.locked = true; P.closeUp = true; P.want = null; P.st.look = null; J.walkie.visible = true; P.st.hold = 'walkie'; P.st.busy = true; const c0 = P.yaw - 2.45; G.swingCam(c0); await wait(.7);
+    while (G.busy || P.auto || G.swing.on) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else setTimeout(f, 1000); }; setTimeout(f, 1000); });
+    $('ring2').classList.remove('on'); st.ring = false; while (G.busy) await wait(.1); P.locked = true; P.closeUp = true; P.want = null; P.st.look = null; P.st.busy = true; G.swingCam(P.yaw - 2.45);
+    // out of her back pocket, a look at it, and up to her mouth ; and it stays there as long as they talk
+    const at = [P.pos.x, P.pos.y, J.root.position.y, P.yaw], o = { look: 0, home: true }; G.play(J, 'josie_call', at, o, t => { J.walkie.visible = t > .42; }).then(() => G.stay(J, 'josie_talk', at, { ...o, ease: .3 })); await wait(1.05);
     await lines([['Tess', 'Josie. Josie, come in. Over.']], { keep: 1 }); let k = await ui.choose(["I'm here. Over.", 'Who is this? This is a secure line.']); 
     if (k === 0) await lines([['Josie', "I'm here. Over.", 'smile'], ['Tess', 'You took forever. Are you out?']], { keep: 1 }); else await lines([['Josie', 'Who is this? This is a secure line.', 'smile'], ['Tess', "It's the only other person on earth with one of these, dummy."], ['Tess', 'Are you out?']], { keep: 1 });
     await lines([['Josie', "I'm in the yard. Dad's watching the game.", 'rest'], ['Tess', 'Okay. Did you bring it?'], ['Josie', "It's in my backpack.", 'curious'], ['Tess', '…Did you look at it?']], { keep: 1 }); J.mood = 'wary'; k = await ui.choose(['No. You told me not to.', 'Maybe a little.']); st.looked = k;
     if (k === 0) await lines([['Josie', 'No. You told me not to.', 'rest'], ['Tess', 'Good. …Thanks, Jo.']], { keep: 1 }); else await lines([['Josie', 'Maybe a little.', 'wary'], ['Tess', '…'], ['Tess', "Then you know why I couldn't say it on the phone."]], { keep: 1 });
     ui.remember(k ? 'Tess knows you looked.' : 'Tess trusts you.'); await wait(.6); await lines([['Tess', "My house. Ten minutes. Don't knock. And don't let your dad hear the bike."], ['Josie', 'Over and out.', 'smile']]);
-    P.st.hold = null; P.st.busy = false; await wait(.45); J.walkie.visible = false; P.closeUp = false; P.locked = false; st.called = true; st.step = 'bike'; T.bike.guide = true; prefetch(); ui.note('Get my bike, by the side gate. No rush.'); S.music(.17, false);
+    await G.play(J, 'josie_away', at, { ...o, to: 2.15, free: true }, t => { J.walkie.visible = t < 1.6; }); P.st.busy = false; P.closeUp = false; P.locked = false; st.called = true; st.step = 'bike'; T.bike.guide = true; prefetch(); ui.note('Get my bike, by the side gate. No rush.'); S.music(.17, false);
   }
-  // ---- the swing
+  // ---- the swing. she takes hold of the chains, sits down, pushes herself back with her feet and lets go. how it hangs while her hands or feet have it: the same as in art/moves/t_swing.py
+  const SX = -3.45, SY = 9.6, AT = [SX, SY, 0, Math.PI], W0 = Math.sqrt(9.81 / 2.05), s3 = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, OFF = 3.45, LETS = 1.28;
+  const sitting = t => t < OFF ? .06 * s3(.80, 1.15, t) - .06 * s3(1.25, 2, t) - .11 * s3(2.62, OFF, t) : -.11 * Math.cos(W0 * (t - OFF)), rising = t => .05 * s3(.75, 1.2, t), hangs = (a, v = 0) => { const s = G.swing; s.a = a; s.v = v; G.W.node.swingB.rotation.x = a; };
   async function sit() {
-    P.locked = true; G.busy++; const sx = -3.45, sy = 9.6; await new Promise(ok => { P.auto = { x: sx, y: sy + .62, t: 3.5, done: ok }; }); P.want = Math.PI; await wait(.75); P.noclip = true; G.swing.on = true; G.swing.a = .02; G.swing.v = 0; P.st.sit = 1; P.st.busy = true; G.cine = 'swing'; G.cineT = 0; S.music(.30, true); J.mood = 'wistful'; document.body.classList.add('film'); st.sat = (st.sat || 0) + 1; G.busy--; await wait(4.5); 
+    P.locked = true; G.busy++; const q = P.pos.x > SX ? 1 : -1;
+    // she comes up to it from the side, so that a quarter turn is enough to have her back to the seat
+    await new Promise(ok => { P.auto = { x: SX, y: SY + .28, t: 5, done: ok, into: true, way: [...(level().solid?.way(P.pos.x, P.pos.y, SX + q * .95, SY + .40) || [[SX + q * .95, SY + .40]]), [SX, SY + .28]] }; }); P.noclip = true; P.want = Math.PI; await wait(.95); const sw = G.swing, a = sw.a; sw.on = sw.hand = true; P.st.busy = true; G.cine = 'swing'; G.cineT = 0; S.music(.30, true); J.mood = 'wistful'; document.body.classList.add('film'); st.sat = (st.sat || 0) + 1;
+    await G.play(J, 'josie_sit', AT, { look: .25 }, t => hangs(sitting(t) + a * (1 - s3(0, .7, t)), t > OFF ? .11 * W0 * Math.sin(W0 * (t - OFF)) : 0)); sw.hand = false;
+    // and now it swings by itself: where it is says what she does
+    G.stay(J, 'josie_swing', AT, { look: .7, ease: .3 }, (q, K) => { K.top = 2.32; K.tilt = -sw.a; K.t = ((Math.atan2(sw.v / W0, -sw.a) / (2 * Math.PI) + 1) % 1) * lasts('josie_swing'); }); G.busy--; await wait(.8);
     const L = st.sat > 1 ? [['', 'One more minute.', 'wistful']] : [['', 'I used to think if you went high enough, you could go all the way around.', 'wistful'], ['', 'And come down somewhere else.', 'wistful']]; for (const l of L) { if (!G.swing.on) break; const d = say('', l[1], 4.2); J.mood = l[2]; await wait(d ? Math.max(2.4, d + .6) : 4.4); ui.hush(); await wait(1.2); }
     if (st.sat === 1 && G.swing.on) { await wait(5); if (!G.swing.on) return; st.beam = .001; await wait(3.0); if (G.swing.on) { say('', '…Is somebody back there?', 3); J.mood = 'wary'; await wait(3.4); ui.hush(); await wait(3.6); if (G.swing.on) { { const d = say('', 'Who walks down the alley with a flashlight at ten at night?', 3.6); J.mood = 'curious'; await wait(Math.max(3.8, d + .5)); } ui.hush(); J.mood = 'rest'; } } }
   }
-  G.stand = async () => { if (!G.swing.on || G.busy) return; G.busy++; ui.hush(); G.swing.stop = true; let n = 0; while (Math.abs(G.swing.a) > .035 && n++ < 24) await wait(.1); G.swing.on = false; G.swing.stop = false; P.st.sit = 0; P.pos.x = -3.45; P.pos.y = 9.6 + .42; G.cine = null; P.cy = Math.PI + .5; P.cp = .08; P.camera(.1, true); P.noclip = false; P.auto = { x: -3.45, y: 10.75, t: 2 }; document.body.classList.remove('film'); S.music(st.called ? .17 : .13, false); await wait(.9); P.st.busy = false; P.locked = false; G.busy--; };
+  G.stand = async () => {
+    const sw = G.swing; if (!sw.on || sw.hand || G.busy) return; G.busy++; ui.hush(); sw.stop = true; let n = 0; while ((Math.abs(sw.a) > .05 || Math.abs(sw.v) > .14) && n++ < 26) await wait(.1); const a = sw.a; sw.hand = true; J.mood = 'rest';
+    await G.play(J, 'josie_up', AT, { to: 2.1, look: .3, free: true, ease: .5 }, t => { if (t < LETS) hangs(rising(t) + a * (1 - s3(0, .5, t))); else if (sw.hand) { sw.hand = sw.on = sw.stop = false; } });
+    G.cine = null; P.cy = Math.PI + .5; P.cp = .08; P.camera(.1, true); P.noclip = false; P.auto = { x: SX, y: 10.75, t: 2 }; document.body.classList.remove('film'); S.music(st.called ? .17 : .13, false); await wait(.9); P.st.busy = false; P.locked = false; G.busy--;
+  };
   // ---- the hole in the fence
   async function peek() {
     P.locked = true; G.busy++; await new Promise(ok => { P.auto = { x: -2.25, y: 15.95, t: 3, done: ok }; }); P.want = Math.PI; await wait(.6); G.fade = 0; await wait(.45); G.cine = 'peek'; G.cineT = 0; document.body.classList.add('film'); G.fade = 1; await wait(1.2); G.busy--; await lines(st.beamDone ? [['', 'The alley goes all the way out to the old drive-in.', 'curious'], ['', "Whoever it was, that's where they were headed."]] : [['', 'The alley goes all the way out to the old drive-in.', 'curious'], ['', 'It closed when I was ten. Nobody goes there.']]); G.busy++; G.fade = 0; await wait(.45); G.cine = null; document.body.classList.remove('film'); P.cy = Math.PI; P.camera(.1, true); G.fade = 1; P.locked = false; G.busy--;
