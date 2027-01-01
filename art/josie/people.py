@@ -1,8 +1,9 @@
 """people.py: Josie, Tess, Zach and Dell -> game/assets/<who>.glb and <who>.face.  WHO=josie python3 people.py [paint]
 bodies and clothes: artists' work from Microsoft Rocketbox (MIT), taken apart, tailored and painted (tailor.py, cloth.py). heads: rocket.py, real.py, brush.py"""
-import sys, os, math, json, struct; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/..']; WHO = os.environ.get('WHO', 'josie'); PAINT = 'paint' in sys.argv; P_ = WHO[0] + '_'
+import sys, os, math, json, struct; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/..']; WHO = os.environ.get('WHO', 'josie'); PAINT = 'paint' in sys.argv; FOUR = WHO in ('josie', 'tess', 'zach', 'dell'); P_ = (WHO[0] if FOUR else WHO) + '_'
 from tailor import *; import tailor as TL
-K = {'josie': .940, 'tess': .955, 'zach': .955, 'dell': .975}[WHO]          # how tall: the artists' people are all of one size
+import kids
+K = {'josie': .940, 'tess': .955, 'zach': .955, 'dell': .975}[WHO] if FOUR else kids.KIDS[WHO]['k']          # how tall: the artists' people are all of one size
 ARM_ = [BI[n + S] for S in 'LR' for n in ('uarm', 'farm', 'hand')]; TRUNK = [BI[n] for n in ('hips', 'spine', 'mid', 'chest', 'neck')]; LEGS = [BI[n + S] for S in 'LR' for n in ('thigh', 'shin', 'foot', 'toe')]
 def girth(z, a, X, W, c, z0, half=.03):
     """how wide somebody is at one height, all the way round -> for any angle"""
@@ -166,8 +167,8 @@ def paint_dell(parts):
     lo = C.gf(np.where(g == 1, L, 0), 60) / np.maximum(C.gf((g == 1) * 1., 60), .02); t = np.clip((C.gf(L, 1.6) / np.maximum(lo, .1) - .55) / .85, 0, 1); tr = C.ramp(t * .9 + .05 + .01 * w2, [(0, '#2f271f'), (.40, '#51443a'), (.75, '#6b5c4d'), (1, '#8a7a66')]); belt = C.gf(((g == 1) & (P[..., 2] > .985) & (L < .27)).astype(np.float32), 1.0)[..., None]; tr = tr * (1 - belt) + C.hx('#2d211a') * (.7 + 1.6 * L)[..., None] * belt
     so = C.ramp(np.clip(L * 1.7, 0, 1), [(0, '#1d1613'), (.35, '#46332a'), (.75, '#755845'), (1, '#a5886d')]); c = C.brushed(np.choose(np.clip(g, 0, 2)[..., None], [sh, tr, so]).astype(np.float32), 3, 1.8); k = np.choose(np.clip(g, 0, 2), [np.clip(seam, .55, 1.3), np.clip(seam, .55, 1.3), np.clip(seam, .6, 1.3)]); C.save(C.bleed(c * k[..., None], hit), 'd_coat', 90); C.bumps(C.relief(g, names), 'd_coat_n', 1024, 1.0, 1.); C.hands(A, 'd_skin', '#d9a88f', '#c27a66', 512, HANDS)
     m = 1024; im = Image.new('RGB', (m, m), '#46574a'); dr = ImageDraw.Draw(im); dr.rectangle((8, 8, m - 9, m - 9), outline='#334036', width=6); dr.rectangle((210, 560, 815, 860), outline='#36443a', width=7); dr.line((512, 560, 512, 860), fill='#36443a', width=6); dr.text((512, 190), "Dell's", font=ImageFont.truetype(HERE + '/../reenie-beanie.ttf', 150), fill='#d8cfb4', anchor='mm'); c = np.asarray(im).astype(np.float32) / 255; q = np.clip(C.noise(m, 22, 51) * .5 - .1, 0, 1)[..., None]; c = c * (1 - .07 * q) + C.hx('#8a7a5c') * .07 * q; fo = 1 + .022 * C.noise(m, 40, 54) + .015 * C.noise(m, 14, 55); h_ = .40 * C.noise(m, 46, 54) + .08 * C.noise(m, 16, 55) + .02 * C.noise(m, 1.2, 56); c = C.brushed(c * fo[..., None], 3, 1.6); C.save(c, 'd_tee', 86); gy, gx = np.gradient(h_); nn = np.dstack([-gx * 9, gy * 9, np.ones((m, m))]); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); C.save(nn * .5 + .5, 'd_tee_n', 80, 512)
-SK, PARTS, OVER = globals()[WHO]()
-if PAINT: globals()['paint_' + WHO](PARTS)
+SK, PARTS, OVER = globals()[WHO]() if FOUR else kids.dress(WHO)
+if PAINT: globals()['paint_' + WHO](PARTS) if FOUR else [kids.paint(WHO, reach_, p) for p in (False, True) if not p or 'pj' in kids.KIDS[WHO]]
 # ---- the rest is the same for everybody: size, bones, head
 for p in {id(p): p for p, _ in PARTS.values()}.values(): p.X = p.X * K
 J = {n: v * K for n, v in SK.J.items()}; H = J['head']
@@ -235,7 +236,8 @@ if WHO in ('zach', 'dell'):                                                    #
 for o in OB: o.hide_render = o.name.split('.')[0] in real.LOOSE
 for o in OB:
     n = o.name.split('.')[0]
-    if o.hide_render: continue
+    if n in real.LOOSE: continue
+    for q in OB: q.hide_render = q.name.split('.')[0] in real.LOOSE + (('body',) if n == 'pj' else ('pj',))      # two sets of clothes: each is shaded without the other
     md = o.modifiers[0]; md.show_render = md.show_viewport = False; real.shade(o, bake_ao, H, .16 if n in ('skin', 'hands') else .26, .62 if n in ('skin', 'hands') else .50); md.show_render = md.show_viewport = True
 for o in OB: o.hide_render = False
 # ---- bones: where the artists had them, lying as the artists laid them, so that their animations fit

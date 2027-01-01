@@ -55,7 +55,7 @@ def head(who, path):
         q = X[np.unique(T[kind == 1])]; q = q[q[:, 0] * k > 0]; A = np.c_[2 * q, np.ones(len(q))]; c = np.linalg.lstsq(A, (q ** 2).sum(1), rcond=None)[0]; r[s] = np.sqrt(c[3] + c[:3] @ c[:3]); print(who, 'eye', s, 'joint', eye[s].round(4), 'round about', c[:3].round(4), 'r', r[s].round(4)); eye[s] = c[:3]
         # a lid goes over the ball, not through it; and the lower one has a life of its own
         b = S['blink' + s]; h = X + b * .5 - c[:3]; d = np.linalg.norm(h, axis=1); mv = np.linalg.norm(b, axis=1) > .0004; mv[np.unique(T[(kind == 1) | (kind == 2)])] = False; S['mid' + s] = np.where(mv[:, None], h / d[:, None] * np.maximum(0, r[s] + .0007 - d)[:, None], 0); S['low' + s] = S['slit' + s] * ss(c[2] + .001, c[2] - .003, X[:, 2])[:, None]
-    for k in S: S[k] = S[k] * GAIN[who].get(k.rstrip('LR'), 1)
+    for k in S: S[k] = S[k] * GAIN.get(who, {}).get(k.rstrip('LR'), 1)
     np.savez_compressed(f'{HERE}/src/{who}_head.npz', X=X.astype('f4'), T=T.astype('i4'), UV=uv[L].astype('f4'), kind=kind.astype('i1'), W=W.astype('f4'), eyeL=eye['L'], eyeR=eye['R'], r=(r['L'] + r['R']) / 2, names=list(S), S=np.array([S[k] for k in S], 'f4'))
     print(who, len(X), 'corners', len(T), 'tris', np.bincount(kind), 'neck joint', (J('Neck') - H).round(3), os.path.getsize(f'{HERE}/src/{who}_head.npz') // 1000, 'KB')
 # ---- their pictures

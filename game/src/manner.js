@@ -1,5 +1,5 @@
 // Everybody carries themselves in their own way: who stands how, walks how, and what their hands say while they talk.
-import { beatOf, upOf, lengthOf } from './moves.js';
+import { beatOf, upOf, lengthOf } from './moves.js'; import { boy, of } from './cast.js';
 const M = Math, rnd = (a, b) => a + M.random() * (b - a), pick = L => L[M.random() * L.length | 0], F = (...n) => n.map(x => x.map ? ['f_' + x[0], x[1], x[2]] : 'f_' + x), B = (...n) => n.map(x => x.map ? ['m_' + x[0], x[1], x[2]] : 'm_' + x);
 // stand: nothing going on. hear: with somebody. muse: looking at something, thinking. tense, cross: what it sounds like. [name, from, to]: only that part of it, where the rest stretches, bends over sideways to look past somebody, or does what nobody does for no reason
 export const SETS = {
@@ -20,12 +20,12 @@ const TALK = {
 const CUE = { shrug: ['shrug2', 0, 4.6], shrug3: ['shrug1', 0, 1.9] };
 export const speak = {
   // where in all they have recorded do hands beat time to this line? low hands to begin with, and to end with. a hand that is full (J.full) keeps still, and the other one does the talking
-  find(who, mood, t, len, beats, used) { const T = TALK[who] || TALK.josie, L = T[OF[mood] || 'calm'], c = []; for (const n of L) { const E = lengthOf(n) - len - .7; for (let a = .2; a < E; a += .1) { let s = 0, w = .001; for (const [b, p] of beats) { if (b < t || b > t + len) continue; s += p * M.max(beatOf(n, a + b - t), .8 * beatOf(n, a + b - t - .07)); w += p; } const near = used.some(u => u[0] === n && M.abs(u[1] - a) < len + 1.5); c.push([n, a, s / w - .50 * upOf(n, a) - .32 * upOf(n, a + len + .2) + (len < 1.4 ? -.1 * upOf(n, a + len * .6) : .05 * upOf(n, a + len * .5)) - (near ? .5 : 0) + M.random() * .05]); } } c.sort((x, y) => y[2] - x[2]); return c[0]; },
+  find(who, mood, t, len, beats, used) { const T = of(TALK, who), L = T[OF[mood] || 'calm'], c = []; for (const n of L) { const E = lengthOf(n) - len - .7; for (let a = .2; a < E; a += .1) { let s = 0, w = .001; for (const [b, p] of beats) { if (b < t || b > t + len) continue; s += p * M.max(beatOf(n, a + b - t), .8 * beatOf(n, a + b - t - .07)); w += p; } const near = used.some(u => u[0] === n && M.abs(u[1] - a) < len + 1.5); c.push([n, a, s / w - .50 * upOf(n, a) - .32 * upOf(n, a + len + .2) + (len < 1.4 ? -.1 * upOf(n, a + len * .6) : .05 * upOf(n, a + len * .5)) - (near ? .5 : 0) + M.random() * .05]); } } c.sort((x, y) => y[2] - x[2]); return c[0]; },
   // somebody was told to do something with their hands
   cue(J, mover, n, o) { const s = J.own, c = CUE[n], sex = s.sex; if (c) { mover.play(sex + c[0], { from: c[1], to: c[2] }); s.busy = c[2] - .6; } else s.want = 1; },
   step(J, mover, act, dt, st) {
-    const s = J.own ||= { sex: /zach|dell/.test(act.who) ? 'm_' : 'f_', used: [], busy: 0, want: 0, hold: 0, way: 'stand', wt: 9, lt: 0 }, L = act.line; s.busy -= dt; s.wt += dt; s.lt = act.mood === s.mood ? s.lt + dt : 0; s.mood = act.mood;
-    if (L !== s.line) { s.line = L; s.said = false; s.go = L && (M.random() < (TALK[act.who] || TALK.josie).often) && (L.len || 2) > .8; if (!L && s.on) { s.on = false; mover.stop(.35); } }
+    const s = J.own ||= { sex: boy(act.who) ? 'm_' : 'f_', used: [], busy: 0, want: 0, hold: 0, way: 'stand', wt: 9, lt: 0 }, L = act.line; s.busy -= dt; s.wt += dt; s.lt = act.mood === s.mood ? s.lt + dt : 0; s.mood = act.mood;
+    if (L !== s.line) { s.line = L; s.said = false; s.go = L && (M.random() < of(TALK, act.who).often) && (L.len || 2) > .8; if (!L && s.on) { s.on = false; mover.stop(.35); } }
     if (L && !s.said && s.busy <= 0 && (s.go || s.want)) { s.said = true; s.want = 0; const t = M.max(0, L.t), len = M.max(.7, (L.tr?.end || L.len || 2) - t), g = len < 14 && speak.find(act.who, act.mood, t, len, L.tr?.beats || [[t + .4, 1]], s.used); if (g) { mover.play(g[0], { from: g[1], to: g[1] + len + .75, arms: J.full === 'L' ? 'R' : J.full === 'R' ? 'L' : 'LR' }); s.on = true; s.used.unshift(g); s.used.length = M.min(s.used.length, 7); } }
     // laughing takes the whole body
     if (act.mood === 'laugh' && !L && s.lt === 0 && act.k > .45 && s.busy <= 0) { const n = s.sex + (act.k > .75 ? 'laugh2' : 'laugh1'); s.busy = mover.play(n, { from: .4, to: rnd(3, 4.4) }); }

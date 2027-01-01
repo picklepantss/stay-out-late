@@ -107,7 +107,7 @@ export class Solid {
   }
 }
 // reads a whole place: every model in it that is not the ground, a light, or something that moves
-const NOT = /^(ground|land|road|pave|flat|glow|momlamp|tv|water|leaves|gate|swing|duck|dadhead|sash|sky)/;
+const NOT = /^(ground|land|road|pave|flat|glow|door[49]|decal|lake|pines|momlamp|tv|water|leaves|gate|swing|duck|dadhead|sash|sky)/;
 export function readPlace(W, rect, start, floor, more) { const s = new Solid(rect, start, floor, more); s.names = {}; W.group.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material) return; let n = o.name.replace(/_\d+$/, ''); if (!W.node[n]) n = o.parent?.name; if (!n || !W.node[n]) return; if (n === 'leaves') s.leaves(o); else if (!NOT.test(n)) { s.read(o); s.names[n] = 1; } }); return s.done(); }
 // ---- and what does not stand still: the gate, a bicycle somebody left, a hanging seat, somebody
 export const SWING = { y: 9.6, L: 1.85, A: -4.85, B: -3.45 };

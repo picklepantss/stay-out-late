@@ -24,6 +24,7 @@ def spread(parts, n, extra=None, pad=6.):
 def bleed(c, hit):
     """colour goes on a little past the edge, so that no seam shows"""
     i = edt(~hit, return_distances=False, return_indices=True); return c[i[0], i[1]]
+def nd_grow(m, r): return edt(~m) <= r if m.any() else m
 def noise(n, s, seed): g = gf(np.random.default_rng(seed).normal(size=(n, n)).astype(np.float32), s, mode='wrap'); return g / g.std()
 def folds(L, big=46):
     """light and dark of the cloth. first: the soft folds, next: what somebody would draw with a thin brush, seams and creases, buttons and pockets"""

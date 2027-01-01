@@ -5,6 +5,7 @@ import { buildBirch, makeBike, putAway } from './birch.js';
 import { makeNight } from './night.js'; import { makeTakes } from './takes.js';
 import { makeRide } from './ride.js';
 import { buildRoad } from './road.js';
+import { buildCamp } from './camp.js';
 import { makePost } from './post.js';
 import { Input } from './input.js';
 import { Player, gate } from './player.js';
@@ -49,7 +50,7 @@ function step(dt) {
   if (G.answer && !G.busy && I.take('act')) G.answer();
   // the swings: a weight on a chain, and one of them with her on it
   const sw = G.swing, Lc = 2.05; if (yard) { if (!sw.hand) { const f = -9.81 / Lc * Math.sin(sw.a) - sw.v * (sw.stop ? 2.4 : .035); sw.v += f * dt; } const want = I.move.y > .3 || I.k.Space ? .62 : .30; if (sw.on && !sw.stop && !sw.hand) { const e = .5 * sw.v * sw.v + 9.81 / Lc * (1 - Math.cos(sw.a)), eW = 9.81 / Lc * (1 - Math.cos(want)); sw.v += Math.sign(sw.v || 1) * Math.max(-.12, Math.min(.35, (eW - e) * .9)) * dt; } const a0 = sw.v; if (!sw.hand) sw.a += sw.v * dt; if (Math.sign(a0) !== Math.sign(sw.pv || a0)) S.creak(Math.sign(a0), Math.abs(sw.a)); sw.pv = a0; if (!sw.on) { sw.a *= Math.exp(-dt * .12); nudge(SWING.B, sw); } W.node.swingB.rotation.x = sw.a; const o = sw.other; o.v += (-9.81 / Lc * Math.sin(o.a) - o.v * .05) * dt; o.a += o.v * dt; nudge(SWING.A, o); sw.b = o.a + .035 * Math.sin(U.time.value * 2.13) * (.6 + .4 * Math.sin(U.time.value * .3)); W.node.swingA.rotation.x = sw.b; }
-  for (const f of [...G.tasks]) f(dt);
+  W.tickle?.(dt); for (const f of [...G.tasks]) f(dt);
   if (G.sim) G.sim(dt); else if (!G.cine) P.move(dt); else if (P.auto || P.want != null) P.move(dt);
   if (G.sim) ; else if (sw.on) { P.yaw = Math.PI; P.st.swingV = Math.max(-1, Math.min(1, sw.v * .75)); P.st.speed = P.st.yawRate = 0; } else { P.st.swingV = 0; P.body(dt); }
   if (G.camTo != null && P.closeUp) { const d = Math.atan2(Math.sin(G.camTo - P.cy), Math.cos(G.camTo - P.cy)); P.cy += d * (1 - Math.exp(-2.2 * dt)); P.cp = damp(P.cp, .03, 2, dt); if (Math.hypot(I.look.x, I.look.y) > 3) G.camTo = null; }
@@ -75,8 +76,8 @@ const people = async (...who) => { await Promise.all(who.map(async ([k, n]) => {
 const things = async () => { if (G.props.mask) return; const g = await glb('assets/props.glb'); const L = []; g.scene.traverse(o => { if (o.isMesh) L.push(o); }); for (const o of L) { const n = o.name.replace(/_\d+$/, ''); o.material = n === 'rec' ? new THREE.MeshBasicMaterial({ color: '#ff2a18' }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }); o.castShadow = true; o.removeFromParent(); G.props[n] = o; } G.props.mask.add(G.props.ribbon); };
 G.travel = async (to = 'birch') => {
   G.loading = true; try {
-    putAway(scene, G.W); road = () => { }; const W = to === 'birch' ? await buildBirch(scene, q) : to === 'road' ? await buildRoad(scene, q) : await buildYard(scene, { ...q, grass: Math.round(q.grass * .5) }, true); G.W = W; if (W.solid) W.solid.movers = moving(G); if (to !== 'road') road = mirror(r, W, scene); G.J.setWorld(W); await Promise.all([things(), people(['T', 'tess'], ...(to === 'birch' ? [] : to === 'road' ? [['Z', 'zach']] : [['Z', 'zach'], ['D', 'dell']])), (async () => { G.bike ||= await makeBike(scene); })()]);
-    G.ex = post.u.ex; post.u.ex.value = to === 'corner' ? 2.3 : to === 'road' ? 2.5 : 2.15; S.away = S.inPerson = true; const at = to === 'birch' ? [-120, 2, 0, 0, 2, 0] : to === 'road' ? [300, 1.4, 0, 340, 1.4, 0] : [6, 2, 24, 10, 1, 31]; cam.position.set(...at.slice(0, 3)); cam.lookAt(...at.slice(3)); cam.updateMatrixWorld(); for (const c of G.cast) c.root.visible = true; r.compile(scene, cam); for (const c of G.cast) c.root.visible = false; size(); G.loading = false;
+    putAway(scene, G.W); road = () => { }; const W = to === 'birch' ? await buildBirch(scene, q) : to === 'road' ? await buildRoad(scene, q) : to === 'camp' ? await buildCamp(scene, q, cam) : await buildYard(scene, { ...q, grass: Math.round(q.grass * .5) }, true); G.W = W; if (W.solid) W.solid.movers = moving(G); if (to !== 'road' && to !== 'camp') road = mirror(r, W, scene); G.J.setWorld(W); await Promise.all([things(), people(['T', 'tess'], ...(to === 'birch' ? [] : to === 'road' || to === 'camp' ? [['Z', 'zach']] : [['Z', 'zach'], ['D', 'dell']])), (async () => { G.bike ||= await makeBike(scene); })()]);
+    G.ex = post.u.ex; post.u.ex.value = to === 'corner' ? 2.3 : to === 'road' ? 2.5 : to === 'camp' ? 2.7 : 2.15; S.away = S.inPerson = true; const at = to === 'birch' ? [-120, 2, 0, 0, 2, 0] : to === 'road' ? [300, 1.4, 0, 340, 1.4, 0] : to === 'camp' ? [0, 14, 69, 0, 2, -10] : [6, 2, 24, 10, 1, 31]; cam.position.set(...at.slice(0, 3)); cam.lookAt(...at.slice(3)); cam.updateMatrixWorld(); for (const c of G.cast) c.root.visible = true; r.compile(scene, cam); for (const c of G.cast) c.root.visible = false; size(); G.loading = false;
   } catch (e) { console.error(e); $('card').innerHTML = 'The next street would not open.<br><small>Please reload the page.</small>'; $('card').className = 'on'; throw e; }
 };
 (async () => {

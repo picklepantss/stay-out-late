@@ -2,7 +2,7 @@
 // Everything is worked out in her own space (x her left, y up, z forward).
 import * as THREE from 'three';
 import { Mover, Ease, NAMES, gait, blend, makePose, stride, pace, perform, armsOf } from './moves.js';
-import { SETS, GAITS, FIT, speak } from './manner.js'; import { level, steps } from './world.js';
+import { SETS, GAITS, FIT, speak } from './manner.js'; import { level, steps } from './world.js'; import { of } from './cast.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), E = (x, y, z, o = 'YXZ') => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, o));
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sn = (t, s) => Math.sin(t + s) * .6 + Math.sin(t * 1.73 + s * 2.1) * .4, UPY = V(0, 1, 0), I_ = Q();
@@ -11,7 +11,7 @@ export const FING = ['thumb', 'index', 'middle', 'ring', 'pinky'], SIDES = [['L'
 export const HOLD = E(-2.35, -.55, -.75), RADIO = V(.034, -.066, .022), CALL = new THREE.Quaternion(-.715, .245, .422, .498).normalize();
 const HEART = V(0, -.145, .012);      // what they hold in front of them is measured from the breastbone, not from up where the back bends
 export function makeBody(J, who, act) {
-  const { root } = J, fit = FIT[who] || FIT.josie, R = {}, inv = root.matrixWorld.clone().invert();
+  const { root } = J, fit = of(FIT, who), R = {}, inv = root.matrixWorld.clone().invert();
   for (const n in J.b) { const m = inv.clone().multiply(J.b[n].matrixWorld), p = V(), q = Q(), s = V(); m.decompose(p, q, s); R[n] = { p, q, parent: J.b[n].parent?.isBone ? J.b[n].parent.name : null, lp: J.b[n].position.clone() }; }
   const order = ['root', 'hips', 'spine', 'mid', 'chest', 'neck', 'head', 'jaw', 'clavL', 'uarmL', 'farmL', 'handL', 'clavR', 'uarmR', 'farmR', 'handR', 'shoL', 'shoR', 'ftwL', 'ftwR', 'thighL', 'shinL', 'footL', 'toeL', 'thighR', 'shinR', 'footR', 'toeR', 'pack', 'hairL', 'hairR', 'hairB', ...['L', 'R'].flatMap(s => FING.flatMap(f => [1, 2, 3].map(i => f + i + s)))];
   const D = {}, P = {}; for (const n of order) { D[n] = Q(); P[n] = R[n].p.clone(); } Object.assign(J, { D, P, R });
@@ -137,8 +137,8 @@ export function makeBody(J, who, act) {
   }
   // whatever else her feet were doing: that is where they are now
   const keep = () => { const ry = turnOf(), c = Math.cos(ry), s = Math.sin(ry), rx = root.position.x, rz = root.position.z; for (const [n] of SIDES) { const f = FT[n], v = P['toe' + n]; f.p.set(rx + v.x * c + v.z * s, 0, rz - v.x * s + v.z * c); f.yaw = ry + yawOf(D['foot' + n]); f.s = -1; f.on = 1; f.ox = f.oz = f.oy = f.wx = f.wz = 0; f.lx = f.p.x; f.lz = f.p.z; f.g = under(f.p.x, f.p.z); f.gv = 0; } FT.ok = true; FT.x = rx; FT.z = rz; FT.walk = false; };
-  const sm = J.sm = { lean: 0, roll: 0, gz: 0, gx: 0, armR: 0, armL: 0, hair: V(), idle: 0, drop: 0, fx: 0, fz: 0, look: 0, cy: 0, cx: 0 }, sets = SETS[who] || SETS.josie, LONG = armsOf(R), mover = J.mover = new Mover(sets, LONG), gA = makePose(), gB = makePose(), gC = makePose(), eu = new THREE.Euler(), grip = new THREE.Vector2(.55, .55), held = { L: 0, R: 0 };
-  let GAIT = GAITS[who] || GAITS.josie; J.gaits = (...a) => { GAIT = a; }; act.onGesture = (n, o) => speak.cue(J, mover, n, o); J.hang = (o, bone, p, q = Q()) => { const b = R[bone].q.clone().invert(); o.quaternion.copy(b).multiply(q); o.position.copy(p); if (bone === 'chest') o.position.add(HEART); o.position.applyQuaternion(b); J.b[bone].add(o); return o; }; J.front = p => V().copy(p).add(HEART).applyQuaternion(D.chest).add(P.chest);
+  const sm = J.sm = { lean: 0, roll: 0, gz: 0, gx: 0, armR: 0, armL: 0, hair: V(), idle: 0, drop: 0, fx: 0, fz: 0, look: 0, cy: 0, cx: 0 }, sets = of(SETS, who), LONG = armsOf(R), mover = J.mover = new Mover(sets, LONG), gA = makePose(), gB = makePose(), gC = makePose(), eu = new THREE.Euler(), grip = new THREE.Vector2(.55, .55), held = { L: 0, R: 0 };
+  let GAIT = of(GAITS, who); J.gaits = (...a) => { GAIT = a; }; act.onGesture = (n, o) => speak.cue(J, mover, n, o); J.hang = (o, bone, p, q = Q()) => { const b = R[bone].q.clone().invert(); o.quaternion.copy(b).multiply(q); o.position.copy(p); if (bone === 'chest') o.position.add(HEART); o.position.applyQuaternion(b); J.b[bone].add(o); return o; }; J.front = p => V().copy(p).add(HEART).applyQuaternion(D.chest).add(P.chest);
   const ARMS = [0, 0, 1, 1, 0], clipOn = [1, 1], spring = (k, to, f, dt) => { const o = k + '_v', x = k + '_x'; sm[x] ??= to; const d = sm[x] - to, v = sm[o] || 0, j = v + f * d, e = Math.exp(-f * dt); sm[x] = to + (d + j * dt) * e; sm[o] = (v - f * j * dt) * e; if (Math.abs(to - sm[x]) < 5e-4 && Math.abs(sm[o]) < .005) { sm[x] = to; sm[o] = 0; } return sm[x]; };
   // towards something, without a jolt at the start or at the end
   const ease = (k, to, f, dt) => { const v = sm[k + '_v'] || 0, d = (sm[k] || 0) - to, j = v + f * d, e = Math.exp(-f * dt); sm[k] = to + (d + j * dt) * e; sm[k + '_v'] = (v - f * j * dt) * e; if (Math.abs(sm[k] - to) < 8e-4 && Math.abs(sm[k + '_v']) < .01) { sm[k] = to; sm[k + '_v'] = 0; } return sm[k]; };

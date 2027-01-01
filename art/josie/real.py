@@ -5,6 +5,7 @@ import brush
 HERE = os.path.dirname(os.path.abspath(__file__)); GA = os.path.abspath(HERE + '/../../game/assets') + '/'; HINGE = np.array([0, -.016, .004]); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # how big the head is on this body, and how it sits: right, back, up
 FIT = {'josie': (1.02, (0, 0, -.014)), 'tess': (1.02, (0, 0, -.012)), 'zach': (.97, (0, 0, -.010)), 'dell': (1.0, (0, 0, -.004))}
+UNDER = {'josie': .62, 'tess': .30, 'zach': .30, 'paige': .45, 'wren': .40, 'tina': .40, 'dana': .30, 'amy': .15}; LONG = ('josie', 'tess', 'paige', 'wren')      # how dark it is under somebody's hair; whose hair swings
 LOOSE = ('hair', 'mane', 'lash', 'eyes', 'lens', 'frame', 'mouth')      # what throws no soft shade
 def shade(o, bake, H, *a):
     """the soft shade where things meet; on a face there is some in the picture already, so there it only counts under the collar"""
@@ -19,7 +20,7 @@ def normals(v, T): n = np.zeros_like(v); q = np.cross(v[T[:, 1]] - v[T[:, 0]], v
 class Head:
     def __init__(s, B, who, add, over, rim=None):
         """over: [(corners, faces)...] of what is worn: the neck goes inside it. rim: the upper edge of a collar, if it has one that lies close"""
-        s.B, s.who, s.P_, s.add = B, who, who[0] + '_', add; H = s.H = B.J['head']; z = np.load(f'{HERE}/src/{who}_head.npz'); k, mv = FIT[who]; X = z['X'].astype(float) * k + mv; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; S = dict(zip(z['names'].tolist(), z['S'].astype(float) * k)); s.eye = {S_: z['eye' + S_] * k + mv for S_ in 'LR'}; s.R = s.eye['r'] = float(z['r']) * k; s.X = S; s.parts = {}
+        s.B, s.who, s.P_, s.add = B, who, (who[0] if who in ('josie', 'tess', 'zach', 'dell') else who) + '_', add; H = s.H = B.J['head']; z = np.load(f'{HERE}/src/{who}_head.npz'); k, mv = FIT[who]; X = z['X'].astype(float) * k + mv; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; on = (who != 'paige') | (kind != 4) | (UV[:, :, 0].max(1) > .078); T, UV, kind = T[on], UV[on], kind[on]; S = dict(zip(z['names'].tolist(), z['S'].astype(float) * k)); s.eye = {S_: z['eye' + S_] * k + mv for S_ in 'LR'}; s.R = s.eye['r'] = float(z['r']) * k; s.X = S; s.parts = {}
         # drawn, not measured: larger eyes, a smaller nose. what is near moves along, and so does everything it does
         g, ns, jw = STYLE.get(who, (0, 0, 0))
         def grow(c, k, a, b, sq=(1, .7, 1)):
@@ -58,11 +59,11 @@ class Head:
             if not q.any(): continue
             t, uv = T[q], UV[q]; us, inv = np.unique(t, return_inverse=True); t = inv.reshape(-1, 3); v = X[us]; w = W[us]; F = [list(map(int, f)) for f in t]; FT = np.arange(len(t) * 3).reshape(-1, 3); nrm = normals(v, t); col = np.ones((len(v), 3)); bones = (nm, w)
             if n == 'mane': g_ = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].ravel(); a_ = np.zeros((g_.max() + 1, 3)); np.add.at(a_, g_, nrm); nrm = (a_ / (np.linalg.norm(a_, axis=1, keepdims=True) + 1e-9))[g_]      # one light over all its pieces
-            if n == 'skin' and who != 'dell': col = col * (1 - (.62 if who == 'josie' else .30) * sm(-.02, .045, v[:, 1]) * sm(.05, -.03, v[:, 2]))[:, None]      # it is dark under all that hair
+            if n == 'skin' and who in UNDER: col = col * (1 - UNDER[who] * sm(-.02, .045, v[:, 1]) * sm(.05, -.03, v[:, 2]))[:, None]      # it is dark under all that hair
             if n == 'eyes': l = v[:, 0] > 0; bones = (['eyeL', 'eyeR'], np.c_[l, ~l].astype(float))
             if n == 'mouth': col = np.repeat(np.clip(sm(.036, .005, v[:, 1] - v[:, 1].min()) ** 1.7, .010, 1)[:, None], 3, 1)     # it gets dark further in
             if n in ('mane', 'hair'):      # hair hangs from the head and trails a little behind it
-                a = np.arctan2(v[:, 0], v[:, 1]); b = np.exp(-(a / .8) ** 2); h = np.clip((.045 - v[:, 2]) / .16, 0, 1) * (.80 if who in ('josie', 'tess') else .0); l = a > 0; bones = (['head', 'hairB', 'hairL', 'hairR'], np.c_[1 - h, h * b, h * (1 - b) * l, h * (1 - b) * ~l]); 
+                a = np.arctan2(v[:, 0], v[:, 1]); b = np.exp(-(a / .8) ** 2); h = np.clip((.045 - v[:, 2]) / .16, 0, 1) * (.80 if who in LONG else .0); l = a > 0; bones = (['head', 'hairB', 'hairL', 'hairR'], np.c_[1 - h, h * b, h * (1 - b) * l, h * (1 - b) * ~l]); 
                 for i in range(len(v)):       # and lies on her coat, not in it
                     if v[i, 2] > -.05: continue
                     for b_ in cl:

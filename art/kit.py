@@ -62,18 +62,21 @@ def still_fits(place, obs):
 def unwrap(ob, margin=.0016, angle=66):
     me = ob.data; me.uv_layers.new(name='LM'); me.uv_layers.active = me.uv_layers['LM']; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0., correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
-def bake_map(ob, res, spp, path, floor=0.):
-    """light alone, no paint: one square picture for the whole object"""
+def bake_map(ob, res, spp, path, floor=0., split=False):
+    """light alone, no paint: one square picture for the whole object. split: red, green and blue are three different lights, and each is cleaned by itself"""
     s = bpy.context.scene; im = bpy.data.images.new('lm', res, res, float_buffer=True, alpha=True); a = np.zeros(res * res * 4, np.float32); im.pixels.foreach_set(a); add = []
     for m in ob.data.materials: nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.nodes.active = t; add.append((nt, t))
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob; ob.data.uv_layers.active = ob.data.uv_layers['LM']; s.cycles.samples = spp
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=True, target='IMAGE_TEXTURES')
     im.pixels.foreach_get(a); a = a.reshape(res, res, 4)[::-1].astype(float); [nt.nodes.remove(t) for nt, t in add]; m = a[..., 3] > .5; L = a[..., :3] * m[..., None]
-    for st, tol in ((1, .9), (2, .45), (1, .3), (3, .2), (1, .2)):    # take the grain off, coarser and finer in turn, without going over an edge
-        l = L.mean(-1); lb = sum(np.roll(l * m, d, (0, 1)) for d in ((0, 0), (0, 1), (1, 0), (0, -1), (-1, 0))) / np.maximum(sum(np.roll(m * 1., d, (0, 1)) for d in ((0, 0), (0, 1), (1, 0), (0, -1), (-1, 0))), 1); num = np.zeros_like(L); den = np.zeros(l.shape)
-        for dy in (-st, 0, st):
-            for dx in (-st, 0, st): b = np.roll(L, (dy, dx), (0, 1)); w = np.roll(m, (dy, dx), (0, 1)) * (2 - (dy != 0)) * (2 - (dx != 0)) * np.exp(-((np.roll(lb, (dy, dx), (0, 1)) - lb) / (.012 + tol * lb)) ** 2); num += b * w[..., None]; den += w
-        L = np.where(m[..., None], num / np.maximum(den, 1e-6)[..., None], L)
+    def clean(L):
+        for st, tol in ((1, .9), (2, .45), (1, .3), (3, .2), (1, .2)):    # take the grain off, coarser and finer in turn, without going over an edge
+            l = L.mean(-1); lb = sum(np.roll(l * m, d, (0, 1)) for d in ((0, 0), (0, 1), (1, 0), (0, -1), (-1, 0))) / np.maximum(sum(np.roll(m * 1., d, (0, 1)) for d in ((0, 0), (0, 1), (1, 0), (0, -1), (-1, 0))), 1); num = np.zeros_like(L); den = np.zeros(l.shape)
+            for dy in (-st, 0, st):
+                for dx in (-st, 0, st): b = np.roll(L, (dy, dx), (0, 1)); w = np.roll(m, (dy, dx), (0, 1)) * (2 - (dy != 0)) * (2 - (dx != 0)) * np.exp(-((np.roll(lb, (dy, dx), (0, 1)) - lb) / (.012 + tol * lb)) ** 2); num += b * w[..., None]; den += w
+            L = np.where(m[..., None], num / np.maximum(den, 1e-6)[..., None], L)
+        return L
+    L = np.concatenate([clean(L[..., k:k + 1]) for k in range(3)], -1) if split else clean(L)
     for _ in range(6):                                           # and run the edges outwards a little
         num = sum(np.roll(L * m[..., None], d, (0, 1)) for d in ((0, 1), (1, 0), (0, -1), (-1, 0))); den = sum(np.roll(m.astype(float), d, (0, 1)) for d in ((0, 1), (1, 0), (0, -1), (-1, 0))); L = np.where(m[..., None], L, num / np.maximum(den, 1)[..., None]); m = m | (den > 0)
     L = np.maximum(L, floor); save_img(path, srgb(L / SCALE), 93); print('LIGHTMAP', os.path.basename(path), res, 'mean', L[m].mean().round(3), 'max', L.max().round(2), os.path.getsize(path) // 1024, 'KB', flush=True); return L

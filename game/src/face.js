@@ -1,6 +1,6 @@
 // A face: forty-odd muscles, and somebody behind them. What is felt comes first in the eyes, then the brows, then the mouth;
 // what is said goes on top of it; and nothing is ever quite still, or quite the same on both sides.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { seed } from './cast.js';
 const M = Math, cl = (x, a = 0, b = 1) => M.min(b, M.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - M.exp(-k * dt)), rnd = (a, b) => a + M.random() * (b - a);
 const wob = (t, s) => M.sin(t * 1.31 + s * 7.1) * .5 + M.sin(t * .57 + s * 3.7) * .3 + M.sin(t * 2.63 + s * 11.3) * .2;
 // ---- what a feeling looks like. LR: both sides alike. head: down, turned, tilted. sh: shoulders up. lean: forward. br: how fast, how deep. bl: blinks a minute. st: how still the eyes are
@@ -66,7 +66,7 @@ export async function makeFace(who, body) {
 }
 // ---- the one behind it
 export class Actor {
-  constructor(who) { this.who = who; const h = { josie: 1, tess: 2, zach: 3, dell: 4 }[who] || 5; this.seed = h; this.side = h === 3 ? -1 : 1; this.own = { josie: {}, tess: { smile: 1.12 }, zach: { brow: 1.15 }, dell: { brow: .85, smile: .85 } }[who] || {}; this.t = h * 13.7; this.mood = 'rest'; this.k = 1; this.cur = {}; this.vel = {}; this.w = {}; this.head = [0, 0, 0]; this.sh = 0; this.lean = 0; this.beat = 0; this.nod = 0; this.nodV = 0; this.tilt = 0; this.bt = 1; this.bp = -1; this.bk = 1; this.sac = [0, 0]; this.sacT = 0; this.pop = 0; this.breath = 0; this.brPh = h; this.brA = 1; this.brR = 1; this.line = null; this.cues = []; this.shiver = 0; this.glance = null; this.jaw = 0; this.tick = 0; this.pupil = 0; this.queue = []; this.age = 9; }
+  constructor(who) { this.who = who; const h = seed(who); this.seed = h; this.side = h === 3 ? -1 : 1; this.own = { josie: {}, tess: { smile: 1.12 }, zach: { brow: 1.15 }, dell: { brow: .85, smile: .85 } }[who] || {}; this.t = h * 13.7; this.mood = 'rest'; this.k = 1; this.cur = {}; this.vel = {}; this.w = {}; this.head = [0, 0, 0]; this.sh = 0; this.lean = 0; this.beat = 0; this.nod = 0; this.nodV = 0; this.tilt = 0; this.bt = 1; this.bp = -1; this.bk = 1; this.sac = [0, 0]; this.sacT = 0; this.pop = 0; this.breath = 0; this.brPh = h; this.brA = 1; this.brR = 1; this.line = null; this.cues = []; this.shiver = 0; this.glance = null; this.jaw = 0; this.tick = 0; this.pupil = 0; this.queue = []; this.age = 9; }
   feel(m, k = 1) { if (!E[m]) m = 'rest'; if (m !== this.mood || M.abs(k - this.k) > .2) { this.age = 0; if (M.random() < .55 && this.bp < 0) this.bt = M.min(this.bt, rnd(0, .18)); } this.mood = m; this.k = k; }
   // n: which recording, at: how far it has got. cues: [[seconds, what, how much]]
   say(n, cues, len) { this.line = { n, t: 0, tr: track(n), len, b: 0 }; this.cues = cues || []; this.ci = 0; }
