@@ -67,7 +67,9 @@ export class Player {
       this.round = damp(this.round || 0, free < 1.3 && idle > .7 && !this.camLock ? cl(((r - l) || .2 * Math.sign(wrap(this.yaw - this.cy))) * 2, -1, 1) * (1.3 - free) * 1.7 : idle > .7 && !this.camLock ? by : 0, 5, dt);
     }
     if (snap) { this.d = to; this.dv = 0; } else ease(this, 'd', to, to < this.d ? 10 : 2.6, dt);
-    cam.position.set(ax - s * cp * this.d, high(this.d), -ay - c * cp * this.d); const b = Math.sin(this.J.phase * 12.566) * .005 * this.v; cam.lookAt(ax + s * 3 * cp, py - sp * 3 + .02 + b * .3, -ay + c * 3 * cp); this.fov = damp(this.fov || 46, (port ? 60 : 46) + (this.v > 2.4 ? 3 : 0) - this.cu * 6, 3, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    // low down, it goes over a kerb or a step the way a hand would carry it there
+    const fl = Math.max(ground(ax, -ay), Math.min(ground(ax - s * cp * this.d, -ay - c * cp * this.d), this.y + .8)) + .18, up = py + sp * this.d + .05; if (snap || this.fl == null) { this.fl = fl; this.flv = 0; } else ease(this, 'fl', fl, fl > this.fl ? 9 : 5, dt); const u = up - this.fl;
+    cam.position.set(ax - s * cp * this.d, this.fl + (u + Math.sqrt(u * u + .006)) / 2, -ay - c * cp * this.d); const b = Math.sin(this.J.phase * 12.566) * .005 * this.v; cam.lookAt(ax + s * 3 * cp, py - sp * 3 + .02 + b * .3, -ay + c * 3 * cp); this.fov = damp(this.fov || 46, (port ? 60 : 46) + (this.v > 2.4 ? 3 : 0) - this.cu * 6, 3, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     this.J.fade.value = ss(.44, .66, this.d);
   }
 }
