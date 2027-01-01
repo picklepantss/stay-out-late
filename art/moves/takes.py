@@ -26,6 +26,6 @@ def jumps(L, V):
 def main():
     L = sys.argv[2:] or ALL; V = every(L); import pack, choice; P = pack.Pack(); [P.take(split(s)[2], *v[0], it=v[1]) for s, v in zip(L, V)]
     if L is ALL: import window; window.all_(P)
-    with contextlib.redirect_stdout(io.StringIO()): choice.fill(P)
+    with contextlib.redirect_stdout(io.StringIO()): choice.fill(P); import camping; camping.all_(P)
     P.write(sys.argv[1] if len(sys.argv) > 1 else pack.OUT); jumps(L, V)
 if __name__ == '__main__': main()

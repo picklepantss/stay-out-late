@@ -24,6 +24,7 @@ def spread(parts, n, extra=None, pad=6.):
 def bleed(c, hit):
     """colour goes on a little past the edge, so that no seam shows"""
     i = edt(~hit, return_distances=False, return_indices=True); return c[i[0], i[1]]
+def nd_grow(m, r): return edt(~m) <= r if m.any() else m
 def noise(n, s, seed): g = gf(np.random.default_rng(seed).normal(size=(n, n)).astype(np.float32), s, mode='wrap'); return g / g.std()
 def folds(L, big=46):
     """light and dark of the cloth. first: the soft folds, next: what somebody would draw with a thin brush, seams and creases, buttons and pockets"""
@@ -40,11 +41,11 @@ def plaid(a, b, P, ground, band, thin, w=(.34, .30)):
 def sheet(parts, names, n, extra=None):
     """several garments on one sheet, each with the artists' own picture under it"""
     at, g = spread(parts, n, extra); src = np.zeros((n, n, 3), np.float32)
-    for k in dict.fromkeys(names): p = pic(k, 'body_color', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); src[m] = p[m]
+    for k in dict.fromkeys(k for k in names if k): p = pic(k, 'body_color', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); src[m] = p[m]
     hit = g >= 0; return at, g, hit, bleed(src, hit)
 def relief(g, names, n=2048):
     c = np.zeros((n, n, 3), np.float32); c[...] = (.5, .5, 1)
-    for k in dict.fromkeys(names): p = pic(k, 'body_normal', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); c[m] = p[m]
+    for k in dict.fromkeys(k for k in names if k): p = pic(k, 'body_normal', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); c[m] = p[m]
     return bleed(c, g >= 0)
 def cloud(P, size, seed, step=.012):
     """soft noise in the room itself, so that a pattern runs on over every seam. size: how big its blots are, side, depth, height"""

@@ -1,6 +1,6 @@
 // County Road 9, eleven at night. One stretch of it, laid end to end for as long as they ride. The only light is what they brought.
 import * as THREE from 'three';
-import { glb, tex, setLevel, grass, fireflies, SKYT, GAIN, U } from './world.js';
+import { glb, tex, small, setLevel, grass, fireflies, SKYT, GAIN, U } from './world.js';
 export const TILE = 96, V2 = THREE.Vector2, V3 = THREE.Vector3;
 const cl = (x, a, b) => Math.min(b, Math.max(a, x));
 // lamps: where each one is and how strong, and which way it points. bend: how the road swings and climbs away from whoever is looking
@@ -31,7 +31,7 @@ export function beam(k = 1) {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, uniforms: { uK: { value: k } }, vertexShader: 'varying float t; varying vec3 n,v; void main(){ t=position.z/9.; vec4 q=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); v=normalize(-q.xyz); gl_Position=projectionMatrix*q; }', fragmentShader: 'uniform float uK; varying float t; varying vec3 n,v; void main(){ float f=pow(abs(dot(normalize(n),normalize(v))),2.2); gl_FragColor=vec4(vec3(1.,.84,.58)*f*uK*.085*pow(1.-t,2.)*smoothstep(0.,.03,t),1.); }' }); const o = new THREE.Mesh(CONE, m); o.frustumCulled = false; return o;
 }
 const FILES = ['road.glb', 'tex/campsign.webp'];
-export const prefetchRoad = async (files = FILES) => { for (const f of files) { try { await (await fetch('assets/' + f)).arrayBuffer(); } catch { } } };
+export const prefetchRoad = async (files = FILES) => { for (const f of files) { try { await (await fetch(small('assets/' + f))).arrayBuffer(); } catch { } } };
 export async function buildRoad(world, q) {
   setLevel(ROAD); const A = 'assets/', scene = new THREE.Group(); world.add(scene); const [G, gt, dt, at, st, lf, bk, pl, sg] = await Promise.all([glb(A + 'road.glb'), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'sky.webp', true, false), tex(A + 'tex/leafcard.webp'), tex(A + 'tex/bark.webp'), tex(A + 'tex/plaster.webp'), tex(A + 'tex/campsign.webp', true, false)]); SKYT.value = st;
   const W = { node: {}, level: ROAD, group: scene, lamps: [0, 1, 2].map(() => ({ p: [0, 0, -50], e: 0, c: [1, .80, .55], live: true })), tiles: [], weeds: [] }, T = new THREE.Group(), mats = {}; const sign = new THREE.Group(), pick = { bark: bk, plaster: pl, leafcard: lf, campsign: sg };
