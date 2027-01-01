@@ -1,10 +1,10 @@
 // Everybody carries themselves in their own way: who stands how, walks how, and what their hands say while they talk.
 import { beatOf, upOf, lengthOf } from './moves.js';
-const M = Math, rnd = (a, b) => a + M.random() * (b - a), pick = L => L[M.random() * L.length | 0], F = (...n) => n.map(x => 'f_' + x), B = (...n) => n.map(x => 'm_' + x);
-// stand: nothing going on. hear: with somebody. muse: looking at something, thinking. tense, cross: what it sounds like
+const M = Math, rnd = (a, b) => a + M.random() * (b - a), pick = L => L[M.random() * L.length | 0], F = (...n) => n.map(x => x.map ? ['f_' + x[0], x[1], x[2]] : 'f_' + x), B = (...n) => n.map(x => 'm_' + x);
+// stand: nothing going on. hear: with somebody. muse: looking at something, thinking. tense, cross: what it sounds like. [name, from, to]: only that part of it
 export const SETS = {
-  josie: { stand: F('idle8', 'idle7', 'idle6'), hear: F('hear1', 'hear2', 'hearR', 'hearN'), muse: F('idle8', 'hear1'), tense: F('tense1', 'hearN'), cross: F('hearA', 'hear2'), calm: F('calm'), sit: F('sit1', 'sit2') },
-  tess: { stand: F('wait1', 'idle9', 'idle6', 'wait2'), hear: F('hearS', 'hear3', 'hearR', 'hear2'), muse: F('idle9', 'hearS'), tense: F('tense1', 'hearN'), cross: F('hearA', 'hearS'), calm: F('calm'), sit: F('sit2', 'sit1') },
+  josie: { stand: F('idle8', 'idle7', 'idle6'), hear: F('hear1', 'hear2', 'hearR', 'hearN'), muse: F('idle8', 'hear1'), tense: F('tense1', 'hearN'), cross: F(['hearA', 15.8, 27.8], 'hear2'), calm: F('calm'), sit: F('sit1', 'sit2') },
+  tess: { stand: F('wait1', 'idle9', 'idle6', 'wait2'), hear: F('hearS', 'hear3', 'hearR', 'hear2'), muse: F('idle9', 'hearS'), tense: F('tense1', 'hearN'), cross: F(['hearA', 15.8, 27.8], 'hearS'), calm: F('calm'), sit: F('sit2', 'sit1') },
   zach: { stand: B('wait1', 'idle7', 'idle9', 'wait2'), hear: B('hear3', 'hear2', 'hearR'), muse: B('idle9', 'hear2'), tense: B('tense1', 'hearN'), cross: B('hearA', 'hear3'), calm: B('calm'), sit: B('sit2', 'sit1') },
   dell: { stand: B('idle8', 'idle6'), hear: B('hear1', 'hear2'), muse: B('idle8'), tense: B('hear2', 'hearN'), cross: B('hearA', 'hear1'), calm: B('calm'), sit: B('sit1') } };
 export const GAITS = { josie: F('walk_slow_01', 'walk_neutral_01', 'walk_fast_01', 'run_slow_01', 'run_neutral'), tess: F('walk_stroll_01', 'walk_neutral', 'walk_fast_02', 'run_slow_01', 'run_neutral'), zach: B('walk_slow_01', 'walk_neutral_01', 'walk_fast_01', 'run_slow_01', 'run_neutral'), dell: B('walk_slow_01', 'walk_neutral_02', 'walk_fast_01', 'run_slow_01') };
