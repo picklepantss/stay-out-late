@@ -1,6 +1,6 @@
 // What people are made of: skin, eyes, hair and cloth. the heads were sculpted by artists (Microsoft Rocketbox, MIT); this is only how the light falls on them.
 import * as THREE from 'three';
-import { tex, GAIN } from './world.js'; import { IRIS } from './cast.js';
+import { tex, GAIN, PHONE } from './world.js'; import { IRIS } from './cast.js';
 const LAM = THREE.ShaderChunk.lights_lambert_pars_fragment, DOT = 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', ADD = 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
 const V3 = (...a) => new THREE.Vector3(...a);
 // close to somebody there is a soft light beside the camera, as in films, so that no face drowns in the dark
@@ -21,7 +21,7 @@ const HAIR = { josie: [.92, .99, 1.08], tess: [.92, .92, .94] };
 function headpiece(o, J, who, jobs, n) {
   const P = o.material.name.replace(/_.*/, '_'), face = n === 'j_face', mane = n === 'j_mane', ball = n === 'j_ball', mouth = n === 'j_mouth', loose = n === 'j_strand', lash = n === 'j_lash', m = new THREE.MeshLambertMaterial({ vertexColors: true, side: loose || lash ? 2 : 0 });
   if (mane || loose) m.color.setRGB(...(HAIR[who] || [1, 1, 1])); if (loose) m.alphaTest = .5; if (lash) { m.transparent = true; m.depthWrite = false; }
-  jobs.push(tex('assets/tex/' + P + SHEET[n] + '.webp', true, false).then(t => { m.map = t; t.anisotropy = 8; m.needsUpdate = true; })); if (face || mane) jobs.push(tex('assets/tex/' + P + 'face_n.webp', false, false).then(t => { m.normalMap = t; m.normalScale.set(.22, -.22); m.needsUpdate = true; }));
+  jobs.push(tex('assets/tex/' + P + SHEET[n] + '.webp', true, false).then(t => { m.map = t; t.anisotropy = 8; m.needsUpdate = true; })); if ((face || mane) && !(PHONE && P.length > 2)) jobs.push(tex('assets/tex/' + P + 'face_n.webp', false, false).then(t => { m.normalMap = t; m.normalScale.set(.22, -.22); m.needsUpdate = true; }));
   const u = { uFade: J.fade ||= { value: 1 }, uRim: J.rim, uWarm: { value: V3(...(WARM[who] || [.24, .185, .160])) }, uMo: J.uMo, uLid: J.uLid, uPit: J.uPit, ...J.own };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u); let f = 'uniform vec3 uRim,uWarm; uniform float uMo;\n' + s.fragmentShader, glow = '';
@@ -47,7 +47,7 @@ const LAYER = { jeans: '-.016*smoothstep(.50,.66,position.y)', tee: '-.007', hem
 export function material(o, J, who, jobs) {
   const file = o.material.name, n = file.replace(/^[a-z]+_/, 'j_'); if (SHEET[n]) return headpiece(o, J, who, jobs, n); const skin = n === 'j_skin', cloth = n === 'j_coat' || n === 'j_tee', m = new THREE.MeshLambertMaterial({ vertexColors: true, side: n === 'j_coat' || n === 'canvas' ? 2 : 0 }), lay = LAYER[o.name.split(/[._]/)[0]] || '';
   m.color.setScalar(GAIN[n] || 1); if (skin && who === 'dell') m.color.multiply(new THREE.Color(.90, 1.02, 1.18));
-  jobs.push(tex('assets/tex/' + file + '.webp', true, n === 'canvas' || n === 'metal').then(t => { m.map = t; m.needsUpdate = true; })); if (cloth) jobs.push(tex('assets/tex/' + file + '_n.webp', false, false).then(t => { m.normalMap = t; m.normalScale.setScalar(n === 'j_tee' ? 1.5 : .9); m.needsUpdate = true; }));
+  jobs.push(tex('assets/tex/' + file + '.webp', true, n === 'canvas' || n === 'metal').then(t => { m.map = t; m.needsUpdate = true; })); if (cloth && !(PHONE && /^[a-z]{2,}_/.test(file))) jobs.push(tex('assets/tex/' + file + '_n.webp', false, false).then(t => { m.normalMap = t; m.normalScale.setScalar(n === 'j_tee' ? 1.5 : .9); m.needsUpdate = true; }));
   const u = { uFade: J.fade ||= { value: 1 }, uRim: J.rim, uWarm: { value: V3(...(WARM[who] || [.24, .185, .160])) }, ...J.own };
   m.onBeforeCompile = s => {
     if (lay) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-(${lay})/max(.1,length(mvPosition.xyz))),1.); gl_Position.z=q.z/q.w*gl_Position.w; }`);

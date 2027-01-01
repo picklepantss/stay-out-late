@@ -36,7 +36,8 @@ export async function makeGirl(scene, W, who = 'josie', host = null) {
   if (host) {
     const o = J.own, L3 = [0, 0, 0]; let L = null, wait = 0;
     J.light = (dt, y, op = 1) => {
-      blob.position.set(root.position.x, y + .022, root.position.z); blob.material.opacity = .42 * op; blob.visible = root.visible; if (!root.visible) return; const W = host.world, w = o.uOwnP.value; if (!W?.each) { w.w = 0; o.uOwnA.value.set(0, 0, 0); o.uOwnS.value = 1; return; }
+      const u = J.under || 0, ya = root.rotation.y; blob.position.set(root.position.x + u * Math.sin(ya), y + .022, root.position.z + u * Math.cos(ya));        // (under: how far in front of them their feet are, when they sit)
+      blob.material.opacity = .42 * op; blob.visible = root.visible; if (!root.visible) return; const W = host.world, w = o.uOwnP.value; if (!W?.each) { w.w = 0; o.uOwnA.value.set(0, 0, 0); o.uOwnS.value = 1; return; }
       const p = root.position, at = l => { const d = l.p.distanceTo(tv.copy(p).setY(p.y + 1)); return l.I * host.blocked(l, p) / (d * d); }; if ((wait -= dt) <= 0 || !L) { wait = .3 + .1 * Math.random(); J.near = host.lamps.reduce((a, l) => at(l) > at(a) ? l : a); if (!L) L = J.near; }
       // what the lamps round whoever looks already do is not done twice
       const want = J.near === L ? Math.max(0, L.I * host.blocked(L, p) - host.lit(L)) : 0; w.w = J.fresh ? want : damp(w.w, want, 9, dt); if (J.near !== L && (w.w < .05 || J.fresh)) { L = J.near; w.w = 0; } w.x = L.p.x; w.y = L.p.y; w.z = L.p.z; o.uOwnC.value.copy(L.c);

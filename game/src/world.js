@@ -5,9 +5,13 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
 export const SCALE = 4, U = { time: { value: 0 }, wind: { value: 1 }, feet: { value: new THREE.Vector3(0, 0, 0) }, hush: { value: 0 } };
 export const GAIN = { goods: 1, signs: 1, boards2: 1.5, haircard: 1.75, satin: 1.6, denim: 1.7, cord: 2, siding: 1.5, roof: 1.6, concrete: 1.5, asphalt: 1.7, shag: 1.7, panel: 1.6, wallpaper: 1.25, plaid: 1.7, webbing: 1.35, leafcard: 1.6, wood: 1.45, bark: 1.3, brick: 1.3, felt: 1.6, knit: 1.75, canvas: 1.6, hair: 1.9, metal: 1.7, plaster: 1.45 };
 const TL = new THREE.TextureLoader(), cache = {};
+// a phone takes the smaller copies of the heaviest pictures (art/small.py makes them): it can't show more than that, and it has less memory
+export const PHONE = matchMedia('(pointer: coarse)').matches;
+const SMALL = PHONE && new Set('tex/j_face tex/t_face tex/z_face tex/d_face tex/t_strand tex/j_strand tex/t_coat tex/z_coat tex/d_coat tex/dex_face tex/ray_face tex/gus_face tex/amy_strand tex/kim_strand tex/mitch_strand tex/mitch_face tex/amy_face tex/luke_face tex/kim_face tex/howard_face tex/fitz_face tex/wren_face tex/wren_coat tex/wren_strand camp_out camp_rooms camp_ground'.split(' ').map(n => `assets/${n}.webp`));
+export const small = url => SMALL && SMALL.has(url) ? url.replace('.webp', '_s.webp') : url;
 export function tex(url, srgb = true, rep = true) {
   if (cache[url]) return cache[url];
-  const p = new Promise((ok, no) => TL.load(url, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, no)); return cache[url] = p;
+  const p = new Promise((ok, no) => TL.load(small(url), t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, no)); return cache[url] = p;
 }
 const loadGLB = url => new Promise((ok, no) => new GLTFLoader().load(url, ok, undefined, no));
 export const glb = loadGLB;

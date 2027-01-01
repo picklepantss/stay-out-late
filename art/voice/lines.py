@@ -389,4 +389,5 @@ L = [
  ('Ray', "(snores)", 'CAMP. no words at all: only very loud, slow, rattling snoring of a big teenage boy, in and out, three times, like a lawn mower'),
  ('Mitch', "(laughs)", 'CAMP. no words at all: only laughter, a loud dumb snorting laugh at a joke of his hero, much too long, then he catches his breath'),
  ('Amy', "(laughs)", 'CAMP. no words at all: only a short, small, uncomfortable laugh of a girl who does not find it funny'),
+ ('', "I still haven't told them it knew my name.", 'guilty, alone in the dark'),
 ]

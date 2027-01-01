@@ -1,6 +1,6 @@
 // Birch Lane, where Tess lives. art/birch.py builds it; x runs the way the road runs, and her house is at the far end.
 import * as THREE from 'three';
-import { glb, tex, dress, sky, grass, fireflies, moths, lightSampler, setLevel, ground, SKYT } from './world.js';
+import { glb, tex, small, dress, sky, grass, fireflies, moths, lightSampler, setLevel, ground, SKYT } from './world.js';
 import { readPlace } from './solid.js';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), inb = (x, y, a, b, c, d) => x > a && x < b && y > c && y < d;
 const CARS = [[-94, -2.5], [-49, 2.5]];
@@ -11,7 +11,7 @@ export const BIRCH = { name: 'birch', rect: [-140, -34, 176, 68], lamp: () => tr
   show: (p, W) => { W.lawn.visible = p.x > -42; W.grass.visible = p.x < 3 || p.z < -11 && p.x < 5; }, wet: p => p.y < 4 && Math.abs(p.z) < 9, };
 const FILES = ['birch.glb', 'birch_near.webp', 'birch_far.webp', 'birch_row.webp', 'birch_ground.webp', 'birch_mask.webp', 'birch_lamps.json', 'bike.glb', 'tess.glb', 'tess.face', ...['coat', 'coat_n', 'face', 'face_n', 'strand', 'skin', 'tee', 'tee_n'].map(n => `tex/t_${n}.webp`)];
 // asks for everything ahead of time, one thing after another, so that the ride can start without a wait
-export async function prefetch() { for (const f of FILES) { try { await (await fetch('assets/' + f)).arrayBuffer(); } catch { } } }
+export async function prefetch() { for (const f of FILES) { try { await (await fetch(small('assets/' + f))).arrayBuffer(); } catch { } } }
 export async function buildBirch(world, q) {
   setLevel(BIRCH); const A = 'assets/', scene = new THREE.Group(); world.add(scene);
   const [G, near, far, row, gl, gm, gt, dt, at, ct, st, lamps] = await Promise.all([glb(A + 'birch.glb'), tex(A + 'birch_near.webp', true, false), tex(A + 'birch_far.webp', true, false), tex(A + 'birch_row.webp', true, false), tex(A + 'birch_ground.webp', true, false), tex(A + 'birch_mask.webp', false, false), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'tex/concrete.webp'), tex(A + 'sky.webp', true, false), fetch(A + 'birch_lamps.json').then(r => r.json())]);
@@ -25,7 +25,7 @@ export async function buildBirch(world, q) {
   W.flies = fireflies({ flies: Math.round(q.flies * 1.6) }, r => r() < .6 ? [-5 + r() * 20, .3 + r() * r() * 2, -(7.5 + r() * 9)] : [-120 + r() * 120, .4 + r() * 1.6, (r() < .5 ? -1 : 1) * (7.5 + r() * 6)]); W.moths = moths([[4.35, 2.15, -14.05], [9.2, 6.7, 2.45], [3.6, 4.5, -14.85]]); scene.add(W.flies, W.moths); world.fog = new THREE.FogExp2(new THREE.Color(.235, .262, .258), .0085); BIRCH.solid = W.solid = readPlace(W, [-6.2, 16.9, -3.6, 19.6], [[9.7, 8]], BIRCH.ground, 3.4); return W;
 }
 // everything in a place, put away for good
-export function putAway(world, W) { const seen = new Set(); W.group.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const k of ['map', 'lightMap']) if (m[k] && k === 'lightMap') seen.add(m[k]); m.dispose(); } }); seen.add(W.gl); for (const t of seen) t.dispose(); world.remove(W.group); }
+export function putAway(world, W) { const seen = new Set(); W.group.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const k of ['map', 'lightMap']) if (m[k]) seen.add(m[k]); for (const k in m.uniforms || {}) if (m.uniforms[k].value?.isTexture) seen.add(m.uniforms[k].value); m.dispose(); } }); seen.add(W.gl); for (const t of seen) t.dispose(); world.remove(W.group); }
 // ---- the bike
 // tint: whose it is. nothing for Josie's, which is the blue one
 export async function makeBike(world, tint = null, basket = true) {

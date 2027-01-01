@@ -55,7 +55,8 @@ export class Solid {
   // how deep somebody would stand in something there
   deep(x, y, L, R) { let d = R - this.at(this.D, x, y) + C * .5; for (let i = 0; i < L.length; i += 5) d = Math.max(d, L[i + 4] + R - gap(L, i, x, y)); return d; }
   // puts somebody back where there is room for them. moves p. from: where they were. between two things that both push, nobody ends up inside one of them: they stay where they were
-  push(p, from, R = this.R) {
+  // wide: somebody who sneaks has their knees in front of them, and needs that much more
+  push(p, from, R = this.R + (this.wide || 0)) {
     const o = this.o ||= { x: 0, y: 0 }, { D, E } = this, far = C * .5, L = this.now();
     for (let k = 0; k < 5; k++) {
       let moved = false; const e = this.at(E, p.x, p.y, o); if (e > .12) { p.x -= o.x * (e - .119); p.y -= o.y * (e - .119); moved = true; } const d = this.at(D, p.x, p.y, o) - far; if (d < R) { p.x += o.x * (R - d); p.y += o.y * (R - d); moved = R - d > .002; }
@@ -123,6 +124,6 @@ export function moving(G) {
     () => { const g = G.W.node.gate; if (!g) return; const a = g.rotation.y, x = g.position.x, y = -g.position.z; return [x, y, x + 1.16 * Math.cos(a), y + 1.16 * Math.sin(a), .045]; },
     () => { const L = []; for (const b of [G.bike, G.tbike, G.zbike]) if (b?.root.visible) { const o = b.root, p = o.position, k = p.x + 7 * p.z + 31 * o.rotation.y + 97 * o.rotation.z; if (b.was === k) { L.push(...b.cut ||= slices(b)); continue; } b.was = k; b.cut = null; o.updateMatrixWorld(); L.push(...flat(o, 0, .3, -.76), ...flat(o, 0, .3, .84), .07, ...flat(o, -.29, .98, .30), ...flat(o, .29, .98, .30), .03); } return L; },
     () => { if (!G.W.node.swingB || G.swing.on) return; const L = []; for (const [n, x] of [['swingA', SWING.A], ['swingB', SWING.B]]) { const y = SWING.y + SWING.L * Math.sin(G.W.node[n].rotation.x); L.push(x - .22, y, x + .22, y, .0); } return L; },
-    Object.assign((me, her) => { const L = []; if (me && me !== G.J && !G.cine && !G.P.locked && G.J.root.visible) { const p = G.J.root.position; L.push(p.x, -p.z, p.x, -p.z, .17); } if (!her) for (const c of G.cast) if (c !== me && c.root.visible && c.P.hips) { const o = c.root; if (o.position.y > G.W.level.ground(o.position.x, o.position.z) + 1) continue; o.updateMatrixWorld(); const h = c.P.hips, a = c.P.toeL, b = c.P.toeR; L.push(...flat(o, h.x, 0, h.z), ...flat(o, (a.x + b.x) / 2, 0, (a.z + b.z) / 2 - .06), h.y < .7 ? .34 : c === G.D ? .26 : .20); } return L; }, { who: 1 })
+    Object.assign((me, her) => { const L = []; if (me && me !== G.J && !G.cine && !G.P.locked && G.J.root.visible) { const p = G.J.root.position; L.push(p.x, -p.z, p.x, -p.z, .17); } if (!her) for (const c of G.cast) if (c !== me && c.root.visible && c.P.hips) { const o = c.root; const up = o.position.y - G.W.level.ground(o.position.x, o.position.z); if (up > 1) continue; o.updateMatrixWorld(); const h = c.P.hips, a = c.P.toeL, b = c.P.toeR; L.push(...flat(o, h.x, 0, h.z), ...flat(o, (a.x + b.x) / 2, 0, (a.z + b.z) / 2 - .06), h.y + Math.min(0, up) < .7 ? .43 : c === G.D ? .26 : .20); } return L; }, { who: 1 })
   ];
 }
