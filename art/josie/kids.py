@@ -191,7 +191,7 @@ def paint(who, reach, pj=False):
             elif k == 'sweater':     # cream, knitted, with bands across it: you would know it anywhere
                 bl = C.gf(((np.abs(x - .5008) < .066 * np.sqrt(np.clip(1 - np.where(y < .43, (.43 - y) / .062, ((y - .43) / .122) ** .8) ** 2, 0, 1))) | (y > .745)).astype(np.float32), 1.5)[..., None]; kn = hx('#e0d5bd') * (np.clip(L / np.median(L[m]), .6, 1.15) ** 1.3 * np.clip(f, .7, 1.25))[..., None]; z = np.where(arm > .5, 1.37 - down, P[..., 2]); bd = [(1.262, 1.285, '#8c3a35'), (1.222, 1.254, '#3f5c5f'), (1.191, 1.214, '#8c3a35')]
                 for a0, b0, co in bd: q = (ss(a0 - .0015, a0 + .0015, z) * ss(b0 + .0015, b0 - .0015, z))[..., None]; kn = kn * (1 - q) + hx(co) * (np.clip(L / np.median(L[m]), .6, 1.15) ** 1.5)[..., None] * q
-                o = kn * (1 - bl) + hx('#c9a7a0') * np.clip(.35 + L * .8, .5, 1.1)[..., None] * bl
+                o = kn * (1 - bl) + hx('#839dbd') * np.clip(.35 + L * .8, .5, 1.1)[..., None] * bl
             elif k in ('guard', 'hood'):
                 gr = C.gf(((src[..., 1] > src[..., 0] + .07) & (src[..., 1] > src[..., 2] + .05)).astype(np.float32), 1.2)[..., None]; lo = (x > .50) & (x < .62) & (y > .55) & (y < .655); fill(lo & C.nd_grow(sat > .045, 9) & m, i); zi = C.gf((L > .40).astype(np.float32), .8)[..., None] * (1 - gr) * ~lo[..., None]; co = '#96352c' if k == 'guard' else '#8f93ad'; e_.m, e_.i = m, i; o = cloth(co, 1.25) * (1 - gr) * (1 - zi) + hx('#ddd3bd') * np.clip(.6 + .6 * L, .5, 1.1)[..., None] * gr + hx('#b9b4a8') * L[..., None] * 1.3 * zi
                 if k == 'guard':      # LIFE | GUARD, and once more right across her back, with the cross
