@@ -12,7 +12,7 @@ def dec():
 d = dec(); out = {}
 for k, (nr, dur) in L.items():
     if ONLY and nr not in ONLY or not ONLY and nr % parts != part: continue
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', A + f'{nr:02d}.mp3', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout; x = np.frombuffer(raw, np.int16).astype(float) / 32768; t = k.split('|', 1)[1].lower().replace('’', "'")
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'mp3/{nr:02d}.mp3', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout; x = np.frombuffer(raw, np.int16).astype(float) / 32768; t = k.split('|', 1)[1].lower().replace('’', "'")
     for a, b in NUM.items(): t = t.replace(a, b)
     w = re.findall(r"[a-z']+", t); w = [q.strip("'") or q for q in w]; miss = [q for q in w if d.lookup_word(q) is None]
     if miss: print(nr, 'unknown', miss)

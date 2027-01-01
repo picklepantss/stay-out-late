@@ -18,7 +18,7 @@ shots/
 art/preview/
 game/lab/
 
-# raw voice recordings; the finished ones are in game/assets/voice
+# raw voice recordings; the finished ones are in art/voice/mp3
 art/voice/takes/
 
 # not used by the game

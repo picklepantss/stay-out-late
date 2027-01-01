@@ -2,8 +2,8 @@
 const M = Math, rnd = (a, b) => a + M.random() * (b - a);
 export class Sound {
   constructor() { this.on = false; this.g = {}; this.raw = {}; this.buf = {}; this.said = 0; }
-  // the recordings: fetched while the title is up, unpacked the first time each is needed
-  async load() { try { this.list = await (await fetch('assets/voice/lines.json')).json(); const q = Object.values(this.list).map(v => v[0]); const next = async () => { while (q.length) { const i = q.shift(); try { const r = await fetch(`assets/voice/${String(i).padStart(2, '0')}.mp3`); if (r.ok) this.raw[i] = await r.arrayBuffer(); } catch { } } }; await Promise.all([next(), next(), next(), next()]); } catch { } }
+  // the recordings: fetched while the title is up, 32 of them in a file (art/voice/pack.py), unpacked the first time each is needed
+  async load() { try { this.list = await (await fetch('assets/voice/lines.json')).json(); const q = [...new Set(Object.values(this.list).map(v => v[0] >> 5))].sort((a, b) => a - b); const next = async () => { while (q.length) { const k = q.shift(); try { const r = await fetch(`assets/voice/${k}.bin`); if (!r.ok) continue; const b = await r.arrayBuffer(), d = new DataView(b), n = d.getUint32(0, true); let o = 4 + 4 * n; for (let i = 0; i < n; i++) { const l = d.getUint32(4 + 4 * i, true); if (l) this.raw[32 * k + i] = b.slice(o, o + l); o += l; } } catch { } } }; await Promise.all([next(), next(), next()]); } catch { } }
   // wood, cloth, glass, steps: recorded ones (Kenney, CC0), put together in art/sound
   async loadFx() { this.fxs = {}; try { await Promise.all((await (await fetch('assets/sound/list.json')).json()).map(async n => { this.fxs[n] = await (await fetch(`assets/sound/${n}.mp3`)).arrayBuffer(); })); if (this.on) this.unpackFx(); } catch { } }
   async unpackFx() { for (const n in this.fxs) if (this.fxs[n] instanceof ArrayBuffer) { const b = this.fxs[n]; this.fxs[n] = null; this.fxs[n] = await this.c.decodeAudioData(b).catch(() => null); } }
