@@ -232,6 +232,7 @@ if WHO in ('zach', 'dell'):                                                    #
         R_ = ring(s); Rc = np.vstack([R_, R_[:2]]); addh('frame', tube(Rc, np.tile(th, (len(Rc), 1)), 6, FC, capA=False, capB=False), 'metal'); cen = R_.mean(0) + [0, -.0012, 0]; lv = np.vstack([R_, cen]); lf = np.array([(i, (i + 1) % RG, RG) for i in range(RG)]); luv = np.c_[(lv[:, 0] - cen[0]) / hx * .5 + .5, (lv[:, 2] - cen[2]) / hz_ * .5 + .5]; add('lens', lv, lf, luv[lf], (['head'], np.ones((len(lv), 1))), 'lens')
         o = R_[np.argmax(R_[:, 0] * sg + .25 * (R_[:, 2] - R_[:, 2].mean()))]; E_ = np.array([sg * (ex + .004), et[1], et[2] - (0 if Z else .004)]); addh('frame', tube(np.array([o, o + [sg * .004, .008, .001], o * .5 + E_ * .5 + [sg * .0045, 0, .001], E_, E_ + [-sg * .001, .014, -.010], E_ + [-sg * .003, .020, -.024]]), np.array([(.0020, .0030)] * 6 if Z else [(.0011, .0011)] * 6), 6, FC), 'metal')
     a, b = ring('R'), ring('L'); br = np.array([a[np.argmax(a[:, 0])], [0, YF - .0025, eye['L'][2] + dr_ + .004], b[np.argmin(b[:, 0])]]); addh('frame', tube(np.array([np.interp(np.linspace(0, 1, 7), (0, .5, 1), br[:, i]) for i in range(3)]).T, np.tile((.0016, .0026) if Z else (.0011, .0011), (7, 1)), 6, FC), 'metal')
+if not FOUR: import era; era.extras(WHO, add, list(OB), H, PARTS['body'][0], hexc)      # hats, bands, what hangs round a neck
 # ---- soft shade where things meet
 for o in OB: o.hide_render = o.name.split('.')[0] in real.LOOSE
 for o in OB:

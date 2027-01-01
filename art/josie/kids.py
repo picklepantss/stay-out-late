@@ -8,28 +8,28 @@ HERE = os.path.dirname(os.path.abspath(__file__)); M, F = 'Male_Adult_', 'Female
 # k: how tall; head; wear: which piece from whom, and how it is painted. pj: what the big ones sleep in
 KIDS = {
  'troy':   dict(k=.985, head=M + '16', wear=[('top', M + '10', 'letter'), ('legs', M + '16', ('jeans', 0)), ('feet', M + '10', ('keep', .8, 1.))], hands=M + '10', pj=('#cfc6b2', 'duck')),
- 'mitch':  dict(k=.970, head=M + '11', wear=[('top', M + '11', ('dye', '#9c7a3a')), ('legs', M + '11', ('jeans', 1)), ('feet', M + '11', ('keep', .8, 1.5))], hands=M + '11', pj=('#8d8f8c', 'stripe')),
- 'dex':    dict(k=.990, head=M + '12', wear=[('top', M + '12', ('keep', .55, 1.15)), ('legs', M + '12', ('jeans', 0)), ('feet', M + '12', ('keep', .4, .85))], hands=M + '12', pj=('#a9a08c', 'green')),
- 'ray':    dict(k=1.00, head=M + '20', wear=[('top', M + '20', ('dye', '#83817a')), ('legs', M + '20', ('jeans', 2)), ('feet', M + '20', ('keep', .6, 1.3))], hands=M + '20', pj=('#6f7d86', 'blue')),
- 'gus':    dict(k=.960, head=M + '02', wear=[('top', M + '16', 'camp'), ('legs', M + '10', ('dye', '#4a4f57')), ('feet', M + '10', ('keep', .5, .95))], hands=M + '16', pj=('#a5533f', 'bear')),
- 'luke':   dict(k=.975, head=M + '06', wear=[('top', M + '06', ('dye', '#55706f')), ('legs', M + '06', ('jeans', 2)), ('feet', M + '06', ('keep', .7, .9))], hands=M + '06'),
- 'howard': dict(k=.965, head=M + '08', wear=[('top', M + '01', 'polo'), ('legs', M + '01', ('keep', .9, .9)), ('feet', M + '01', ('keep', .6, .95))], hands=M + '01', socks='#3f5a45'),
- 'fitz':   dict(k=.995, head=M + '04', wear=[('top', M + '04', 'fitz'), ('legs', M + '04', ('keep', .8, 1.25)), ('feet', M + '04', ('keep', .12, .8))], hands=M + '04'),
+ 'mitch':  dict(k=.970, head=M + '02', wear=[('top', M + '16', 'manager'), ('legs', M + '11', ('jeans', 1)), ('feet', M + '11', ('keep', .8, 1.5))], hands=M + '16', pj=('#8d8f8c', 'stripe')),
+ 'dex':    dict(k=.990, head=M + '12', wear=[('top', M + '16', 'raglan'), ('legs', M + '12', ('jeans', 0)), ('feet', M + '12', ('keep', .4, .85))], hands=M + '16', pj=('#a9a08c', 'green')),
+ 'ray':    dict(k=1.00, head=M + '11', wear=[('top', M + '20', 'athletic'), ('legs', M + '20', ('jeans', 2)), ('feet', M + '20', ('keep', .6, 1.3))], hands=M + '20', pj=('#6f7d86', 'blue')),
+ 'gus':    dict(k=.960, head=M + '20', wear=[('top', M + '16', 'jersey'), ('legs', M + '10', ('dye', '#4a4f57')), ('feet', M + '10', ('keep', .5, .95))], hands=M + '16', pj=('#a5533f', 'bear')),
+ 'luke':   dict(k=.975, head=M + '06', wear=[('top', M + '12', 'leather'), ('legs', M + '06', ('jeans', 2)), ('feet', M + '06', ('keep', .7, .9))], hands=M + '12'),
+ 'howard': dict(k=.965, head=M + '08', wear=[('top', M + '11', 'scout'), ('legs', M + '01', ('dye', '#55593f')), ('feet', M + '01', ('keep', .6, .95))], hands=M + '11', socks='#8d362e', sock='#5b5f45'),
+ 'fitz':   dict(k=.995, head=M + '04', wear=[('top', M + '16', 'tiedye'), ('legs', M + '04', ('keep', .8, 1.25)), ('feet', M + '04', ('keep', .12, .8))], hands=M + '16'),
  'paige':  dict(k=.965, head=F + '15', wear=[('top', F + '02', 'sweater'), ('legs', F + '17', ('jeans', 0)), ('feet', F + '17', ('keep', .8, 1.1))], hands=F + '02'),
  'kim':    dict(k=.980, head=F + '11', wear=[('top', F + '12', 'guard'), ('legs', F + '12', 'shorts'), ('feet', F + '12', ('keep', .05, 1.1))], hands=F + '12', socks='#e5ddca', shirt='#d6d0c2'),
- 'wren':   dict(k=.925, head=F + '03', wear=[('top', F + '09', 'goth'), ('legs', F + '09', ('dye', '#26262b')), ('feet', F + '09', ('keep', .2, .42))], hands=F + '09', under='#232226'),
- 'amy':    dict(k=.950, head=F + '13', wear=[('top', F + '17', ('dye', '#b58a80')), ('legs', F + '17', ('jeans', 1)), ('feet', F + '17', ('keep', .7, 1.))], hands=F + '17', shirt='#d5ccb8'),
+ 'wren':   dict(k=.925, head=F + '03', wear=[('top', F + '08', 'band'), ('legs', F + '08', 'ripped'), ('feet', F + '04', ('keep', .2, .9))], hands=F + '08', big=1, net=1, neck=1),
+ 'amy':    dict(k=.950, head='Female_Party_02', wear=[('top', F + '04', 'wind'), ('legs', F + '17', ('jeans', 0)), ('feet', F + '17', ('keep', .7, 1.1))], hands=F + '04', shirt='#ddd2bb'),
  'dana':   dict(k=.940, head=F + '14', wear=[('top', F + '14', ('keep', .9, .95)), ('legs', F + '14', ('jeans', 2)), ('feet', F + '14', ('keep', .9, 1.3))], hands=F + '14'),
  'tina':   dict(k=.955, head=F + '05', wear=[('top', F + '12', 'hood'), ('legs', F + '05', ('jeans', 1)), ('feet', F + '17', ('keep', .7, 1.))], hands=F + '12', shirt='#c2ac72')}
 GUY, GIRL = dict(sheet='m', cheek='#d0705a', shade='#94604b', lip='#bd8070', blush=.7, lash=.5, brows=.78), dict(cheek='#db7d68', shade='#a06a55', lip='#c6766a', blush=.95)
-LOOK = {'troy': GUY | dict(skin='#e2ab88', brow='#8a6840', lip='#c08272', blush=.9), 'mitch': GUY | dict(skin='#e6b197', brow='#563624', blush=1.15), 'luke': GUY | dict(skin='#dba888', brow='#38261b'), 'howard': GUY | dict(skin='#e3b297', brow='#4a3424', blush=.9),
-        'fitz': GUY | dict(skin='#ad7c56', cheek='#a65a3d', shade='#5f3b29', lip='#9c6352', brow='#1d1512', blush=.55, beard=1), 'dex': GUY | dict(skin='#835a40', cheek='#86452f', shade='#40281d', lip='#84524a', brow='#15100d', blush=.5), 'ray': GUY | dict(skin='#e1b19a', brow='#33231b', blush=.8), 'gus': GUY | dict(skin='#dfb093', brow='#241a14', blush=.8),
-        'paige': GIRL | dict(skin='#efc0a0', cheek='#dd7c68', lip='#c8665f', brow='#86603a'), 'kim': GIRL | dict(skin='#d9a67f', cheek='#cd7358', shade='#8a5b42', lip='#b86f60', brow='#251b16'), 'wren': GIRL | dict(skin='#efd2c2', cheek='#cf9186', shade='#7c5a58', lip='#5d2a38', brow='#1a1416', blush=.35, liner=1),
-        'amy': GIRL | dict(skin='#edc1a4', brow='#a17e50'), 'dana': GIRL | dict(skin='#e5b596', brow='#4c3625', freckles=1), 'tina': GIRL | dict(skin='#dcab8a', shade='#8f5e48', brow='#1e1613')}
+LOOK = {'troy': GUY | dict(skin='#e2ab88', brow='#8a6840', lip='#c08272', blush=.9), 'mitch': GUY | dict(skin='#e8b79c', brow='#8a4b28', blush=1.15, freckles=1), 'luke': GUY | dict(skin='#dba888', brow='#38261b'), 'howard': GUY | dict(skin='#e3b297', brow='#4a3424', blush=.9),
+        'fitz': GUY | dict(skin='#ad7c56', cheek='#a65a3d', shade='#5f3b29', lip='#9c6352', brow='#1d1512', blush=.55, beard=1), 'dex': GUY | dict(skin='#835a40', cheek='#86452f', shade='#40281d', lip='#84524a', brow='#15100d', blush=.5), 'ray': GUY | dict(skin='#e1b19a', brow='#4a3222', blush=.8), 'gus': GUY | dict(skin='#dfb093', brow='#241a14', blush=.8),
+        'paige': GIRL | dict(skin='#efc0a0', cheek='#e0706c', lip='#cf5f70', brow='#86603a', blush=1.2, shadow=('#6f93b5', .55)), 'kim': GIRL | dict(skin='#d9a67f', cheek='#cd7358', shade='#8a5b42', lip='#b86f60', brow='#251b16'), 'wren': GIRL | dict(skin='#efd2c2', cheek='#cf9186', shade='#7c5a58', lip='#5d2a38', brow='#1a1416', blush=.35, liner=1),
+        'amy': GIRL | dict(skin='#bd8760', cheek='#c4604f', shade='#744a33', lip='#b2525a', brow='#241811', shadow=('#8a6aa0', .42)), 'dana': GIRL | dict(skin='#e5b596', brow='#4c3625', freckles=1), 'tina': GIRL | dict(skin='#dcab8a', shade='#8f5e48', brow='#1e1613')}
 R_ = lambda *c: list(zip((0, .25, .5, .78, 1), c))
-RIBBON = {'troy': R_('#4a351f', '#7d5f38', '#a98a55', '#cdb079', '#e8d3a0'), 'mitch': R_('#2a170f', '#4a2b1b', '#6b432c', '#8f6244', '#b58a68'), 'luke': R_('#1b120c', '#352419', '#543c29', '#7b5c42', '#a3825f'), 'howard': R_('#1e1510', '#37271c', '#543d2c', '#78593f', '#9c7a58'), 'fitz': R_('#0d0a09', '#1b1512', '#2c231e', '#43372f', '#5f5046'), 'dex': R_('#0a0807', '#14100e', '#201a17', '#322a25', '#473d37'),
-          'ray': R_('#17100d', '#2b1e18', '#443028', '#624a3e', '#86695a'), 'gus': R_('#0f0b09', '#201813', '#35281f', '#4f3c2f', '#705845'), 'paige': R_('#4b3722', '#7c5f3c', '#a88757', '#ccb07f', '#ead6ac'), 'kim': R_('#0e0a08', '#1d1512', '#31241e', '#4a382f', '#6a5346'), 'wren': R_('#0b0b0d', '#161619', '#25252a', '#3b3c44', '#5c5f6a'), 'amy': R_('#5a4630', '#947850', '#c2a676', '#e0cb9f', '#f3e6c6'), 'dana': R_('#20160f', '#3b2a1c', '#5d442e', '#866748', '#b08f67'), 'tina': R_('#0e0b0b', '#1b1516', '#2c2425', '#433839', '#635658')}
-CURLS = ('luke', 'fitz', 'dex', 'gus'); BIAS = {'howard': 1.0}; YOUNG = {'mitch': ((0, .05, .10, .135, .155, .172), (.134, .132, .142, .172, .212, .262))}
+RIBBON = {'troy': R_('#4a351f', '#7d5f38', '#a98a55', '#cdb079', '#e8d3a0'), 'mitch': R_('#3d1c0e', '#6d3419', '#9f5429', '#c67a43', '#e6ad74'), 'luke': R_('#140d09', '#281a12', '#40291c', '#634430', '#8d6a4c'), 'howard': R_('#1e1510', '#37271c', '#543d2c', '#78593f', '#9c7a58'), 'fitz': R_('#0d0a09', '#1b1512', '#2c231e', '#43372f', '#5f5046'), 'dex': R_('#0a0807', '#14100e', '#201a17', '#322a25', '#473d37'),
+          'ray': R_('#1f130d', '#3a261a', '#573d2b', '#795a42', '#9d7d60'), 'gus': R_('#0f0b09', '#201813', '#35281f', '#4f3c2f', '#705845'), 'paige': R_('#4b3722', '#7c5f3c', '#a88757', '#ccb07f', '#ead6ac'), 'kim': R_('#0e0a08', '#1d1512', '#31241e', '#4a382f', '#6a5346'), 'wren': R_('#0b0b0d', '#161619', '#25252a', '#3b3c44', '#5c5f6a'), 'amy': R_('#150d09', '#2c1b12', '#4d3120', '#7d5435', '#b38154'), 'dana': R_('#20160f', '#3b2a1c', '#5d442e', '#866748', '#b08f67'), 'tina': R_('#0e0b0b', '#1b1516', '#2c2425', '#433839', '#635658')}
+CURLS = ('luke', 'fitz', 'dex', 'mitch', 'amy'); BIAS = {'howard': 1.0}; YOUNG = {'ray': ((0, .05, .10, .135, .155, .172), (.134, .132, .142, .172, .212, .262))}
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 def register():
     """so that the modules that made our four know these too"""
@@ -43,7 +43,8 @@ def pick(av, what):
         f = np.nonzero(av.isl == i)[0]
         if av.z['mi'][f[0]] != b: continue
         q = av.z['X'][av.z['T'][f]].reshape(-1, 3); ax = np.abs(q[:, 0]); lo, hi = q[:, 2].min(), q[:, 2].max()
-        k = 'feet' if hi < .215 else 'legs' if hi < 1.075 and lo < .66 else 'hands' if ax.max() > (.655 if male else .60) and len(f) > 600 else 'arms' if ax.min() > .15 and not male and len(f) > 200 and av.name[-2:] in ('17', '13') else None if ax.min() > .40 else 'top'
+        if lo > 1.50 and len(f) < 30: continue            # somebody's earrings
+        k = 'feet' if hi < .215 else 'legs' if hi < 1.075 and lo < .66 else 'hands' if ax.max() > (.655 if male else .60) and len(f) > 600 else 'arms' if ax.min() > .15 and not male and len(f) > 200 and av.name[-2:] in ('17', '13', '08') else None if ax.min() > .40 else 'top'
         if k == 'arms': k = 'hands'                     # bare arms: skin, like the hands
         if k == what: o.append(i)
     return o
@@ -105,11 +106,13 @@ def bare_chest(av, ids):
 def dress(who):
     """-> skeleton, pieces, what is worn round the neck, as people.py wants it"""
     from tailor import Av, outside, tree, sm; import tailor; d = KIDS[who]; av = {}; A = lambda n: av.setdefault(n, Av(n)); take = lambda n, w: A(n).take([i for i in pick(A(n), w) if w != 'top' or 'shirt' not in d or i not in bare_chest(A(n), pick(A(n), w))]); ps = [take(n, w) for w, n, _ in d['wear']] + [take(d['hands'], 'hands')]; sk = A(d['wear'][0][1]).sk
-    if d['wear'][0][1] != d['wear'][1][1]: tuck(ps[0], ps[1]); outside(ps[0], ps[1], .006, sm(1.10, 1.02, ps[0].X[:, 2]))      # the hem goes over trousers from somebody else
+    if 'big' in d: import era; era.big(ps[0], sk.J)
+    if d['wear'][0][1] != d['wear'][1][1] or 'big' in d: tuck(ps[0], ps[1]); outside(ps[0], ps[1], .006, sm(1.10, 1.02, ps[0].X[:, 2]))      # the hem goes over trousers from somebody else
     nk, nw = her_neck(who, sk.J['head']); d['names'] = [n for _, n, _ in d['wear']] + [d['hands']]
     if 'shirt' in d: d['box'] = room(ps); ps.append(shirt(ps[0], nk, nw, sk.J['head'], box=d['box'])); d['names'] += ['']
-    d['_'] = ps; body = ps[0]
+    d['_'] = ps; body = ps[0]; q = ps[3]; c_ = np.abs(q.X[q.T].mean(1) - sk.J['handL'] - (sk.J['handL'] - sk.J['farmL']) * .22).sum(1)
     for p in ps[1:]: body = body + p
+    if 'neck' in d: body = body + shirt(ps[0], nk, nw, sk.J['head'], 'skin', skin=q.UV[c_.argmin()].mean(0))      # a wide neck shows her shoulders
     parts = {'body': (body, 'coat')}
     if 'pj' in d: q = [A(M + '16').take(pick(A(M + '16'), 'top')), A(M + '10').take(pick(A(M + '10'), 'legs')), A(M + '16').take(pick(A(M + '16'), 'feet')), A(M + '16').take(pick(A(M + '16'), 'hands'))]; d['_pj'] = q; tuck(q[0], q[1]); outside(q[0], q[1], .006, sm(1.10, 1.02, q[0].X[:, 2])); c_ = q[3].X[q[3].T].mean(1); i = ((np.abs(c_ - [.44, 0, 0]) * [1, .2, 0]).sum(1)).argmin(); p = q[0] + q[1] + q[2] + q[3] + shirt(q[0], nk, nw, sk.J['head'], 'skin', skin=q[3].UV[i].mean(0)); parts['pj'] = (p, 'tee')
     over = [q.copy() for q in [ps[0]] + ps[4:]]
@@ -138,6 +141,9 @@ def paint(who, reach, pj=False):
     mute = lambda s, k: (lambda l: (l + (src - l) * s) * k)(L[..., None]); skin = np.zeros((n, n), bool); tidy = np.ones((n, n))
     def fill(m, i):         # a print goes, the cloth under it stays: as light as that piece mostly is, darker only where its big folds are
         nonlocal L; a = C.gf(C.nd_grow(m, 5).astype(np.float32), 4); own = (g == i) & ~C.nd_grow(m, 14); L = L * (1 - a) + np.median(L[own]) * a; f_, s_ = C.folds(np.where(hit, L, np.median(L[own]))); f[...] = f_; seam[...] = s_
+    from types import SimpleNamespace as NS; import era
+    class E_(NS): L = property(lambda s: L)
+    e_ = E_(n=n, src=src, P=P, Nr=Nr, down=down, arm=arm, rnd=rnd, x=x, y=y, w1=w1, w2=w2, f=f, g=g, hx=hx, cloth=cloth, fill=fill, ramp=C.ramp, tone=LOOK[who]['skin']); e_.jeans = lambda kd: jeans(C, L, e_.m, kd)
     if pj:
         t, pat = d['pj']; fill((x > .40) & (x < .60) & (y > .50) & (y < .76) & (g == 0), 0); c[g == 0] = cloth(t)[g == 0]; pp = {'duck': ('#8c3f35', '#d9c27a'), 'bear': ('#4f6472', '#d6c5a2'), 'stripe': ('#c9c2b0', '#54677c'), 'green': ('#46584a', '#b9ad8a'), 'blue': ('#4c5f7a', '#c0bba8')}[pat]; a, b = np.arctan2(P[..., 0] - np.sign(P[..., 0]) * .095, -P[..., 1]) * .080, P[..., 2]; base = cloth(pp[0], .9)
         if pat in ('duck', 'bear'): im = picture(pat); s = .15; u = ((a / s) % 1 * 255).astype(int); v = ((1 - (b / s) % 1) * 255).astype(int); k = im[np.clip(v, 0, 255), np.clip(u, 0, 255)][..., None]; lg = base * (1 - k) + hx(pp[1]) * np.clip(f, .6, 1.3)[..., None] * k
@@ -147,7 +153,8 @@ def paint(who, reach, pj=False):
     else:
         for i, (w, nm, how) in enumerate(d['wear']):
             m = g == i; k, a = (how, ()) if isinstance(how, str) else (how[0], how[1:]); own = m & flesh & (k in ('dye', 'guard', 'hood', 'shorts') or w == 'legs' and 'socks' in d) if w != 'feet' else m & flesh & (nm[0] == 'F'); own = own if not (w == 'legs' and 'socks' in d) else own & (src[..., 1] < .79 * src[..., 0]); und = m & flesh & (arm < .3) & (P[..., 1] < .02) & (P[..., 2] > 1.2) if 'under' in d and w == 'top' else np.zeros_like(m); und = bare(und); skin |= own & ~und
-            if k == 'keep': o = mute(*a)
+            if k in era.KINDS: e_.m, e_.i = m, i; o = era.KINDS[k](e_, *a)
+            elif k == 'keep': o = mute(*a)
             elif k == 'dye': o = cloth(a[0])
             elif k == 'jeans': o = jeans(C, L, m, a[0])
             elif k == 'letter':    # the jacket of the team: red wool, sleeves of cream leather, his letter in front and his name behind
@@ -176,8 +183,10 @@ def paint(who, reach, pj=False):
                 for a0, b0, co in bd: q = (ss(a0 - .0015, a0 + .0015, z) * ss(b0 + .0015, b0 - .0015, z))[..., None]; kn = kn * (1 - q) + hx(co) * (np.clip(L / np.median(L[m]), .6, 1.15) ** 1.5)[..., None] * q
                 o = kn * (1 - bl) + hx('#c9a7a0') * np.clip(.35 + L * .8, .5, 1.1)[..., None] * bl
             elif k in ('guard', 'hood'):
-                gr = C.gf(((src[..., 1] > src[..., 0] + .07) & (src[..., 1] > src[..., 2] + .05)).astype(np.float32), 1.2)[..., None]; lo = (x > .50) & (x < .62) & (y > .55) & (y < .655); fill(lo & C.nd_grow(sat > .045, 9) & m, i); zi = C.gf((L > .40).astype(np.float32), .8)[..., None] * (1 - gr) * ~lo[..., None]; co = '#96352c' if k == 'guard' else '#8f93ad'; o = cloth(co, 1.25) * (1 - gr) * (1 - zi) + hx('#ddd3bd') * np.clip(.6 + .6 * L, .5, 1.1)[..., None] * gr + hx('#b9b4a8') * L[..., None] * 1.3 * zi
-                if k == 'guard': cx, cz = .075, 1.265; u, v = np.abs(P[..., 0] - cx), np.abs(P[..., 2] - cz); q = m & (P[..., 1] < 0) & (arm < .3) & (((u < .009) & (v < .027)) | ((v < .009) & (u < .027))); q = C.gf(q.astype(np.float32), 1.2)[..., None]; o = o * (1 - q) + hx('#e6dcc6') * np.clip(f, .7, 1.2)[..., None] * q
+                gr = C.gf(((src[..., 1] > src[..., 0] + .07) & (src[..., 1] > src[..., 2] + .05)).astype(np.float32), 1.2)[..., None]; lo = (x > .50) & (x < .62) & (y > .55) & (y < .655); fill(lo & C.nd_grow(sat > .045, 9) & m, i); zi = C.gf((L > .40).astype(np.float32), .8)[..., None] * (1 - gr) * ~lo[..., None]; co = '#96352c' if k == 'guard' else '#8f93ad'; e_.m, e_.i = m, i; o = cloth(co, 1.25) * (1 - gr) * (1 - zi) + hx('#ddd3bd') * np.clip(.6 + .6 * L, .5, 1.1)[..., None] * gr + hx('#b9b4a8') * L[..., None] * 1.3 * zi
+                if k == 'guard':      # LIFE | GUARD, and once more right across her back, with the cross
+                    ft = era.BLOCK(); era.ink(e_, o, era.letters(560, 200, [('LIFE', 280, 100, 150, 8, 0, .84)], ft), -.088, 1.200, .066, .0236, -1, '#e6dcc6', .95, .2); era.ink(e_, o, era.letters(560, 200, [('GUARD', 280, 100, 150, 2, 0, .74)], ft), .088, 1.200, .066, .0236, -1, '#e6dcc6', .95, .2)
+                    bk = era.letters(1000, 760, [('LIFEGUARD', 500, 250, 190, 4, 50, .90)], ft); bk[400:700, 455:545] = 1; bk[505:595, 350:650] = 1; era.ink(e_, o, bk, 0, 1.240, .128, .097, 1, '#e6dcc6', .95, .2)
             elif k == 'goth': wo = ss(.02, .05, C.gf(src[..., 0] - src[..., 2], 3))[..., None]; o = hx('#232227') * (np.clip(f, .5, 1.6) ** 1.25 * (1 + .05 * w2 + .03 * w1))[..., None] * wo + mute(.5, 1.02) * (1 - wo)
             elif k == 'shorts': lt = C.gf(((P[..., 2] < .575) & ~flesh).astype(np.float32), 2.)[..., None]; o = jeans(C, L, m, 2) * (1 - lt) + hx('#d8cfba') * np.clip(.55 + .6 * L, .5, 1.1)[..., None] * lt
             c[m] = o[m]
@@ -190,9 +199,10 @@ def paint(who, reach, pj=False):
     if w_.any(): a = C.gf(w_.astype(np.float32), 5); L = L * (1 - a) + np.median(L[skin & ~w_ & (x > .70) & (y > .70)]) * a; src = src * (1 - a[..., None]) + np.median(src[skin & ~w_ & (x > .70) & (y > .70)], 0) * a[..., None]
     r = C.gf(L, 2.5) / np.maximum(C.gf(L, 26), .05); fine = C.gf(L, .8) / np.maximum(C.gf(L, 4), .05); red = C.gf(src[..., 0] - src[..., 1], 5); q = red[skin] if skin.any() else red.ravel(); red = np.clip((red - np.percentile(q, 30)) / max(np.percentile(q, 97) - np.percentile(q, 30), 1e-3), 0, 1); tn, wm = hx(LOOK[who]['skin']), hx(LOOK[who]['cheek']); b = tn * .97 * (np.clip(r, .6, 1.25) ** .9 * np.clip(fine, .75, 1.15) ** .8)[..., None]; k = (red * .30)[..., None]; b = b * (1 - k) + wm * k * np.clip(r, .6, 1.2)[..., None]; s = C.gf(skin.astype(np.float32), 1.)[..., None]; c = c * (1 - s) + b * s
     if 'socks' in d and not pj:      # pulled all the way up
-        z = P[..., 2]; top = .40 if who == 'howard' else .215; m = (g == 1) & (z < top + .002) & (np.abs(P[..., 0]) < .25); k = C.gf(m.astype(np.float32), .8)[..., None]; rib = .94 + .06 * np.sin(rnd * 2 * np.pi / .0065); so = hx('#dcd4c2') * (np.clip(r, .8, 1.15) * rib)[..., None]
+        z = P[..., 2]; top = .40 if who == 'howard' else .215; m = (g == 1) & (z < top + .002) & (np.abs(P[..., 0]) < .25); k = C.gf(m.astype(np.float32), .8)[..., None]; rib = .94 + .06 * np.sin(rnd * 2 * np.pi / .0065); so = hx(d.get('sock', '#dcd4c2')) * (np.clip(r, .8, 1.15) * rib)[..., None]
         for a0, b0 in ((top - .050, top - .034), (top - .026, top - .010)): q = (ss(a0 - .001, a0 + .001, z) * ss(b0 + .001, b0 - .001, z))[..., None]; so = so * (1 - q) + hx(d['socks'] if who == 'howard' else '#96352c') * q
         c = c * (1 - k) + so * k
+    if 'net' in d: c = era.net(c, e_, (g == len(d['wear'])).astype(np.float32))
     c = C.brushed(C.bleed(c, hit).astype(np.float32), 3, 1.8) * np.where(skin, 1, np.clip(seam, .55, 1.35))[..., None]; nm = 'tee' if pj else 'coat'; big = 1024 if who in ('troy', 'mitch', 'paige', 'kim', 'howard', 'luke', 'wren') and not pj else 768; C.save(C.bleed(c, hit), f'{who}_{nm}', 86, big); rl = C.relief(g, names); rl[C.nd_grow(plain, 6) & ((g == 4) | (g < 0))] = (.5, .5, 1); C.bumps(rl, f'{who}_{nm}_n', 512, 1.4, 1.)
 # ---- heads
 def hairline(who, h, n):
@@ -221,8 +231,10 @@ def face(who):
     sv = lambda c, nm, s, q=88: (lambda im: (im.resize((s, s), Image.LANCZOS).save(rocket.TX + f'{who}_{nm}.webp', quality=q, method=6, exact=True), print(who, nm, s, os.path.getsize(rocket.TX + f'{who}_{nm}.webp') // 1000, 'KB')))(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))); sv(o, 'face', 1024); im = Image.open(g('head_normal')[0]).convert('RGB').resize((512, 512), Image.LANCZOS); im.save(rocket.TX + f'{who}_face_n.webp', quality=88, method=6)
     if g('opacity_color'): op = np.asarray(Image.open(g('opacity_color')[0]).convert('RGBA').resize((1024, 1024), Image.LANCZOS)) / 255.; n = 1024; y, x = np.mgrid[0:n, 0:n] / n; op = brush.strands(who, op, mask((3,)));
     if g('opacity_color') and who == 'tina': op = op.copy(); op[(x > .48) & (x < .945) & (y > .755) & (y < .845), 3] = 0      # one strand that hung right across her nose
-    if g('opacity_color'): sv(op, 'strand', 1024 if KIDS[who]['head'][0] == 'F' else 512)
+    if g('opacity_color'): sv(op, 'strand', 1024 if KIDS[who]['head'][0] == 'F' or who == 'mitch' else 512)
 register()
 if __name__ == '__main__':
     import rocket; rocket.AV = os.environ.get('AV', '/tmp/rocketbox/Assets/Avatars'); act, who = sys.argv[1], sys.argv[2:] or list(KIDS)
-    for w in who: rocket.head(w, rocket.CAST[w]) if act == 'heads' else face(w)
+    for w in who:
+        if act != 'heads': face(w); continue
+        rocket.head(w, rocket.CAST[w]); f_ = HERE + f'/src/{w}_head.npz'; z = dict(np.load(f_)); d_ = glob.glob(rocket.AV + '/Adults/' + KIDS[w]['head'] + '/Textures/*head_color.tga')[0]; im = np.asarray(Image.open(d_).convert('RGB').resize((1024, 1024), Image.LANCZOS)) / 255.; hr = gf(hairline(w, im, 1024), 2.); hv = np.zeros(len(z['X'])); cn = np.zeros(len(hv)); k0 = z['kind'] == 0; uv_ = z['UV'][k0].reshape(-1, 2); i_ = z['T'][k0].ravel(); np.add.at(hv, i_, hr[np.clip(((1 - uv_[:, 1]) * 1024).astype(int), 0, 1023), np.clip((uv_[:, 0] * 1024).astype(int), 0, 1023)]); np.add.at(cn, i_, 1); hv = hv / np.maximum(cn, 1); hv[np.unique(z['T'][z['kind'] >= 4])] = 1; np.savez_compressed(f_, **z, hv=hv.astype('f4')); print(w, 'hair on', int((hv > .5).sum()), 'of', len(hv), 'corners')
