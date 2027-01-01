@@ -2,6 +2,7 @@
 import pickle
 from kit import *
 bpy.ops.wm.open_mainfile(filepath='/tmp/yard.blend'); K = pickle.load(open('/tmp/yard.pkl', 'rb')); O = bpy.data.objects; R = np.load('/tmp/verts.npz')
+still_fits('yard', {n: O[n] for n in ('near', 'far', 'street')})
 def mul(o, L):
     n = len(o.data.vertices); c = np.empty(n * 4, np.float32); at = o.data.color_attributes['Col']; at.data.foreach_get('color', c); c = c.reshape(-1, 4); c[:, :3] = np.clip(c[:, :3] * L / SCALE, 0, 1); at.data.foreach_set('color', c.ravel())
 for n in ('double', 'cloth', 'swingA', 'swingB', 'gate', 'duck', 'dadhead', 'land'): mul(O[n], R[n])

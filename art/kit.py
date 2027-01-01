@@ -1,6 +1,6 @@
 """A set-builder's kit: boxes, walls with holes in them, tubes, leaf cards; and the light, measured in Cycles and kept."""
 from sculpt import *
-import sculpt
+import sculpt, json
 rng = np.random.default_rng(1989)
 sculpt.GAIN.update(goods=1.0, signs=1.0, boards2=1.5, siding=1.5, roof=1.6, concrete=1.5, asphalt=1.7, shag=1.7, panel=1.6, wallpaper=1.25, plaid=1.7, webbing=1.35, leafcard=1.6, grass=1.0, dirt=1.0, wood=1.45, bark=1.3, brick=1.3)
 CARD.add('leafcard')
@@ -49,6 +49,16 @@ class Kit:
         return ob
 
 SCALE = 4.
+# the light is measured once and kept, so the model must still be the one it was measured on. move one box, and every face lies somewhere else on the picture: black patches all over the street
+BAKED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baked.json')
+def face_of(ob):
+    """a few numbers that say where everything is, and where on the light picture"""
+    me = ob.data; co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); d = me.uv_layers['LM'].data; uv = np.empty(len(d) * 2, np.float32); d.foreach_get('uv', uv); r = np.random.default_rng(5)
+    return [len(co), len(uv)] + [round(float(a.astype(np.float64) @ r.uniform(-1, 1, len(a))), 3) for a in (co, uv) for _ in range(5)]
+def baked(place, name, ob): d = json.load(open(BAKED)) if os.path.exists(BAKED) else {}; d.setdefault(place, {})[name] = face_of(ob); json.dump(d, open(BAKED, 'w'), indent=1)
+def still_fits(place, obs):
+    d = json.load(open(BAKED)).get(place, {}); bad = [n for n, ob in obs.items() if n not in d or d[n][:2] != (f := face_of(ob))[:2] or max(abs(a - b) for a, b in zip(d[n], f)) > .05]
+    if bad: raise SystemExit(f'the light of {", ".join(bad)} in {place} was measured on another model: bake it again first')
 def unwrap(ob, margin=.0016, angle=66):
     me = ob.data; me.uv_layers.new(name='LM'); me.uv_layers.active = me.uv_layers['LM']; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0., correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')

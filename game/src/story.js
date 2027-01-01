@@ -1,6 +1,7 @@
 // What happens in the yard, and at the corner, on the first night. Lines are ['who', 'what', mood]; '' is Josie thinking.
+import * as THREE from 'three';
 import { $ } from './ui.js';
-import { gate } from './player.js';
+import { gate, OPEN } from './player.js';
 import { prefetch } from './birch.js';
 import { direct } from './acts.js'; import { wordAt } from './face.js';
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
@@ -24,11 +25,17 @@ export function makeStory(G) {
     neon: { p: [10.6, -30.9, 1.6], r: 2.3, name: "Dell's", verb: 'Look', lines: [['', 'The sign says OPEN. The door says closed Sundays. Dell says ask him tomorrow.', 'smile']] },
     mail: { p: [-5.75, -28.3, 1.45], r: 1.5, name: 'mailbox', verb: 'Look', lines: [['', 'I mailed one letter in this. I tried to fish it back out for an hour.', 'smile'], ['', 'Never got an answer, so. It worked, I guess.', 'wistful']] },
     corner: { p: [5.05, -28.2, 1.8], r: 1.6, name: 'Maple and 3rd', verb: 'Look', lines: [['', 'Left is school. Right is everywhere else.', 'curious']] },
-    bike: { p: [-7.25, -2.0, 1.25], r: 1.7, name: 'my bike', verb: 'Take', act: leave },
+    bike: { p: [-7.0, -1.55, 1.25], r: 1.7, name: 'my bike', verb: 'Take', act: leave },
   };
+  // she stands by the latch, lifts it and gives the gate a push, and it goes round by itself: away from her, and squeaking
+  const LATCH = new THREE.Vector3(1.10, 1.03, -.05), PALM = (a, b = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(a, b, -1.35, 'ZYX'));
   async function opengate() {
-    P.locked = true; P.face(-8.75, -2.5); if (!st.seen.gate) await lines([['', 'It squeaks. I oiled it Tuesday. I plan ahead.', 'smile']]); st.seen.gate = 1; G.busy++; S.latch(); G.gate = 1; gate.open = true; await wait(1.0); P.locked = false; G.busy--; delete T.gate; ui.untag?.('gate');
+    P.locked = true; G.busy++; await new Promise(ok => { P.auto = { x: -8.14, y: -2.12, t: 4, done: ok }; }); P.want = -.12; P.st.look = G.at([-8.3, -2.6, .95]); await over(.35); if (!st.seen.gate) await lines([['', 'It squeaks. I oiled it Tuesday. I plan ahead.', 'smile']], { keep: 1 }); st.seen.gate = 1; P.st.busy = true;
+    const g = G.W.node.gate, v = new THREE.Vector3(), hand = { R: { p: [0, 0, 0], q: PALM(-1.35), pole: [-.8, -.8, -.2], grip: 1.7, k: 5 } }, hold = () => { v.copy(LATCH); g.localToWorld(v); J.root.worldToLocal(v); hand.R.p = [v.x, v.y + .035, v.z - .085]; }; G.tasks.add(hold); hold(); P.st.hands = hand; await over(.62); S.latch(); hand.R.grip = 1.1; await over(.16);
+    gate.open = true; S.creak(1, .5); await over(2.1, (u, dt) => { const a = u * u * (3 - 2 * u); G.gate = OPEN * (1 - Math.pow(1 - a, 1.25)); if (G.gate < -.34 && P.st.hands) { P.st.hands = null; G.tasks.delete(hold); S.creak(-1, .35); J.mood = 'wince'; } if (u > .5) P.st.look = null; }); S.hitN(420, 2, .10, .06);
+    J.mood = 'rest'; P.st.busy = false; P.locked = false; G.busy--; delete T.gate; ui.untag?.('gate');
   }
+  const over = (T, f = () => { }) => new Promise(ok => { let t = 0; const h = dt => { t += dt; f(Math.min(1, t / T), dt); if (t >= T) { G.tasks.delete(h); ok(); } }; G.tasks.add(h); });
   G.things = T; G.wait = wait;
   // puts a line on the screen and lets it be heard. the words stay up for as long as the voice does
   const say = (who, tx, dur) => { const d = S.speak(who, tx); ui.say(who, tx, d ? Math.max(1.4, d + .5) : dur); act(who, tx, d); return d; };
@@ -51,7 +58,7 @@ export function makeStory(G) {
     st.step = 'intro'; $('title').classList.add('gone'); G.fade = 0; await wait(1.3); G.cine = null; P.pos.x = 2.92; P.pos.y = .62; P.yaw = Math.PI; P.cy = Math.PI + .36; P.cp = .06; P.camera(.1, true); $('card').innerHTML = 'Friday, June 23, 1989<br><small>9:52 at night</small>'; $('card').className = 'on'; S.music(.0, false); await wait(3.0); $('card').className = ''; await wait(1.0); S.latch && S.hitN(900, 4, .2, .08); G.fade = 1; P.locked = true; await wait(.5);
     P.auto = { x: 2.6, y: 1.75, t: 3 }; await wait(1.6); await lines([['', 'Okay. Nobody heard that.', 'wary']]); P.locked = false; st.step = 'walk'; S.music(.13, false); help(true); await wait(5.5); call();
   };
-  G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = 1; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) setTimeout(call, 4000); addEventListener('pointerdown', () => S.start(), { once: true }); };
+  G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = OPEN; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) setTimeout(call, 4000); addEventListener('pointerdown', () => S.start(), { once: true }); };
   const help = on => { $('help').textContent = I.mode === 'touch' ? 'left thumb to walk · right thumb to look' : I.mode === 'pad' ? 'left stick to walk · right stick to look' : 'W A S D to walk · mouse to look · Shift to run'; $('help').className = on ? 'on' : ''; if (on) setTimeout(() => $('help').className = '', 7500); };
   async function call() {
     while (G.busy || P.auto || P.st.sit) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else setTimeout(f, 1000); }; setTimeout(f, 1000); });
@@ -78,8 +85,8 @@ export function makeStory(G) {
   G.dadHears = async () => { if (st.dad > 1 || st.dadBusy || G.busy) return; st.dad++; st.dadBusy = true; P.locked = true; G.dadTurn = 1; await lines([['Dad', st.dad === 1 ? 'Jo? That you?' : 'Hello?', 'wary']], { keep: 1 }); await wait(1.1); G.dadTurn = 0; await lines([['', st.dad === 1 ? '…Walk. Walk like a normal person.' : "Raccoon, Dad. It's a raccoon.", 'wary']]); P.locked = false; await wait(5); st.dadBusy = false; };
   // ---- and away
   async function leave() {
-    if (!st.called) { P.locked = true; P.face(-7.25, -2.1); await lines([['', "Not yet. Tess said she'd call first."]]); P.locked = false; return; }
-    P.locked = true; P.face(-7.25, -2.1); ui.note(''); await lines([['', 'Okay. Quietly.', 'smile']]); G.busy++; G.fade = 0; S.latch(); await wait(2.6); G.busy--; G.toBirch({ part: 'ride' });
+    if (!st.called) { P.locked = true; P.face(-7.0, -1.55); await lines([['', "Not yet. Tess said she'd call first."]]); P.locked = false; return; }
+    P.locked = true; P.face(-7.0, -1.55); ui.note(''); await lines([['', 'Okay. Quietly.', 'smile']]); G.busy++; G.fade = 0; S.latch(); await wait(2.6); G.busy--; G.toBirch({ part: 'ride' });
   }
   $('stay').addEventListener('click', e => { e.stopPropagation(); $('end').classList.remove('on'); I.free = true; G.toRoad({}); });
   return G;

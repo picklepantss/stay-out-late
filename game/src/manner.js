@@ -9,7 +9,7 @@ export const SETS = {
   dell: { stand: B('idle8', 'idle6'), hear: B('hear1', 'hear2'), muse: B('idle8'), tense: B('hear2', 'hearN'), cross: B('hearA', 'hear1'), calm: B('calm'), sit: B('sit1') } };
 export const GAITS = { josie: F('walk_slow_01', 'walk_neutral_01', 'walk_fast_01', 'run_slow_01', 'run_neutral'), tess: F('walk_stroll_01', 'walk_neutral', 'walk_fast_02', 'run_slow_01', 'run_neutral'), zach: B('walk_slow_01', 'walk_neutral_01', 'walk_fast_01', 'run_slow_01', 'run_neutral'), dell: B('walk_slow_01', 'walk_neutral_02', 'walk_fast_01', 'run_slow_01') };
 // back: how much straighter (-) or rounder (+) low, middle and high; sh: shoulders; out: how far sleeves keep arms off the sides; strap: where she holds it
-export const FIT = { josie: { back: [0, 0, 0], sh: 0, out: 0, strap: [.108, .100, .138] }, tess: { back: [0, -.01, -.02], sh: 0, out: -.02 }, zach: { back: [.01, .03, .06], sh: .01, out: -.09 }, dell: { back: [0, .02, .04], sh: 0, out: -.05 } };
+export const FIT = { josie: { back: [0, 0, 0], sh: 0, out: 0, strap: [.108, .100, .138] }, tess: { back: [0, -.01, -.02], sh: 0, out: -.02 }, zach: { back: [.01, .03, .06], sh: .01, out: -.09 }, dell: { back: [0, .02, .04], sh: 0, out: -.05, round: [.166, .178] } };
 // ---- hands that talk
 const GROUP = { calm: 'rest soft warm serious wistful sad think focus curious deadpan', live: 'smile amused grin proud smirk tease excited laugh', tense: 'scared worried wary awkward wince hurt confused shock surprised eerie', cross: 'annoyed skeptic disgust eyeroll cold angry' }, OF = {}; for (const g in GROUP) for (const m of GROUP[g].split(' ')) OF[m] = g;
 const TALK = {

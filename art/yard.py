@@ -123,13 +123,13 @@ def chair(c, r, w1, w2):
         x = -.21 + .105 * i; cc = w1 if i % 2 else w2; pr = [(-.26, .395), (-.04, .355), (.18, .365), (.27, .64), (.355, .91)]; K.add('double', sheet(lambda u, v: q(x + (u - .5) * .085, *[np.interp(v * 4, range(5), [p[k] for p in pr]) for k in (0, 1)]), 2, 9, cc, (.6, 6)), 'webbing', False)
     for i in range(4): y = -.18 + .11 * i; K.add('double', sheet(lambda u, v: q((u - .5) * .52, y + (v - .5) * .08, .372 + .006 * math.sin(u * 15)), 7, 2, w2 if i % 2 else w1, (4, .6)), 'webbing', False)
     for i in range(4): z = .50 + .12 * i; K.add('double', sheet(lambda u, v: q((u - .5) * .52, .222 + (z - .5) * .34 + (v - .5) * .02, z + (v - .5) * .08), 7, 2, w2 if i % 2 else w1, (4, .6)), 'webbing', False)
-chair((-1.55, 2.3, .105), 2.75, h_('#e8892f'), h_('#f3e6cf')); chair((-.25, 2.65, .105), 3.4, h_('#3a8a6a'), h_('#f3e6cf'))
+chair((-1.55, 2.3, .105), 2.75, h_('#e8892f'), h_('#f3e6cf')); chair((-.22, 2.50, .105), 3.4, h_('#3a8a6a'), h_('#f3e6cf'))
 tb = A([-.92, 2.75, .105]); K.box('near', tb + [0, 0, .40], (.42, .42, .03), 'plaster', TRIM); [K.box('near', tb + [a * .17, b * .17, .2], (.03, .03, .4), 'plaster', TRIM) for a in (1, -1) for b in (1, -1)]
 [K.add('near', turned(tb + p + [0, 0, .415], (0, 0, 1), [(0, .031), (.01, .033), (.11, .033), (.122, .027), (.12, 0)], 12, [STEEL, h_(c), h_(c), STEEL, STEEL * .8]), 'metal') for p, c in ((A([.08, .1, 0]), '#c23a2e'), (A([-.02, .13, 0]), '#c23a2e'))]; K.box('near', tb + [-.05, -.07, .425], (.20, .27, .012), 'plaster', h_('#d8d2c4'), rotm(0, 0, .3))
 g = A([5.55, 1.75, 0]); kb = h_('#2e2c30'); K.add('near', turned(g + [0, 0, .62], (0, 0, 1), [(0, .02), (.03, .15), (.12, .26), (.22, .285), (.225, .30), (.24, .29), (.36, .22), (.43, .10), (.45, .02)], 18, [kb] * 3 + [kb * 1.6] * 2 + [kb] * 4), 'metal'); [K.tube('near', [g + [.18 * math.cos(q), .18 * math.sin(q), .7], g + [.33 * math.cos(q), .33 * math.sin(q), .02]], .014, 'metal', STEEL, 6) for q in (.4, 2.5, 4.6)]; K.tube('near', [g + [-.05, 0, 1.07], g + [-.05, 0, 1.12], g + [.05, 0, 1.12], g + [.05, 0, 1.07]], .012, 'wood', h_('#8a5a34'), 6)
-K.box('near', (-2.35, .62, .30), (.62, .36, .36), 'plaster', h_('#c23a2e')); K.box('near', (-2.35, .62, .52), (.64, .38, .10), 'plaster', TRIM)     # cooler
+K.box('near', (-2.20, .62, .30), (.62, .36, .36), 'plaster', h_('#c23a2e')); K.box('near', (-2.20, .62, .52), (.64, .38, .10), 'plaster', TRIM)     # cooler
 for i, (x, y) in enumerate(((4.05, .62), (4.18, .75))): K.box('near', (x, y, .115), (.09, .25, .02), 'plaster', h_('#e58aa8'), rotm(0, 0, .3 + .8 * i))
-for x, y, r, c in ((-2.45, 2.7, .17, '#b8623f'), (4.25, 2.85, .2, '#b8623f'), (3.9, 3.0, .13, '#a8583a')): K.add('near', turned((x, y, .10), (0, 0, 1), [(0, r * .7), (.0, r * .72), (r * 1.25, r), (r * 1.5, r * 1.08), (r * 1.5, r * .9), (r * 1.35, .0)], 14, [h_(c)] * 5 + [h_('#4a3626')]), 'plaster')
+for x, y, r, c in ((-2.36, 2.70, .17, '#b8623f'), (4.26, 2.54, .2, '#b8623f'), (3.97, 2.90, .13, '#a8583a')): K.add('near', turned((x, y, .10), (0, 0, 1), [(0, r * .7), (.0, r * .72), (r * 1.25, r), (r * 1.5, r * 1.08), (r * 1.5, r * .9), (r * 1.35, .0)], 14, [h_(c)] * 5 + [h_('#4a3626')]), 'plaster')
 zp = A([-3.0, 3.35, 0]); K.tube('near', [zp, zp + [0, 0, 2.25], zp + [.12, 0, 2.42], zp + [.36, 0, 2.38], zp + [.38, 0, 2.28]], .014, 'metal', h_('#3a3836'), 6); zb = zp + [.38, 0, 1.98]     # bug zapper
 K.add('near', turned(zb + [0, 0, .28], (0, 0, -1), [(-.05, .0), (0, .10), (.03, .105), (.03, 0)], 10, [kb] * 4), 'metal'); K.add('near', turned(zb, (0, 0, -1), [(0, 0), (0, .10), (.03, .10), (.05, 0)], 10, [kb] * 4), 'metal'); [K.tube('near', [zb + [.09 * math.cos(q), .09 * math.sin(q), 0], zb + [.09 * math.cos(q), .09 * math.sin(q), .26]], .004, 'metal', kb, 4) for q in np.arange(10) * TAU / 10]; [K.tube('glow', [zb + [x, 0, .01], zb + [x, 0, .25]], .016, 'glow', A([.62, .42, 1.]) * 3.6, 6) for x in (-.03, .03)]; K.lamp(zb + [0, 0, .12], 20, A([.45, .25, 1.]), .12)
 # hose: from the tap along the wall and out over the grass
@@ -196,7 +196,7 @@ gn = Clay(); gx = A([-5.95, .55, 0]); gn.add(ell((0, 0, .16), (.10, .09, .15)), 
 def ballon(p, r, cols, mat='plaster'): K.add('near', ball(p, r, lambda q: cols[int((math.atan2(q[2], q[0]) + math.pi) / TAU * len(cols)) % len(cols)], 18, 12), mat)
 ballon(A([.6, 11.2, .12 + gh(.6, 11.2)]), .13, [h_('#d9702f')] * 2, 'canvas'); ballon(A([-7.6, 5.2, .15 + gh(-7.6, 5.2)]), .16, [h_('#c23a2e'), WH, h_('#3f6fa8'), h_('#f2c21f'), WH, h_('#3a8a6a')])
 bt = A([-1.6, 5.4, .05]); K.add('near', turned(bt, (.95, .3, .02), [(0, .02), (.02, .022), (.2, .016), (.35, .02), (.6, .034), (.78, .034), (.8, 0)], 10, [h_('#f2c21f')] * 7), 'plaster')
-# her bike, leaning on the fence by the gate
+# her bike, leaning against the house by the gate
 def bike(o, r, lean):
     R = rotm(0, 0, r) @ rotm(0, lean, 0) if 0 else rotm(0, 0, r) @ np.array(Euler((lean, 0, 0)).to_matrix()); q = lambda x, z, y=0.: A(o) + R @ A([x, y, z]); FR = h_('#2f9fa8'); T_ = lambda P, rr, c, m='metal', s=8: K.tube('near', [q(*p) for p in P], rr, m, c, s)
     for x in (-.50, .52):
@@ -206,26 +206,54 @@ def bike(o, r, lean):
     T_([st, (-.27, .86)], .013, STEEL); sd_ = Clay(); sd_.add(ell((-.31, 0, .885), (.13, .085, .035)), kb); sd_.add(ell((-.14, 0, .89), (.10, .03, .026)), kb, .04); v, f, c = sd_.mesh((-.48, -.12, .82), (0, .12, .95), .013, 500); K.add('near', (v @ R.T + o, f, uv_box(v, f, 3), c), 'canvas')
     T_([(bb[0], bb[1], -.06), (bb[0], bb[1], .06)], .03, STEEL); T_([(bb[0] + .10 * math.cos(a), bb[1] + .10 * math.sin(a), .045) for a in np.linspace(0, TAU, 20)], .006, STEEL, 'metal', 5); [(T_([bb + (s * .06,), (bb[0] + s * .12, bb[1] - s * .11, s * .07)], .009, STEEL), K.box('near', q(bb[0] + s * .12, bb[1] - s * .11, s * .12), (.09, .09, .02), 'plaster', kb, R)) for s in (1, -1)]
     bs = Clay(); bs.add(rbox((.50, 0, .86), (.11, .15, .10), .03), h_('#d8b078')); bs.cut(rbox((.50, 0, .92), (.095, .135, .12), .02), .003, h_('#8a6438')); v, f, c = bs.mesh((.36, -.2, .72), (.64, .2, 1.0), .012, 900); K.add('near', (v @ R.T + o, f, uv_box(v, f, 6), c), 'webbing')
-bike((-7.25, -2.12, .0), .02, -.16)
+bike((-7.0, -1.55, .0), -math.pi / 2, -.16)
 for i, x in enumerate((-10.9, -10.15)): K.add('near', turned((x, -2.05 + .1 * i, 0), (0, 0, 1), [(0, .23), (.55, .27), (.56, .285), (.60, .285), (.61, .28), (.66, .24), (.70, .08), (.70, 0)], 18, [h_('#8d9298')] * 8, (2, 2)), 'metal')
 # ------------------------------------------------------------------ out the front, as seen through the gate
 def pave(c, size, mat='concrete', col=CONC, sc=.4): K.box('pave', c, size, mat, col, sc=sc)
 RZ = -.075                                                          # the road lies a little lower than everything else
-pave((-9.3, -9.87, .0), (3.6, 14.5, .07), sc=.35); pave((0, -18.0, .0), (80, 1.7, .08)); pave((-9.3, -18.95, -.03), (3.4, .5, .07)); pave((-2.08, -14.0, .0), (1.3, 6.3, .06))
+pave((-9.3, -9.87, .0), (3.6, 14.5, .07), sc=.35); pave((0, -18.055, .0), (80, 1.81, .08)); pave((-9.3, -18.95, -.03), (3.4, .5, .07)); pave((-2.08, -14.0, .0), (1.3, 6.3, .06))
 for x in np.arange(-38, 38, 1.5): pave((x, -18.0, .041), (.02, 1.7, .003), col=CONC * .42)
 for y in np.arange(-16.5, -3, 2.4): pave((-9.3, y, .036), (3.6, .02, .003), col=CONC * .42)
 pave((-56, -19.05, -.035), (88.9, .18, .17), col=CONC * 1.1); pave((43.0, -19.05, -.035), (101.2, .18, .17), col=CONC * 1.1)      # kerbs, with a drop for the drive
 CX = 4.2                                                             # the cross street runs south between -CX and CX
 for sg in (1, -1):
-    pave((sg * (CX + 1.1 + 24), -29.15, .0), (48, 1.9, .09)); pave((sg * (CX + 24.0), -27.85, -.03), (48, .18, .18), col=CONC * 1.1); pave((sg * (CX + .09), -60, -.03), (.18, 64, .18), col=CONC * 1.1); pave((sg * (CX + 1.0), -60.12, .0), (1.65, 60, .09))
+    pave((sg * (CX + 1.1 + 24), -29.15, .0), (48, 1.9, .09)); pave((sg * (CX + .64), -29.15, .0), (.92, 1.9, .09)); pave((sg * (CX + 24.0), -27.85, -.03), (48, .18, .18), col=CONC * 1.1); pave((sg * (CX + .09), -60, -.03), (.18, 64, .18), col=CONC * 1.1); pave((sg * (CX + 1.0), -60.12, .0), (1.65, 60, .09))
     [pave((sg * (CX + 1.1 + .4 + 1.5 * i), -29.15, .047), (.02, 1.9, .003), col=CONC * .42) for i in range(18)]; [pave((sg * (CX + 1.0), -30.9 - 1.5 * i, .047), (1.65, .02, .003), col=CONC * .42) for i in range(16)]
 K.quad('road', [(-110, -27.8, RZ), (110, -27.8, RZ), (110, -19.1, RZ), (-110, -19.1, RZ)], 'asphalt', h_('#5c5e60'), .3, (40, 3)); K.quad('road', [(-CX, -120, RZ), (CX, -120, RZ), (CX, -27.8, RZ), (-CX, -27.8, RZ)], 'asphalt', h_('#5c5e60'), .3, (3, 30))
 GN_ = corner.green(K); SN_ = corner.shop(K)
 corner.hydrant(K, 6.1, -28.15, .04); corner.mailbox(K, -5.75, -28.3, .045, 0); corner.bin_(K, 7.35, -28.55, .045); corner.signpost(K, 5.05, -28.2, .04); corner.hydrant(K, -12.2, -17.05, .0, h_('#b8a23a'))
 def wagon(o, BODY=h_('#6d2f28'), WOOD=h_('#8a6038'), turn=90):
-    L = [(-2.55, .45), (-2.55, .98), (-2.45, 1.02), (-2.05, 1.48), (.35, 1.52), (.95, 1.05), (2.35, .95), (2.5, .85), (2.5, .42)]; w = lambda z: .92 - .16 * max(0, z - 1.0) / .5; B_ = Clay()
-    B_.add(rbox((0, 0, .70), (2.5, .92, .28), .09), BODY); B_.add(rbox((-.95, 0, 1.18), (1.45, .78, .34), .10), h_('#2c3038'), .05); B_.add(rbox((-.95, 0, 1.50), (1.40, .76, .05), .04), BODY, .02); [B_.cut(cap((x, -1, .40), (x, 1, .40), .36), .02, kb) for x in (-1.45, 1.5)]; B_.tint(rbox((-.1, 0, .72), (2.2, 1.2, .13)), WOOD, .004); v, f, c = B_.mesh((-2.7, -1.05, .3), (2.7, 1.05, 1.7), .06, 2400); R = rotm(0, 0, math.radians(turn)); K.add('far', (v @ R.T + o, f, uv_box(v, f, 1), c), 'plaster')
-    [K.add('far', turned(A(o) + R @ A([x, s * .80, .36]), R @ A([0, s, 0]), [(-.12, .33), (.09, .34), (.10, .22), (.12, .18), (.12, 0)], 18, [kb, kb, kb, STEEL, STEEL]), 'plaster') for x in (-1.45, 1.5) for s in (1, -1)]; [K.box('far', A(o) + R @ A([-2.52, s * .74, .78]), (.22, .06, .16), 'plaster', h_('#c22a1e')) for s in (1, -1)]; K.box('far', A(o) + R @ A([-2.56, 0, .55]), (1.7, .08, .10), 'metal', STEEL); [K.box('far', A(o) + R @ A([-1, s * .5, 1.60]), (.04, 2.2, .04), 'metal', STEEL) for s in (1, -1)]
+    """a big old station wagon. x is forwards"""
+    R = rotm(0, 0, math.radians(turn)); T = lambda p: A(o) + R @ A(p, float); GL = h_('#20262c'); ar = (-1.45, 1.5); parts = []
+    low = lambda x: max([.40] + [.36 + math.sqrt(.41 ** 2 - (x - a) ** 2) for a in ar if abs(x - a) < .41]); half = lambda x: .92 - .07 * max(0, (abs(x) - 2.30) / .21) ** 2; top = lambda x: .985 - (.05 * ((x - .9) / 1.6) ** 2 if x > .9 else 0) - .03 * max(0, (abs(x) - 2.40) / .11) ** 2
+    def skin(rows, col, mid, to):          # rows of points, turned so that they look away from the middle
+        P = A(rows, float); n, m = P.shape[:2]; F = []
+        for i in range(n - 1):
+            for j in range(m - 1):
+                q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]; x = A([P[k] for k in q]); N = np.cross(x[1] - x[0], x[2] - x[0]) + np.cross(x[2] - x[0], x[3] - x[0])
+                if np.linalg.norm(N) < 1e-7: continue
+                F.append([k * m + l for k, l in (q if N @ (x.mean(0) - mid(x.mean(0))) > 0 else q[::-1])])
+        v = P.reshape(-1, 3); to.append((v, A(F), uv_box(v, A(F), 1), np.tile(A(col, float), (len(v), 1))))
+    X = sorted({round(x, 4) for x in [-2.51, -2.485, -2.42, -2.30, -.5, .4, .9, 2.25, 2.40, 2.485, 2.51] + [a + .41 * math.cos(t) for a in ar for t in np.linspace(0, math.pi, 11)]}); core = lambda c: A([np.clip(c[0], -2.3, 2.3), 0, .9]); J = {}
+    for x in X: h, b, t = half(x), low(x), top(x); J[x] = [(h - .015, b), (h, max(b, .54)), (h + .006, max(b, .70)), (h, .85), (h - .012, t - .045), (h - .06, t - .004), (h * .5, t + .008), (0, t + .012)]
+    for s in (1, -1): [skin([[(x, s * y, z) for y, z in J[x][i:j]] for x in X], c, core, parts) for i, j, c in ((0, 2, BODY), (1, 4, WOOD), (3, 8, BODY))]
+    skin([[(x, s * J[x][0][0], J[x][0][1]) for s in (1, -1)] for x in X], kb, core, parts); [skin([[(x, s * y, z) for s in (1, -1)] for y, z in J[x]], BODY, core, parts) for x in (X[0], X[-1])]; v, f, u, c = merge(parts); K.add('far', (v @ R.T + A(o), f, u, c), 'plaster')
+    # glass all round, with posts between, and a roof
+    parts = []; lo, hi = A([(-2.40, .80, .97), (.98, .80, .97)]), A([(-2.20, .70, 1.46), (.42, .70, 1.46)]); inn = lambda c: A([np.clip(c[0], -1.8, .2), 0, 1.15]); M = A([1, -1, 1])
+    def panes(p, q, r, t, cuts): [skin([[(p + (q - p) * u) * (1 - v) + (t + (r - t) * u) * v for v in (v0, v1)] for u in (u0, u1)], GL if g and g2 else BODY, inn, parts) for u0, u1, g in cuts for v0, v1, g2 in ((0, .06, 0), (.06, .91, 1), (.91, 1, 0))]
+    for m in (A([1, 1, 1]), M): panes(lo[0] * m, lo[1] * m, hi[1] * m, hi[0] * m, [(0, .05, 0), (.05, .36, 1), (.36, .40, 0), (.40, .655, 1), (.655, .695, 0), (.695, .965, 1), (.965, 1, 0)])
+    for i in (0, 1): panes(lo[i], lo[i] * M, hi[i] * M, hi[i], [(0, .04, 0), (.04, .96, 1), (.96, 1, 0)])
+    skin([[(x, y * .70, 1.46 if i in (0, 5) or abs(y) == 1 else z) for y, z in ((-1, 0), (-.95, 1.496), (-.5, 1.51), (0, 1.515), (.5, 1.51), (.95, 1.496), (1, 0))] for i, x in enumerate((-2.20, -2.16, -1.5, -.4, .38, .42))], BODY, inn, parts); v, f, u, c = merge(parts); K.add('far', (v @ R.T + A(o), f, u, c), 'plaster', False)
+    # wheels, lights, chrome
+    for x in ar:
+        for s in (1, -1): K.add('far', turned(T([x, s * .80, .36]), R @ A([0, s, 0]), [(-.12, .33), (.09, .34), (.10, .22), (.12, .18), (.12, 0)], 18, [kb, kb, kb, STEEL, STEEL]), 'plaster')
+    bx = lambda c, size, mat, col: K.box('far', T(c), size, mat, col, R)
+    for x in (2.56, -2.56): bx([x, 0, .50], (.10, 1.80, .12), 'metal', STEEL)
+    bx([2.513, 0, .73], (.02, .98, .22), 'metal', STEEL); bx([2.520, 0, .73], (.02, .92, .17), 'plaster', kb); bx([-2.515, 0, .76], (.02, .32, .16), 'plaster', h_('#a8a594'))
+    for s in (1, -1):
+        bx([2.513, s * .67, .73], (.02, .30, .20), 'metal', STEEL); bx([2.522, s * .67, .73], (.03, .25, .15), 'plaster', h_('#b9b6a6')); bx([-2.515, s * .72, .74], (.03, .18, .24), 'plaster', h_('#a8221a')); bx([.03, s * .928, .535], (2.0, .012, .03), 'metal', STEEL); bx([.70, s * .93, 1.03], (.09, .13, .09), 'metal', STEEL); bx([-1.15, s * .56, 1.565], (1.9, .03, .03), 'metal', STEEL)
+        for x in (.28, -.72): bx([x, s * .925, .905], (.15, .025, .03), 'metal', STEEL)
+    for x in (-2.0, -1.43, -.87, -.30): bx([x, 0, 1.565], (.03, 1.12, .03), 'metal', STEEL); [bx([x, s * .56, 1.535], (.04, .03, .05), 'metal', STEEL) for s in (1, -1) if x in (-2.0, -.30)]
 wagon((-8.75, -9.4, .035)); wagon((3.0, -41.0, RZ), h_('#5a7086'), h_('#5a7086'), 90); wagon((-24, -26.6, RZ), h_('#c8c2b0'), h_('#c8c2b0'), 0)
 def house(cx, cy, w, d, h, face, sc_, rc, wins, seed=0, garage=False):
     """face +1: we see its south side"""
@@ -276,7 +304,10 @@ def tree(base, H, spread, seed, n, size, tint, grp='leaves', trunk=.30, mat='bar
         for i in range(m): a = ph + TAU * i / m + r.normal(0, .3); el = r.uniform(.35, .85) if k == 0 else r.uniform(.05, .75); nd = A([math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)]) * [spread, spread, 1] + dd * .45; grow(pts[-1] if i or k else pts[-1], nd / np.linalg.norm(nd), L * r.uniform(.60, .82), rs[-1] * .80, k + 1)
     for a, el, z, L in big: d = A([math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)]); grow(base + [0, 0, z], d, L, trunk * .55, 1)
     grow(base - [0, 0, .1], A([lean[0], lean[1], 1.]) / math.hypot(1, *lean), H * .40, trunk, 0); tips = A(tips); q_ = np.linalg.norm(tips - np.median(tips, 0), axis=1); near_ = np.sort(np.linalg.norm(tips[:, None] - tips[None], axis=2), 1)[:, min(4, len(tips) - 1)]; tips = tips[(q_ < np.median(q_) * 1.75) & (near_ < np.median(near_) * 1.7)] if obj != 'near' else tips; cen = tips.mean(0)
-    for i in range(n): t = tips[r.integers(len(tips))]; p = t + r.normal(0, size * .55, 3) * [1, 1, .75]; o = p - cen; o /= np.linalg.norm(o) + 1e-6; K.card(p, size * r.uniform(.75, 1.25), A(tint) * r.uniform(.72, 1.25) * (1 + r.normal(0, .05, 3)), o, grp)
+    # every bunch of leaves hangs on its twig, next to other leaves: none of them by itself in the sky
+    L = [(tips[r.integers(len(tips))], np.clip(r.normal(0, 1, 3), -1.5, 1.5) * size * .55 * [1, 1, .75], size * r.uniform(.75, 1.25), A(tint) * r.uniform(.72, 1.25) * (1 + r.normal(0, .05, 3))) for i in range(n)]; T = A([l[0] for l in L]); D_ = A([l[1] for l in L])
+    for _ in range(4): nn = np.sort(np.linalg.norm((T + D_)[:, None] - (T + D_)[None], axis=2), 1)[:, min(3, n - 1)]; D_[nn > size * .62] *= .6
+    for (t, _, z, c), d in zip(L, D_): p = t + d; o = p - cen; o /= np.linalg.norm(o) + 1e-6; K.card(p, z, c, o, grp)
 MP = A([6.9, 12.3, 0]); tree(MP, 9.5, 1.25, 7, 1150, .95, h_('#7a9048'), trunk=.34, big=((3.5, .32, 2.9, 3.3), (5.2, .25, 3.1, 2.7)))
 pz = 2.75
 for i in range(7): K.box('near', MP + [-.62 + i * .21 - .1, -1.0, pz], (.19, 1.7, .035), 'wood', h_('#b08a5a'), jitter=.15)

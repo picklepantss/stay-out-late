@@ -17,7 +17,7 @@ DRV = {1: [13.1, -16.5, -33.5, -50.8, -68, -86, -103, -121], -1: [-6, -24.5, -42
 for s in (1, -1):
     pave((XM, s * 6.1, 0), (L_, 1.4, .08)); [pave((x, s * 6.1, .041), (.02, 1.4, .003), col=CONC * .42) for x in np.arange(X0, X1, 1.5)]
     d = sorted(DRV[s]); e = [X0] + [q for x in d for q in (x - 1.7, x + 1.7)] + [X1]; [pave(((a + b) / 2, s * 3.71, -.035), (b - a, .18, .17), col=CONC * 1.1) for a, b in zip(e[::2], e[1::2])]
-    for x in d: pave((x, s * 4.6, -.02), (3.0, 1.62, .06))
+    for x in d: pave((x, s * 4.6, -.02), (3.0, 1.62, .06)); pave((x, s * 3.71, -.06), (3.4, .18, .11), col=CONC * 1.1)        # and where a drive comes out the kerb dips
     for x in d:
         if not (s > 0 and x > 0): pave((x, s * 11.3, 0), (2.9, 9.0, .06))
 # ------------------------------------------------------------------ the houses you ride past
@@ -57,11 +57,11 @@ log('houses')
 g = 'near'; HX, HY, HW, HD, HH = 6., 15., 9.2, 8., 5.5; F = Face(K, g, (HX, HY), 180); YEL = h_('#c4b07c'); TR = h_('#e6e3d4'); w2l = lambda x: HX - x; TWX = 3.6
 F.window(w2l(8.3), 1.12, 1.9, 1.38, BL * 1.15, trim=TR, mull=1); F.window(w2l(2.75), 1.2, 1.0, 1.3, None, trim=TR, mull=0); F.window(w2l(8.4), 3.65, 1.0, 1.25, None, trim=TR, mull=0); F.door(w2l(5.1), .32, .95, 2.05, h_('#54694f'), None, trim=TR, glazed=.36)
 a = w2l(8.3); F.glow(a - .95, a + .95, -.15, 1.12, 2.50, lambda u, v: A([1, .66, .34]) * 1.5 * (.55 + .6 * v) * (1 - .45 * float(np.clip(1.4 - min(u, 1 - u) * 7, 0, 1)))); K.g['momlamp'] = [K.g['glow'].pop()]
-tz0, tw, thh = 3.55, 1.12, 1.36; tl = w2l(TWX); F.holes.append((tl - tw / 2, tl + tw / 2, tz0, tz0 + thh)); B = lambda c, sz, k=1.: F.box(c, sz, 'plaster', TR * k)     # her window, a real hole with a real room behind it
+tz0, tw, thh, low = 3.55, 1.12, 1.56, .92; tl = w2l(TWX); F.holes.append((tl - tw / 2, tl + tw / 2, tz0, tz0 + thh)); B = lambda c, sz, k=1.: F.box(c, sz, 'plaster', TR * k)     # her window, a real hole with a real room behind it. the part that slides up is the bigger one: somebody has to get out of there
 for x in (tl - tw / 2 - .055, tl + tw / 2 + .055): B((x, .02, tz0 + thh / 2), (.11, .07, thh + .02))
 B((tl, .02, tz0 + thh + .055), (tw + .22, .07, .11)); B((tl, .06, tz0 - .035), (tw + .30, .18, .06)); [B((x, -.07, tz0 + thh / 2), (.05, .12, thh), .92) for x in (tl - tw / 2 + .025, tl + tw / 2 - .025)]
-for z in (tz0 + thh / 2, tz0 + thh - .03): B((tl, -.05, z), (tw, .04, .06), .95)
-sash = K.g.pop('near'); [B((tl + q, -.09, tz0 + thh / 4), (.05, .04, thh / 2), .97) for q in (-tw / 2 + .06, tw / 2 - .06)]; [B((tl, -.09, tz0 + q), (tw - .08, .04, .06), .97) for q in (.03, thh / 2 - .02)]; K.g['sash'] = K.g.pop('near'); K.g['near'] = sash
+for z in (tz0 + low, tz0 + thh - .03): B((tl, -.05, z), (tw, .04, .06), .95)
+sash = K.g.pop('near'); [B((tl + q, -.09, tz0 + low / 2), (.05, .04, low), .97) for q in (-tw / 2 + .06, tw / 2 - .06)]; [B((tl, -.09, tz0 + q), (tw - .08, .04, .06), .97) for q in (.03, low - .02)]; K.g['sash'] = K.g.pop('near'); K.g['near'] = sash
 F.wall(HW, -.1, HH, 'siding', YEL, .92); [F.box((q * (HW / 2 - .04), .02, HH / 2), (.15, .06, HH), 'plaster', TR) for q in (1, -1)]
 for q in (1, -1): Face(K, g, (HX + q * HW / 2, HY + HD / 2), -90 if q > 0 else 90).wall(HD, -.1, HH, 'siding', YEL * .97, .92)
 Face(K, g, (HX, HY + HD), 0).wall(HW, -.1, HH, 'siding', YEL * .95, .92); e = .45; Rr = HH + 2.5; ym = HY + HD / 2
@@ -85,7 +85,7 @@ room(1.9, 5.5, 15.14, 18.6, 2.95, 5.36, h_('#7f9a96'), h_('#6a5a4a'), (TWX - tw 
 for x, z, w, hh, a_, b_ in ((2.55, 4.55, .62, .86, '#c9a24a', '#2b2a2a'), (3.35, 4.7, .7, .5, '#2f3a4a', '#d0603a'), (4.3, 4.5, .60, .84, '#e6dcc6', '#7a2f3a'), (5.05, 4.72, .42, .56, '#3a5a4a', '#e0c060')): K.box(g, (x, 18.57, z), (w, .02, hh), 'plaster', h_(a_)); K.box(g, (x, 18.555, z + .06), (w * .6, .02, hh * .45), 'plaster', h_(b_), rotm(0, .12, 0))
 K.box(g, (2.1, 17.2, 3.9), (.35, 1.1, 1.9), 'wood', h_('#7a5a3a')); K.box(g, (4.9, 17.6, 3.3), (1.1, 1.8, .55), 'plaid', h_('#8a4a3a'), sc=2); K.lamp((2.75, 17.3, 4.35), 34, WARM2, .12); K.add('glow', turned((2.55, 17.9, 4.0), (0, 0, 1), [(0, .15), (.2, .10)], 14, [A([1, .66, .34]) * 2.6, A([1, .56, .26]) * 1.6]), 'glow')
 for i in range(13): t = i / 12; K.add('glow', ball((TWX - .66 + 1.32 * t, 15.22, 5.02 - .07 * math.sin(math.pi * ((t * 2) % 1))), .015, A([(1, .72, .34), (1, .5, .3), (1, .85, .5)][i % 3]) * 3, 6, 4), 'glow')
-for x0_, x1_ in ((TWX - .62, TWX - .40), (TWX + .38, TWX + .62)): K.add(g, sheet(lambda u, v: (x1_ + (x0_ - x1_) * (1 - u), 15.20 + .02 * math.sin(u * 22), tz0 - .1 + (thh + .15) * v), 14, 3, h_('#a8583c'), (2, 2)), 'canvas'); K.add(g, flip(sheet(lambda u, v: (x1_ + (x0_ - x1_) * (1 - u), 15.205 + .02 * math.sin(u * 22), tz0 - .1 + (thh + .15) * v), 14, 3, h_('#a8583c'), (2, 2))), 'canvas')
+for x0_, x1_ in ((TWX - .68, TWX - .47), (TWX + .47, TWX + .68)): K.add(g, sheet(lambda u, v: (x1_ + (x0_ - x1_) * (1 - u), 15.20 + .02 * math.sin(u * 22), tz0 - .1 + (thh + .15) * v), 14, 3, h_('#a8583c'), (2, 2)), 'canvas'); K.add(g, flip(sheet(lambda u, v: (x1_ + (x0_ - x1_) * (1 - u), 15.205 + .02 * math.sin(u * 22), tz0 - .1 + (thh + .15) * v), 14, 3, h_('#a8583c'), (2, 2))), 'canvas')
 # the drive: gravel, her mother's car, the letterbox, the bins
 r = np.random.default_rng(3)
 for _ in range(620): x, y = r.normal(13.1, 1.0), r.uniform(6.9, 18.5); k = r.uniform(.016, .042); K.add(g, ball((x, y, float(gh(x, y)) + .008), (k, k * r.uniform(.7, 1), k * .6), h_(['#8f8a80', '#a39c8e', '#76726c', '#b0a898'][r.integers(4)]) * r.uniform(.8, 1.1), 5, 3), 'plaster')
@@ -98,7 +98,7 @@ TX, TY = -1.6, 10.4; tree((TX, TY, 0), 10.5, 1.2, 14, 620, 1.05, h_('#5f7a42'), 
 bike((1.6, 7.75, .10), .5, -1.42)
 pave((5.1, 9.45, 0), (1.05, .86, .05)); [pave((5.1 + .05 * math.sin(i * 2), 7.4 + .98 * i, 0), (1.0, .84, .05)) for i in (0, 1, 3, 4)]
 for x, w in ((9.4, .8), (7.7, .9), (2.0, .6)): bush(x, 12.05, w, .40, .62, 60, h_('#5f7a48') * rng.uniform(.85, 1.1), .40, h_('#d8d0e8') if x > 9 else None)
-for y in np.arange(8.2, 22, 1.15): bush(-6.0, y, .55, .75, 1.35, 46, h_('#4f6a3e') * rng.uniform(.85, 1.1), .52)
+for y in np.arange(8.2, 22, 1.15): n_ = len(K.cards); bush(-6.0, y, .55, .75, 1.35, 46, h_('#4f6a3e') * rng.uniform(.85, 1.1), .52); K.cards[n_:] = K.cards[n_:] if y < 12.3 else []        # the hedge stops where the neighbours' porch begins
 def picket(p, q, h=1.7):
     p, q = A(p, float), A(q, float); L = np.linalg.norm(q - p); d = (q - p) / L; n = int(L / .15); an = math.atan2(d[1], d[0])
     for i in range(n): c = p + d * (i + .5) * L / n; K.box(g, c + [0, 0, h / 2 + rng.normal(0, .01)], (.138, .02, h), 'wood', FEN * rng.uniform(.8, 1.1), rotm(0, rng.normal(0, .01), an))

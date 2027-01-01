@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { $ } from './ui.js';
 import { ground } from './world.js';
-import { BIRCH, keep } from './birch.js';
+import { BIRCH } from './birch.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 import { wear, act } from './stunt.js'; import * as ES from './escape.js';
 const HOLDOUT = s => new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.9, s * -.35, s * -.9, 'YXZ'));
@@ -68,7 +68,7 @@ export function makeNight(G) {
     if (n === 1) {
       await throwAt(V(4.35, 12.2, 2.76), () => S.gutter()); J.mood = 'wince'; await over(.35); await lines([['', '…Gutter.', 'wince']], { keep: 1 }); await over(.5); S.hitN(1900, 8, .12, .02); G.W.node.momlamp.visible = glow.visible = true; glow.material.opacity = .30; P.st.look = V(8.3, 14.5, 1.7); cutTo('mom'); await over(.9); await lines([['', "Don't move. Don't even blink.", 'wary']], { keep: 1 }); await over(2.2); S.hitN(1900, 8, .10, .02); G.W.node.momlamp.visible = glow.visible = false; await over(.8); await lines([['', 'Okay. Okay.', 'smile']]); P.st.look = null; G.cine = null; film(false); P.yaw = Math.PI; P.cy = Math.PI + .1; P.cp = -.08; P.camera(.1, true); P.locked = false; G.busy--; return;
     }
-    await throwAt(V(WX + .12, 14.96, 4.45), () => S.glass()); await over(.9); delete B.win; ui.untag('win'); G.busy--; window_();
+    await throwAt(V(WX + .12, 14.96, 4.12), () => S.glass()); await over(.9); delete B.win; ui.untag('win'); G.busy--; window_();
   }
   // ------------------------------------------------ Tess
   async function window_() {
@@ -76,7 +76,7 @@ export function makeNight(G) {
     G.cut = null; at(4.75, 15.72, 2.95, -Math.PI / 2); T.st.look = V(...SPOT, 1.5); cutTo('win'); await over(.35); { let x0 = 4.75; await over(1.45, (u, dt) => { const x = mix(4.75, WX, ss(0, 1, u)); T.st.speed = Math.max(0, x0 - x) / Math.max(dt, .001); x0 = x; at(x, 15.72, 2.95, -Math.PI / 2); }); } T.st.speed = 0; await over(.7, u => { u = ss(0, 1, u); at(WX, mix(15.72, 15.5, u), 2.95, mix(-Math.PI / 2, 0, u)); }); await over(.35);
     // she wears one of the things she can do, from t0 to t1
     const play = (s, t0, t1, f = () => { }, sp = 1) => over((t1 - t0) / sp, u => { const t = mix(t0, t1, u), o = wear(T, s, t, WX); f(t, o); }), rest = (s, f) => { const t = s.len; let q = 0; const h = dt => { q += dt; const o = wear(T, s, t, WX), e = ss(0, 1.5, q), a = Math.sin(q * .83) * .6 + Math.sin(q * 1.31 + 1) * .4, b = Math.sin(q * .61 + 2); o.hip.x += .009 * a * e; o.hip.y += .003 * b * e; o.hr.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.014 * b * e, .030 * a * e, .012 * a * e))); o.sp.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.010 * a * e, -.022 * a * e, 0))); f?.(o, q); }; G.tasks.add(h); h(0); return () => G.tasks.delete(h); };
-    T.st.busy = true; T.st.look = V(...SPOT, 1.5); await over(.34, u => { wear(T, ES.lean, 0, WX, ss(0, 1, u)); }); S.sash(); await play(ES.lean, 0, ES.lean.len, t => { W.node.sash.position.y = .64 * ss(.12, .72, t); }); let hold = rest(ES.lean); await over(.25); G.busy--;
+    T.st.busy = true; T.st.look = V(...SPOT, 1.5); await over(.34, u => { wear(T, ES.lean, 0, WX, ss(0, 1, u)); }); S.sash(); await play(ES.lean, 0, ES.lean.len, t => { W.node.sash.position.y = ES.UP * ss(.12, .72, t); }); let hold = rest(ES.lean); await over(.25); G.busy--;
     G.cut = who => cutTo(who === 'Tess' ? 'win' : 'jo'); await lines([['Tess', 'Was that a rock?', 'wary'], ['Josie', 'It was a pebble.', 'smile'], ['Tess', 'You cracked my window in March with a pebble.', 'smirk']], { keep: 1 }); cutTo('jo'); const k = await ui.choose(['Are you coming or not?', 'That was a rock. This is a pebble.']); st.tease = k;
     await lines(k === 0 ? [['Josie', 'Are you coming or not?', 'smile'], ['Tess', 'Shh. My mom just fell asleep. Hold on.', 'soft']] : [['Josie', 'That was a rock. This is a pebble.', 'smirk'], ['Tess', "You're so dumb. Hold on.", 'smile']], { keep: 1 }); G.busy++;
     hold(); await play(ES.back, 0, ES.back.len); T.st.stunt = null; R.visible = false; cutTo('jo'); P.st.look = V(WX, 14.5, 3.7); S.cloth(.10); await over(.8); S.hitN(240, 3, .3, .08, 'bandpass', 0, 0, .4); G.cut = null; await lines([['', "There's a front door. She has never once used it.", 'smirk']], { keep: 1 }); S.cloth(.12);
@@ -92,7 +92,7 @@ export function makeNight(G) {
       P.st.look = V(o.hip.x + R.position.x, -R.position.z, R.position.y + 1.3);
       if (t > ES.LANDS && !hit) { hit = true; S.thud(); J.mood = 'wince'; T.mood = 'wince'; cutTo('two'); P.st.hands = null; }
       if (t > ES.LANDS + .85 && !up) { up = true; T.st.look = V(3.35, 10.25, 1.45); T.mood = 'awkward'; P.auto = { x: 3.35, y: 10.25, t: 2, done: () => P.face(3.5, 11.3) }; }
-    }); T.st.stunt = null; T.gy = 0; T.st.edge = false; T.st.crouch = 0; R.position.set(LAND[0], 0, -LAND[1]); P.st.look = V(WX, LAND[1], 1.5); T.st.busy = false; keep([WX, LAND[1], .24]); G.busy--;
+    }); T.st.stunt = null; T.gy = 0; T.st.edge = false; T.st.crouch = 0; R.position.set(LAND[0], 0, -LAND[1]); P.st.look = V(WX, LAND[1], 1.5); T.st.busy = false; G.busy--;
     if (c === 1) { G.cut = null; await lines([['Tess', 'You moved!', 'wary'], ['Josie', 'You were falling on me.', 'smile']], { keep: 1 }); } G.cut = who => cutTo(who === 'Tess' ? 'landT' : 'landJ');
     await lines([['Tess', "Ow. …Okay. I'm fine.", 'wince'], ['Josie', "You could've used the door.", 'smirk'], ['Tess', "The door's for people who aren't sneaking out.", 'smirk']], { keep: 1 }); G.cut = null; cutTo('two'); T.mood = 'soft'; await over(1.1); G.cut = who => cutTo(who === 'Tess' ? 'landT' : 'landJ'); await lines([['Tess', 'Did you bring it?', 'soft'], ['Josie', "It's right here.", 'curious'], ['Tess', 'Not here. Come on, get your bike.', 'soft']], { keep: 1 }); G.cut = null; G.two();
   }

@@ -1,5 +1,6 @@
 // The yard and the corner of Maple and 3rd: measured light, painted surfaces, grass, leaves in the wind, a wet road, and the evening itself.
 import * as THREE from 'three';
+import { readPlace } from './solid.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 export const SCALE = 4, U = { time: { value: 0 }, wind: { value: 1 }, feet: { value: new THREE.Vector3(0, 0, 0) }, hush: { value: 0 } };
 export const GAIN = { goods: 1, signs: 1, boards2: 1.5, haircard: 1.75, satin: 1.6, denim: 1.7, cord: 2, siding: 1.5, roof: 1.6, concrete: 1.5, asphalt: 1.7, shag: 1.7, panel: 1.6, wallpaper: 1.25, plaid: 1.7, webbing: 1.35, leafcard: 1.6, wood: 1.45, bark: 1.3, brick: 1.3, felt: 1.6, knit: 1.75, canvas: 1.6, hair: 1.9, metal: 1.7, plaster: 1.45 };
@@ -19,7 +20,7 @@ export const YARD = { name: 'yard', rect: [-34, -26, 68, 68], ground: yardGround
 function yardGround(x, z) {
   const y = -z; if (x > 9.5 && x < 11.9 && y < -29.13 && y > -31.7) return y < -30.15 ? .60 : y < -29.81 ? .45 : y < -29.47 ? .30 : .15;      // up to the shop door
   if (x > -2.8 && x < 4.5 && y > 0 && y < 3.14) return (x > 2.2 && x < 3.65 && y < .63) ? .27 : .105;
-  if (y < -17.1) { if (y < -19.1) { const side = Math.abs(x) > 4.3; if (y > -27.8 || !side) return -.075; return y > -30.15 ? .045 : 0; } return y < -18.95 && x > -11 && x < -7.6 ? .0 : .04; }
+  if (y < -17.1) { if (y < -19.1) { const a = Math.abs(x); if (y > -27.76 || a < 4.3) return -.075; if (y > -27.94 || y < -28.2 && a < 4.48) return .06; return y < -28.2 && (y > -30.1 || a < 6.1) ? .045 : 0; } return y < -18.95 && x > -11 && x < -7.6 ? .0 : .04; }
   if (y < -2.7) return x > -11.1 && x < -7.5 ? .035 : Math.abs(x + 2.08) < .65 && y < -10.8 ? .03 : 0;
   const c = Math.min(Math.max((y - 3.5) / 3, 0), 1); return .045 * Math.sin(x * .55 + 1) * Math.sin(y * .47) * c - .05 * Math.exp(-(((x + 3.7) / 1.9) ** 2) - (y - 9.6) ** 2); }
 // the light was measured at dusk. later on, what came from the sky goes and what came from the lamps stays; the two are told apart by their colour
@@ -56,7 +57,7 @@ export async function buildYard(world, q, night = false) {
   world.fog = new THREE.FogExp2(new THREE.Color(.300, .325, .312), night ? .0085 : .0058);
   // the blue of the television, moving on the grass outside the glass door
   const gm2 = new THREE.MeshBasicMaterial({ color: '#3f6ab8', transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, map: softTex() }); const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.6), gm2); pl.rotation.x = -Math.PI / 2; pl.position.set(-.2, .125, -1.9); scene.add(pl); W.tvGlow = pl; W.sign = sign(); scene.add(W.sign);
-  W.dad = W.node.dadhead; if (night) nightfall(W, world); return W;
+  W.dad = W.node.dadhead; YARD.extra = null; YARD.solid = W.solid = readPlace(W, night ? [-19.3, 16.3, -36.3, -16] : [-19.3, 16.3, -36.3, 17.6], night ? [[0, -24]] : [[2.9, 1.4], [-8.7, -4]], yardGround, night ? 3.4 : 0); if (night) nightfall(W, world); return W;
 }
 // gives everything its paint
 export function dress(root, W, LM, { gl, gm, gt, dt, at, ct }, jobs) {
