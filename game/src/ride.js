@@ -4,7 +4,6 @@ import { $ } from './ui.js';
 import { ground, YARD, nightfall } from './world.js';
 import { gate, OPEN } from './player.js';
 import { BIRCH, makeBike } from './birch.js';
-import { UP } from './escape.js';
 import { L as LAMP, bend, beam, prefetchRoad } from './road.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const V3 = THREE.Vector3, Q = (...a) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...a, 'YXZ')), RX = a => new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), a), RZ = a => new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), a);
@@ -69,7 +68,7 @@ export function makeRide(G) {
   const reset = () => { film(false); G.busy = 0; G.cut = null; G.cine = null; P.locked = true; P.noclip = false; P.closeUp = false; for (const k in G.things) ui.untag(k); G.things = {}; ui.note(''); ui.hush(); $('end').classList.remove('on'); $('card').className = ''; J.body.visible = true; };
   const dark = () => { nightfall(G.W, G.scene); G.ex.value = 2.3; };
   G.two = async () => {
-    st.step = 'two'; G.fade = 0; P.locked = true; await over(1.0); reset(); J.root.visible = true; dark(); G.W.node.sash.position.y = UP; S.stand(); S.cloth(.12); G.tbike ||= await makeBike(G.scene, '#a4462c'); G.tbike.root.visible = G.bike.root.visible = true; await over(.6);
+    st.step = 'two'; G.fade = 0; P.locked = true; await over(1.0); reset(); J.root.visible = true; dark(); G.W.node.sash.position.y = BIRCH.sash; S.stand(); S.cloth(.12); G.tbike ||= await makeBike(G.scene, '#a4462c'); G.tbike.root.visible = G.bike.root.visible = true; await over(.6);
     J.mood = G.T.mood = 'smile'; on(rider('J', G.bike, { s: 5, l: -.62, aim: -.62, v: 3.2, want: 3.2 })); on(rider('T', G.tbike, { s: 5.3, l: .62, aim: .62, v: 3.2, want: 3.25 })); go(-1, R.J); see('T', 'J'); see('J', 'T'); film(true); cutTo('front'); S.music(.26, true); G.fade = 1; prefetchRoad(['zach.glb', 'dell.glb', 'bike2.glb']); await over(1.6);
     await lines([['Tess', "What'd you tell your mom and dad?", 'smile'], ['Josie', "I left a note. I'm at your house till Sunday.", 'smirk']], { keep: 1 }); cutTo('side'); await lines([['Tess', "I'm at your house till Sunday.", 'curious']], { keep: 1 }); P.st.look = G.T.st.look = null; await over(.7); cutTo('front'); see('J', 'T'); await lines([['Josie', "So nobody's anywhere.", 'smirk']], { keep: 1 }); see('T', 'J'); await lines([['Tess', "Nobody's anywhere.", 'smile']], { keep: 1 }); G.T.st.look = null; await over(.9);
     // the race. she is quick, but not so quick that it could not go either way

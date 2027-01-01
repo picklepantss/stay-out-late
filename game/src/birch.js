@@ -4,7 +4,7 @@ import { glb, tex, dress, sky, grass, fireflies, moths, lightSampler, setLevel, 
 import { readPlace } from './solid.js';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), inb = (x, y, a, b, c, d) => x > a && x < b && y > c && y < d;
 const CARS = [[-94, -2.5], [-49, 2.5]];
-export const BIRCH = { name: 'birch', rect: [-140, -34, 176, 68], lamp: () => true, lines: false, CARS,
+export const BIRCH = { name: 'birch', rect: [-140, -34, 176, 68], lamp: () => true, lines: false, CARS, sash: .86,        // (sash: how far up her window goes)
   ground: (x, z) => { const y = -z, a = Math.abs(y); if (a < 3.62) return -.075; if (a < 3.82) return x > 11.4 && x < 14.8 && y > 0 ? 0 : .045; if (inb(x, y, 1.5, 10.5, 12.599, 15)) return .32; if (inb(x, y, 4.35, 5.85, 11.99, 12.6)) return y > 12.28 ? .245 : .14; if (inb(x, y, 4.57, 5.64, 7.02, 11.77)) return .025; if (a > 5.4 && a < 6.8) return .04; return a > 7.2 ? .035 * Math.sin(x * .31 + 1) * Math.sin(y * .43) * cl((a - 7.2) / 2, 0, 1) : 0; },
   indoors: (l, p) => l.z < -15.05 && l.y > 2.9 && p.z > -15 && Math.abs(p.x - 3.6) > 1.8,
   hard: (x, y) => Math.abs(y) < 3.8 || Math.abs(Math.abs(y) - 6.1) < .72 || inb(x, y, 1.5, 10.5, 12, 15),

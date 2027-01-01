@@ -4,9 +4,8 @@ import { $ } from './ui.js';
 import { ground } from './world.js';
 import { BIRCH } from './birch.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-import { wear, act } from './stunt.js'; import * as ES from './escape.js';
 const HOLDOUT = s => new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.9, s * -.35, s * -.9, 'YXZ'));
-const WX = 3.6, SPOT = [3.3, 9.7], LAND = [3.5, 11.3], UP = .86, GONE = .74, LANDS = 1.42, TAP = [1.5, 3.0, 4.72, 5.52, 6.05, 6.9, 7.15, 7.8, 8.3, 8.95, 10.5, 11.0], roofZ = y => 2.76 + (y - 12.28) / 2.72 * .52;
+const WX = 3.6, SPOT = [3.3, 9.7], LAND = [3.5, 11.3], GONE = .74, LANDS = 1.42, TAP = [1.5, 3.0, 4.72, 5.52, 6.05, 6.9, 7.15, 7.8, 8.3, 8.95, 10.5, 11.0], roofZ = y => 2.76 + (y - 12.28) / 2.72 * .52;
 export function makeNight(G) {
   const { P, J, ui, I, S, cam, st } = G, { lines, say } = G, V = (x, y, h) => new THREE.Vector3(x, h, -y); let ball = null, glow = null;
   // something that goes on for T seconds of the game's own time. f gets 0..1
@@ -85,7 +84,7 @@ export function makeNight(G) {
     const T = G.T, W = G.W, R = T.root; st.step = 'tess'; ui.note(''); P.locked = true; G.busy++; R.visible = true; T.gy = 2.95; T.mood = 'wary'; const at = (x, y, h, yaw = 0) => { R.position.set(x, h, -y); R.rotation.set(0, yaw, 0); };
     G.cut = null; at(4.75, 15.72, 2.95, -Math.PI / 2); T.st.look = V(...SPOT, 1.5); cutTo('win'); await over(.35); { let x0 = 4.75; await over(1.45, (u, dt) => { const x = mix(4.75, WX, ss(0, 1, u)); T.st.speed = Math.max(0, x0 - x) / Math.max(dt, .001); x0 = x; at(x, 15.72, 2.95, -Math.PI / 2); }); } T.st.speed = 0; await over(.7, u => { u = ss(0, 1, u); at(WX, mix(15.72, 15.5, u), 2.95, mix(-Math.PI / 2, 0, u)); }); await over(.35);
     const AT = [WX, 15, 0], up_ = W.node.sash.position, easy = u => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10); };
-    T.st.busy = true; T.st.look = V(...SPOT, 1.5); let open = false; await G.play(T, 'tess_lean', AT, { look: .5 }, t => { up_.y = UP * easy((t - .55) / .72); if (t > .52 && !open) { open = true; S.sash(); } }); G.stay(T, 'tess_sill', AT, { ease: .6 }); await over(.25); G.busy--;
+    T.st.busy = true; T.st.look = V(...SPOT, 1.5); let open = false; await G.play(T, 'tess_lean', AT, { look: .5 }, t => { up_.y = BIRCH.sash * easy((t - .55) / .72); if (t > .52 && !open) { open = true; S.sash(); } }); G.stay(T, 'tess_sill', AT, { ease: .6 }); await over(.25); G.busy--;
     G.cut = who => cutTo(who === 'Tess' ? 'win' : 'jo'); await lines([['Tess', 'Was that a rock?', 'wary'], ['Josie', 'It was a pebble.', 'smile'], ['Tess', 'You cracked my window in March with a pebble.', 'smirk']], { keep: 1 }); cutTo('jo'); const k = await ui.choose(['Are you coming or not?', 'That was a rock. This is a pebble.']); st.tease = k;
     await lines(k === 0 ? [['Josie', 'Are you coming or not?', 'smile'], ['Tess', 'Shh. My mom just fell asleep. Hold on.', 'soft']] : [['Josie', 'That was a rock. This is a pebble.', 'smirk'], ['Tess', "You're so dumb. Hold on.", 'smile']], { keep: 1 }); G.busy++;
     T.st.look = null; await G.play(T, 'tess_back', AT, { look: 0, ease: .4 }); R.visible = false; cutTo('jo'); P.st.look = V(WX, 14.5, 3.7); S.cloth(.10); await over(.8); S.hitN(240, 3, .3, .08, 'bandpass', 0, 0, .4); G.cut = null; await lines([['', "There's a front door. She has never once used it.", 'smirk']], { keep: 1 }); S.cloth(.12);
