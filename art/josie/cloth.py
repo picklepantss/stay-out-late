@@ -41,11 +41,11 @@ def plaid(a, b, P, ground, band, thin, w=(.34, .30)):
 def sheet(parts, names, n, extra=None):
     """several garments on one sheet, each with the artists' own picture under it"""
     at, g = spread(parts, n, extra); src = np.zeros((n, n, 3), np.float32)
-    for k in dict.fromkeys(names): p = pic(k, 'body_color', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); src[m] = p[m]
+    for k in dict.fromkeys(k for k in names if k): p = pic(k, 'body_color', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); src[m] = p[m]
     hit = g >= 0; return at, g, hit, bleed(src, hit)
 def relief(g, names, n=2048):
     c = np.zeros((n, n, 3), np.float32); c[...] = (.5, .5, 1)
-    for k in dict.fromkeys(names): p = pic(k, 'body_normal', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); c[m] = p[m]
+    for k in dict.fromkeys(k for k in names if k): p = pic(k, 'body_normal', n); m = np.isin(g, [i for i, q in enumerate(names) if q == k]); c[m] = p[m]
     return bleed(c, g >= 0)
 def cloud(P, size, seed, step=.012):
     """soft noise in the room itself, so that a pattern runs on over every seam. size: how big its blots are, side, depth, height"""

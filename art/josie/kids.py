@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); M, F = 'Male_Adult_', 'Female_Adult_'
 # k: how tall; head; wear: which piece from whom, and how it is painted. pj: what the big ones sleep in
 KIDS = {
- 'troy':   dict(k=.985, head=M + '16', wear=[('top', M + '10', 'track'), ('legs', M + '16', ('jeans', 0)), ('feet', M + '10', ('keep', .8, 1.))], hands=M + '10', pj=('#cfc6b2', 'duck')),
+ 'troy':   dict(k=.985, head=M + '16', wear=[('top', M + '10', 'letter'), ('legs', M + '16', ('jeans', 0)), ('feet', M + '10', ('keep', .8, 1.))], hands=M + '10', pj=('#cfc6b2', 'duck')),
  'mitch':  dict(k=.970, head=M + '11', wear=[('top', M + '11', ('dye', '#9c7a3a')), ('legs', M + '11', ('jeans', 1)), ('feet', M + '11', ('keep', .8, 1.5))], hands=M + '11', pj=('#8d8f8c', 'stripe')),
  'dex':    dict(k=.990, head=M + '12', wear=[('top', M + '12', ('keep', .55, 1.15)), ('legs', M + '12', ('jeans', 0)), ('feet', M + '12', ('keep', .4, .85))], hands=M + '12', pj=('#a9a08c', 'green')),
  'ray':    dict(k=1.00, head=M + '20', wear=[('top', M + '20', ('dye', '#83817a')), ('legs', M + '20', ('jeans', 2)), ('feet', M + '20', ('keep', .6, 1.3))], hands=M + '20', pj=('#6f7d86', 'blue')),
@@ -16,15 +16,15 @@ KIDS = {
  'howard': dict(k=.965, head=M + '08', wear=[('top', M + '01', 'polo'), ('legs', M + '01', ('keep', .9, .9)), ('feet', M + '01', ('keep', .6, .95))], hands=M + '01', socks='#3f5a45'),
  'fitz':   dict(k=.995, head=M + '04', wear=[('top', M + '04', 'fitz'), ('legs', M + '04', ('keep', .8, 1.25)), ('feet', M + '04', ('keep', .12, .8))], hands=M + '04'),
  'paige':  dict(k=.965, head=F + '15', wear=[('top', F + '02', 'sweater'), ('legs', F + '17', ('jeans', 0)), ('feet', F + '17', ('keep', .8, 1.1))], hands=F + '02'),
- 'kim':    dict(k=.980, head=F + '11', wear=[('top', F + '12', 'guard'), ('legs', F + '12', 'shorts'), ('feet', F + '12', ('keep', .05, 1.1))], hands=F + '12', socks='#e5ddca', under='#d6d0c2'),
- 'wren':   dict(k=.925, head=F + '03', wear=[('top', F + '09', ('keep', .8, .80)), ('legs', F + '09', ('dye', '#33343a')), ('feet', F + '09', ('keep', .8, .9))], hands=F + '09', under='#a39c92'),
- 'amy':    dict(k=.950, head=F + '13', wear=[('top', F + '17', ('dye', '#b58a80')), ('legs', F + '17', ('jeans', 1)), ('feet', F + '17', ('keep', .7, 1.))], hands=F + '17', under='#d5ccb8'),
+ 'kim':    dict(k=.980, head=F + '11', wear=[('top', F + '12', 'guard'), ('legs', F + '12', 'shorts'), ('feet', F + '12', ('keep', .05, 1.1))], hands=F + '12', socks='#e5ddca', shirt='#d6d0c2'),
+ 'wren':   dict(k=.925, head=F + '03', wear=[('top', F + '09', 'goth'), ('legs', F + '09', ('dye', '#26262b')), ('feet', F + '09', ('keep', .2, .42))], hands=F + '09', under='#232226'),
+ 'amy':    dict(k=.950, head=F + '13', wear=[('top', F + '17', ('dye', '#b58a80')), ('legs', F + '17', ('jeans', 1)), ('feet', F + '17', ('keep', .7, 1.))], hands=F + '17', shirt='#d5ccb8'),
  'dana':   dict(k=.940, head=F + '14', wear=[('top', F + '14', ('keep', .9, .95)), ('legs', F + '14', ('jeans', 2)), ('feet', F + '14', ('keep', .9, 1.3))], hands=F + '14'),
- 'tina':   dict(k=.955, head=F + '05', wear=[('top', F + '12', 'hood'), ('legs', F + '05', ('jeans', 1)), ('feet', F + '17', ('keep', .7, 1.))], hands=F + '12', under='#c2ac72')}
+ 'tina':   dict(k=.955, head=F + '05', wear=[('top', F + '12', 'hood'), ('legs', F + '05', ('jeans', 1)), ('feet', F + '17', ('keep', .7, 1.))], hands=F + '12', shirt='#c2ac72')}
 GUY, GIRL = dict(sheet='m', cheek='#d0705a', shade='#94604b', lip='#bd8070', blush=.7, lash=.5, brows=.78), dict(cheek='#db7d68', shade='#a06a55', lip='#c6766a', blush=.95)
 LOOK = {'troy': GUY | dict(skin='#e2ab88', brow='#8a6840', lip='#c08272', blush=.9), 'mitch': GUY | dict(skin='#e6b197', brow='#563624', blush=1.15), 'luke': GUY | dict(skin='#dba888', brow='#38261b'), 'howard': GUY | dict(skin='#e3b297', brow='#4a3424', blush=.9),
         'fitz': GUY | dict(skin='#ad7c56', cheek='#a65a3d', shade='#5f3b29', lip='#9c6352', brow='#1d1512', blush=.55, beard=1), 'dex': GUY | dict(skin='#835a40', cheek='#86452f', shade='#40281d', lip='#84524a', brow='#15100d', blush=.5), 'ray': GUY | dict(skin='#e1b19a', brow='#33231b', blush=.8), 'gus': GUY | dict(skin='#dfb093', brow='#241a14', blush=.8),
-        'paige': GIRL | dict(skin='#efc0a0', cheek='#dd7c68', lip='#c8665f', brow='#86603a'), 'kim': GIRL | dict(skin='#d9a67f', cheek='#cd7358', shade='#8a5b42', lip='#b86f60', brow='#251b16'), 'wren': GIRL | dict(skin='#ecc7b0', cheek='#d28c7b', shade='#93695a', lip='#b4746a', brow='#211917', blush=.7),
+        'paige': GIRL | dict(skin='#efc0a0', cheek='#dd7c68', lip='#c8665f', brow='#86603a'), 'kim': GIRL | dict(skin='#d9a67f', cheek='#cd7358', shade='#8a5b42', lip='#b86f60', brow='#251b16'), 'wren': GIRL | dict(skin='#efd2c2', cheek='#cf9186', shade='#7c5a58', lip='#5d2a38', brow='#1a1416', blush=.35, liner=1),
         'amy': GIRL | dict(skin='#edc1a4', brow='#a17e50'), 'dana': GIRL | dict(skin='#e5b596', brow='#4c3625', freckles=1), 'tina': GIRL | dict(skin='#dcab8a', shade='#8f5e48', brow='#1e1613')}
 R_ = lambda *c: list(zip((0, .25, .5, .78, 1), c))
 RIBBON = {'troy': R_('#4a351f', '#7d5f38', '#a98a55', '#cdb079', '#e8d3a0'), 'mitch': R_('#2a170f', '#4a2b1b', '#6b432c', '#8f6244', '#b58a68'), 'luke': R_('#1b120c', '#352419', '#543c29', '#7b5c42', '#a3825f'), 'howard': R_('#1e1510', '#37271c', '#543d2c', '#78593f', '#9c7a58'), 'fitz': R_('#0d0a09', '#1b1512', '#2c231e', '#43372f', '#5f5046'), 'dex': R_('#0a0807', '#14100e', '#201a17', '#322a25', '#473d37'),
@@ -50,15 +50,71 @@ def pick(av, what):
 def tuck(top, legs):
     """under a hem trousers lie closer than they would by themselves"""
     from tailor import sm; b = top.X[(np.abs(top.X[:, 0]) < .20) & (top.X[:, 2] < 1.15)]; z0 = b[:, 2].min(); legs.X = legs.X - legs.normals() * (.016 * sm(z0 - .004, z0 + .022, legs.X[:, 2]))[:, None]
+def shirt(top, neck, W, h, kind='shirt', box=None, skin=None):
+    """a wide collar shows what is under it. kind 'shirt': a plain one worn underneath, up to the neck, on its own strip of the sheet (box); 'skin': for a loose tee, the neck goes on.
+    neck: her own, as a tree; W(point): what the neck hangs on there; h: the joint her head turns on"""
+    from mathutils import Vector; from tailor import Part, BONES, BI; g = top.seam(); P = np.zeros((g.max() + 1, 3)); P[g] = top.X; Wg = np.zeros((len(P), len(BONES))); Wg[g] = top.W; T = g[top.T]; e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); e = e[e[:, 0] != e[:, 1]]; u, c = np.unique(e, axis=0, return_counts=True); nb = {}
+    for i, j in u[c == 1]:
+        if min(P[i][2], P[j][2]) > h[2] - .30 and max(abs(P[i][0]), abs(P[j][0])) < .15: nb.setdefault(i, []).append(j); nb.setdefault(j, []).append(i)
+    best = []
+    for s0 in nb:            # round it goes, corner after corner
+        if any(s0 in b for b in best): continue
+        way = [s0]
+        while True:
+            q = [k for k in nb[way[-1]] if k not in way[-2:] and (k not in way or k == s0 and len(way) > 2)]
+            if not q or q[0] == s0: break
+            way.append(q[0])
+        best.append(way)
+    way = np.array(max(best, key=len)); ax = np.array([0, h[1] + .014, 0]); R = P[way]; a = np.arctan2(R[:, 0], ax[1] - R[:, 1]); up = .067 + .029 * np.cos(a) if kind == 'shirt' else .043 + .030 * np.cos(a); n = len(way); C_, WC = np.zeros((n, 3)), np.zeros((n, len(BONES))); d = np.c_[np.sin(a), -np.cos(a), 0 * a]
+    for i in range(n): o = ax + [0, 0, h[2] - up[i]]; q = neck.ray_cast(Vector(o), Vector(d[i]), .12); r = (np.array(q[0]) - o) @ d[i] if q[0] is not None else .056; C_[i] = o + d[i] * (r + (.0045 if kind == 'shirt' else .0016)); WC[i] = W(C_[i])
+    for _ in range(2): k = C_ - ax * [1, 1, 0]; C_ = (np.roll(C_, 1, 0) + 2 * C_ + np.roll(C_, -1, 0)) / 4
+    
+    for i in np.nonzero((np.abs(R[:, 0]) < .02) & (R[:, 1] < ax[1] - .06))[0]: R[i, 1] = .4 * R[i, 1] + .6 * R[np.abs(R[:, 0]) < .036, 1].min()
+    v = R - C_; v /= np.linalg.norm(v, axis=1, keepdims=True); nrm = np.zeros_like(P); tn = top.normals(); nrm[g] = tn; out = R + v * .007 - nrm[way] * .004; rows = [(out + (C_ - out) * t, Wg[way] * (1 - t) + WC * t, t * .78) for t in (0, .22, .48, .75, 1)]
+    if kind == 'shirt':      # cloth goes straight across from edge to edge, it has no hollow in the middle
+        f_ = R[R[:, 1] < ax[1] - .035]; q = f_[np.argsort(f_[:, 2])]; zz, yy = q[:, 2], np.minimum.accumulate(q[::-1, 1])[::-1]
+        for k in (1, 2, 3): X_, W1, v_ = rows[k]; m_ = (X_[:, 1] < ax[1] - .02) & (X_[:, 2] < zz[-1]); s_ = ss(.45, 1., [0, .22, .48, .75][k]); X_[m_, 1] = np.minimum(X_[m_, 1], (np.interp(X_[m_, 2], zz, yy) - .001) * (1 - s_) + X_[m_, 1] * s_)
+    if kind == 'shirt': lift = np.array([0, -.0025, .0115]); rows += [(C_ + d * .0022 + lift * .25, WC, .80), (C_ + d * .0022 + lift, WC, .96), (C_ - d * .007 + lift * 1.02, WC, 1.)]
+    else: rows += [(C_ - d * .007 + [0, 0, .006], WC, 1.)]
+    m = len(rows); X = np.concatenate([r[0] for r in rows]); W_ = np.concatenate([r[1] for r in rows]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([R, R[:1]]), axis=0), axis=1))]; L /= L[-1]; F, U = [], []
+    for j in range(m - 1):
+        for i in range(n):
+            i2 = (i + 1) % n; q = [(j * n + i, L[i], rows[j][2]), (j * n + i2, L[i + 1], rows[j][2]), ((j + 1) * n + i2, L[i + 1], rows[j + 1][2]), ((j + 1) * n + i, L[i], rows[j + 1][2])]
+            for t in ((0, 1, 2), (0, 2, 3)): F.append([q[k][0] for k in t]); U.append([q[k][1:] for k in t])
+    F, U = np.array(F), np.array(U, float); c = X[F].mean(1); fn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]); mid = ax + [0, 0, 1] * np.array([h[2] - .2]); 
+    if (fn * (c - (ax + np.c_[0 * c[:, 0], 0 * c[:, 0], c[:, 2] - .06]))).sum(1).mean() < 0: F, U = F[:, ::-1], U[:, ::-1]
+    U = np.array(box[:2]) + U * np.array(box[2:]) if kind == 'shirt' else np.broadcast_to(skin, U.shape) + (U - .5) * .004; return Part(X, F.copy(), U.copy(), W_)
+def room(parts, n=256):
+    """an empty place on the sheet, as big as there is"""
+    im = Image.new('L', (n, n)); d = ImageDraw.Draw(im)
+    for p in parts:
+        for t in p.UV * [n, -n] + [0, n]: d.polygon([tuple(q) for q in t], fill=1, outline=1)
+    a = np.pad(np.cumsum(np.cumsum(np.asarray(im).astype(int), 0), 1), ((1, 0), (1, 0)))
+    for w, h in ((.24, .085), (.20, .07), (.16, .06), (.13, .05), (.10, .04), (.08, .03)):
+        W_, H_ = int(w * n) + 6, int(h * n) + 6; f = np.argwhere(a[H_:, W_:] - a[:-H_, W_:] - a[H_:, :-W_] + a[:-H_, :-W_] == 0)
+        if len(f): y, x = f[0]; return (x + 3) / n, 1 - (y + H_ - 3) / n, w, h
+def her_neck(who, h):
+    """as it will sit on this body: the skin of the head, and what moves it"""
+    import real; from tailor import BI, BONES; from mathutils import Vector; from mathutils.bvhtree import BVHTree; z = np.load(HERE + f'/src/{who}_head.npz'); k, mv = real.FIT[who]; X = (z['X'] * k + mv) / KIDS[who]['k'] + h; T = z['T'][z['kind'] == 0]; i = np.unique(T); Wn = np.zeros((len(X), len(BONES))); [Wn.__setitem__((slice(None), BI[b]), z['W'][:, j]) for j, b in enumerate(('head', 'neck', 'chest'))]; Wn[:, BI['chest']] += z['W'][:, 3:].sum(1)
+    return BVHTree.FromPolygons([Vector(q) for q in X], [list(map(int, t)) for t in T]), lambda p: Wn[i[((X[i] - p) ** 2).sum(1).argmin()]]
+def bare_chest(av, ids):
+    """the piece of a top that is not a top"""
+    import cloth as C; im = C.pic(av.name, 'body_color', 1024); o = []
+    for i in ids: f = av.isl == i; u = av.z['UV'][f].mean(1); c = im[np.clip(((1 - u[:, 1]) * 1024).astype(int), 0, 1023), np.clip((u[:, 0] * 1024).astype(int), 0, 1023)]; o += [i] if ((c[:, 0] - c[:, 2] > .13) & (c[:, 0] > .5) & (c[:, 1] > .46 * c[:, 0])).mean() > .5 else []
+    return o
 def dress(who):
     """-> skeleton, pieces, what is worn round the neck, as people.py wants it"""
-    from tailor import Av, outside, tree, sm; import tailor; d = KIDS[who]; av = {}; A = lambda n: av.setdefault(n, Av(n)); take = lambda n, w: A(n).take(pick(A(n), w)); ps = [take(n, w) for w, n, _ in d['wear']] + [take(d['hands'], 'hands')]; sk = A(d['wear'][0][1]).sk
+    from tailor import Av, outside, tree, sm; import tailor; d = KIDS[who]; av = {}; A = lambda n: av.setdefault(n, Av(n)); take = lambda n, w: A(n).take([i for i in pick(A(n), w) if w != 'top' or 'shirt' not in d or i not in bare_chest(A(n), pick(A(n), w))]); ps = [take(n, w) for w, n, _ in d['wear']] + [take(d['hands'], 'hands')]; sk = A(d['wear'][0][1]).sk
     if d['wear'][0][1] != d['wear'][1][1]: tuck(ps[0], ps[1]); outside(ps[0], ps[1], .006, sm(1.10, 1.02, ps[0].X[:, 2]))      # the hem goes over trousers from somebody else
-    d['_'] = ps; d['names'] = [n for _, n, _ in d['wear']] + [d['hands']]; body = ps[0]
+    nk, nw = her_neck(who, sk.J['head']); d['names'] = [n for _, n, _ in d['wear']] + [d['hands']]
+    if 'shirt' in d: d['box'] = room(ps); ps.append(shirt(ps[0], nk, nw, sk.J['head'], box=d['box'])); d['names'] += ['']
+    d['_'] = ps; body = ps[0]
     for p in ps[1:]: body = body + p
     parts = {'body': (body, 'coat')}
-    if 'pj' in d: q = [A(M + '16').take(pick(A(M + '16'), 'top')), A(M + '10').take(pick(A(M + '10'), 'legs')), A(M + '16').take(pick(A(M + '16'), 'feet')), A(M + '16').take(pick(A(M + '16'), 'hands'))]; d['_pj'] = q; tuck(q[0], q[1]); outside(q[0], q[1], .006, sm(1.10, 1.02, q[0].X[:, 2])); p = q[0] + q[1] + q[2] + q[3]; parts['pj'] = (p, 'tee')
-    return sk, parts, [ps[0]]
+    if 'pj' in d: q = [A(M + '16').take(pick(A(M + '16'), 'top')), A(M + '10').take(pick(A(M + '10'), 'legs')), A(M + '16').take(pick(A(M + '16'), 'feet')), A(M + '16').take(pick(A(M + '16'), 'hands'))]; d['_pj'] = q; tuck(q[0], q[1]); outside(q[0], q[1], .006, sm(1.10, 1.02, q[0].X[:, 2])); c_ = q[3].X[q[3].T].mean(1); i = ((np.abs(c_ - [.44, 0, 0]) * [1, .2, 0]).sum(1)).argmin(); p = q[0] + q[1] + q[2] + q[3] + shirt(q[0], nk, nw, sk.J['head'], 'skin', skin=q[3].UV[i].mean(0)); parts['pj'] = (p, 'tee')
+    over = [q.copy() for q in [ps[0]] + ps[4:]]
+    for q in over: q.X = q.X * d['k']      # as big as it will be when the neck goes into it
+    return sk, parts, over
 # ---- cloth
 def jeans(C, L, m, kind):
     lo = C.gf(np.where(m, L, 0), 60) / np.maximum(C.gf(m * 1., 60), .02); t = np.clip((C.gf(L, 1.6) * np.clip(.42 / np.maximum(lo, .05), .85, 3.4) ** .8 - .14) / .62, 0, 1)
@@ -70,9 +126,14 @@ def picture(kind, n=256):
     else:
         for x, y in ((28, 28), (74, 76)): E_(x, y, 11, 10); E_(x - 9, y - 9, 4.5, 4.5); E_(x + 9, y - 9, 4.5, 4.5)
     return np.asarray(im.resize((n, n), Image.LANCZOS)).astype(np.float32) / 255
+def bare(q):
+    """of everything that has the colour of skin only the one piece that is skin: brown wool has flecks of it too"""
+    from scipy.ndimage import label
+    if not q.any(): return q
+    l, k = label(gf(q.astype(np.float32), 2.) > .6); z = np.bincount(l.ravel()); z[0] = 0; return q & (gf((l == z.argmax()).astype(np.float32), 2.) > .05)
 def paint(who, reach, pj=False):
     import cloth as C; n = 2048; d = KIDS[who]; hx = C.hx; parts = d['_pj'] if pj else d['_']; names = [M + '16', M + '10', M + '16', M + '16'] if pj else d['names']
-    at, g, hit, src = C.sheet(parts, names, n, lambda g, q: np.c_[q.normals(), reach(q)]); L = C.lum(src); f, seam = C.folds(L); y, x = np.mgrid[0:n, 0:n] / n; w1, w2 = C.noise(n, 26, 1), C.noise(n, 7, 2); P, Nr, down, arm, rnd = at[..., :3], at[..., 3:6], at[..., 6], at[..., 7], at[..., 8]; c = src.copy(); sat = src.max(-1) - src.min(-1); flesh = (src[..., 0] - src[..., 2] > .13) & (src[..., 0] > .42) & (src[..., 0] > src[..., 1]) & (src[..., 1] > src[..., 2]) & (src[..., 1] > .46 * src[..., 0])
+    at, g, hit, src = C.sheet(parts, names, n, lambda g, q: np.c_[q.normals(), reach(q)]); plain = (g == 4) & ('shirt' in d) & (not pj); src[plain] = .6; L = C.lum(src); f, seam = C.folds(L); y, x = np.mgrid[0:n, 0:n] / n; w1, w2 = C.noise(n, 26, 1), C.noise(n, 7, 2); P, Nr, down, arm, rnd = at[..., :3], at[..., 3:6], at[..., 6], at[..., 7], at[..., 8]; c = src.copy(); sat = src.max(-1) - src.min(-1); flesh = (src[..., 0] - src[..., 2] > .13) & (src[..., 0] > .42) & (src[..., 0] > src[..., 1]) & (src[..., 1] > src[..., 2]) & (src[..., 1] > .46 * src[..., 0])
     cloth = lambda col, amp=1.1: hx(col) * (np.clip(f, .5, 1.5) ** amp * (1 + .035 * w1 + .02 * w2))[..., None]
     mute = lambda s, k: (lambda l: (l + (src - l) * s) * k)(L[..., None]); skin = np.zeros((n, n), bool); tidy = np.ones((n, n))
     def fill(m, i):         # a print goes, the cloth under it stays: as light as that piece mostly is, darker only where its big folds are
@@ -85,11 +146,25 @@ def paint(who, reach, pj=False):
         c[g == 1] = lg[g == 1]; so = hx('#d9d3c4') * np.clip(.72 + .5 * C.gf(L, 3), .55, 1.1)[..., None]; c[g == 2] = so[g == 2]; skin = g == 3
     else:
         for i, (w, nm, how) in enumerate(d['wear']):
-            m = g == i; k, a = (how, ()) if isinstance(how, str) else (how[0], how[1:]); own = m & flesh & (k in ('dye', 'guard', 'hood', 'shorts') or w == 'legs' and 'socks' in d) if w != 'feet' else m & flesh & (nm[0] == 'F'); own = own if not (w == 'legs' and 'socks' in d) else own & (src[..., 1] < .79 * src[..., 0]); und = m & flesh & (arm < .3) & (P[..., 1] < .02) & (P[..., 2] > 1.2) if 'under' in d and w == 'top' else np.zeros_like(m); skin |= own & ~und
+            m = g == i; k, a = (how, ()) if isinstance(how, str) else (how[0], how[1:]); own = m & flesh & (k in ('dye', 'guard', 'hood', 'shorts') or w == 'legs' and 'socks' in d) if w != 'feet' else m & flesh & (nm[0] == 'F'); own = own if not (w == 'legs' and 'socks' in d) else own & (src[..., 1] < .79 * src[..., 0]); und = m & flesh & (arm < .3) & (P[..., 1] < .02) & (P[..., 2] > 1.2) if 'under' in d and w == 'top' else np.zeros_like(m); und = bare(und); skin |= own & ~und
             if k == 'keep': o = mute(*a)
             elif k == 'dye': o = cloth(a[0])
             elif k == 'jeans': o = jeans(C, L, m, a[0])
-            elif k == 'track': red = C.gf((sat > .20).astype(np.float32), 1.)[..., None]; o = hx('#7f2b28') * (np.clip(f, .5, 1.6) ** 1.15 * (1 + .03 * w1))[..., None] * red + hx('#d8cdb6') * np.clip(L * 1.25, .1, 1.05)[..., None] * (1 - red)
+            elif k == 'letter':    # the jacket of the team: red wool, sleeves of cream leather, his letter in front and his name behind
+                sl = m & ((x < .32) | (x > .68)) & (y > .42) & (y < .86); z0 = P[..., 2][m & ~sl].min(); gr = C.gf((m & (sat < .20)).astype(np.float32), 1.)[..., None]; fill(((((x > .13) & (x < .175)) | ((x > .825) & (x < .87))) & sl) | (m & ~sl & (y > .435) & (y < .482)), i); wool = hx('#7a2826') * (np.clip(f, .5, 1.6) ** 1.1 * (1 + .05 * w2 + .03 * w1))[..., None]; lea = hx('#cbbd9b') * (np.clip(f, .45, 1.5) ** 1.5 * (1 + .02 * w1))[..., None]
+                zip_ = m & ~sl & (y > .50) & (y < .83) & ((np.abs(x - .497) < .011) | (np.abs(x - .411) < .012) | (np.abs(x - .601) < .012)); gr = gr * zip_[..., None]; o = wool * (1 - sl[..., None]) + lea * sl[..., None]; o = o * (1 - gr) + hx('#d8cdb6') * np.clip(L * 1.25, .1, 1.05)[..., None] * gr
+                def knit(q, v, hi):      # ribbed wool with two bands, where a jacket ends
+                    nonlocal o; b_ = np.maximum(ss(.20, .24, v) * ss(.40, .36, v), ss(.60, .64, v) * ss(.80, .76, v))[..., None]; kn = (hx('#7a2826') * (1 - b_) + hx('#d8cdb6') * b_) * (np.clip(f, .7, 1.25) * (.90 + .10 * np.sin(hi)))[..., None]; o = np.where(q[..., None], kn, o)
+                knit(sl & (y > .782), (y - .782) / .058, x * n * 1.1); wb = m & ~sl & (P[..., 2] < z0 + .062) & (((y > .5) & (y < .83)) | (y < .12)); knit(wb, (P[..., 2] - z0) / .062, x * n * 1.1)
+                def sewn(pic_, px, py, where, c0, c1):      # thick letters with an edge, sewn on
+                    h_, w_ = pic_.shape; q = m & where & (px > 1) & (px < w_ - 2) & (py > 1) & (py < h_ - 2); v = pic_[py[q].astype(int), px[q].astype(int)]; e_, i_ = ss(.15, .35, v)[:, None], ss(.60, .80, v)[:, None]; fl_ = (np.clip(f[q], .75, 1.25) * (1 + .07 * w2[q]))[:, None]; o[q] = o[q] * (1 - e_) + (hx(c1) * (1 - i_) + hx(c0) * i_) * fl_ * e_
+                FN = [p_ for p_ in ('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') if os.path.exists(p_)][0]
+                def word(w_, h_, items):
+                    a_, b_ = Image.new('L', (w_, h_)), Image.new('L', (w_, h_)); da, db = ImageDraw.Draw(a_), ImageDraw.Draw(b_)
+                    for tx, cx, cy, sz, ed in items: ft = ImageFont.truetype(FN, sz); da.text((cx, cy), tx, font=ft, fill=128, anchor='mm', stroke_width=ed, stroke_fill=128); db.text((cx, cy), tx, font=ft, fill=255, anchor='mm', stroke_width=ed // 4, stroke_fill=255)
+                    return np.maximum(np.asarray(a_), np.asarray(b_)).astype(np.float32) / 255
+                up = lambda zc, hh, h_: (zc + hh - P[..., 2]) / (2 * hh) * h_; sewn(word(300, 300, [('M', 150, 150, 210, 20)]), (P[..., 0] - .088 + .062) / .124 * 300, up(1.335, .062, 300), (P[..., 1] < 0) & ~sl, '#d8cdb6', '#2c2a2e')
+                sewn(word(1000, 800, [(c_, 500 + (i_ - 2.5) * 148, 190 - 46 * (1 - ((i_ - 2.5) / 2.5) ** 2), 150, 15) for i_, c_ in enumerate('MADDOX')] + [('1', 500, 500, 380, 26)]), (.155 - P[..., 0]) / .31 * 1000, up(1.270, .124, 800), (P[..., 1] > .03) & ~sl & (Nr[..., 1] > .2), '#d8cdb6', '#2c2a2e')
             elif k == 'camp':      # what every camper gets on the first day
                 fill((x > .40) & (x < .60) & (y > .50) & (y < .76) & m, i); o = cloth('#cbc2aa'); im = Image.new('L', (1024, 760)); q = ImageDraw.Draw(im); FN = [p_ for p_ in ('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') if os.path.exists(p_)]; ft = ImageFont.truetype(FN[0] if FN else HERE + '/../reenie-beanie.ttf', 150); q.text((512, 120), 'CAMP', font=ft, fill=255, anchor='mm'); q.text((512, 640), 'LOON LAKE', font=ft, fill=255, anchor='mm')
                 for X0, H_ in ((330, 250), (512, 340), (694, 250)): [q.polygon([(X0, 540 - H_ + j * H_ * .22), (X0 - 46 - j * 22, 540 - H_ + (j + 1.6) * H_ * .25), (X0 + 46 + j * 22, 540 - H_ + (j + 1.6) * H_ * .25)], fill=255) for j in range(3)]
@@ -101,12 +176,15 @@ def paint(who, reach, pj=False):
                 for a0, b0, co in bd: q = (ss(a0 - .0015, a0 + .0015, z) * ss(b0 + .0015, b0 - .0015, z))[..., None]; kn = kn * (1 - q) + hx(co) * (np.clip(L / np.median(L[m]), .6, 1.15) ** 1.5)[..., None] * q
                 o = kn * (1 - bl) + hx('#c9a7a0') * np.clip(.35 + L * .8, .5, 1.1)[..., None] * bl
             elif k in ('guard', 'hood'):
-                gr = C.gf(((src[..., 1] > src[..., 0] + .07) & (src[..., 1] > src[..., 2] + .05)).astype(np.float32), 1.2)[..., None]; lo = (x > .50) & (x < .62) & (y > .55) & (y < .655); fill(lo & (sat > .06) & m, i); zi = C.gf((L > .40).astype(np.float32), .8)[..., None] * (1 - gr) * ~lo[..., None]; co = '#96352c' if k == 'guard' else '#8f93ad'; o = cloth(co, 1.25) * (1 - gr) * (1 - zi) + hx('#ddd3bd') * np.clip(.6 + .6 * L, .5, 1.1)[..., None] * gr + hx('#b9b4a8') * L[..., None] * 1.3 * zi
+                gr = C.gf(((src[..., 1] > src[..., 0] + .07) & (src[..., 1] > src[..., 2] + .05)).astype(np.float32), 1.2)[..., None]; lo = (x > .50) & (x < .62) & (y > .55) & (y < .655); fill(lo & C.nd_grow(sat > .045, 9) & m, i); zi = C.gf((L > .40).astype(np.float32), .8)[..., None] * (1 - gr) * ~lo[..., None]; co = '#96352c' if k == 'guard' else '#8f93ad'; o = cloth(co, 1.25) * (1 - gr) * (1 - zi) + hx('#ddd3bd') * np.clip(.6 + .6 * L, .5, 1.1)[..., None] * gr + hx('#b9b4a8') * L[..., None] * 1.3 * zi
                 if k == 'guard': cx, cz = .075, 1.265; u, v = np.abs(P[..., 0] - cx), np.abs(P[..., 2] - cz); q = m & (P[..., 1] < 0) & (arm < .3) & (((u < .009) & (v < .027)) | ((v < .009) & (u < .027))); q = C.gf(q.astype(np.float32), 1.2)[..., None]; o = o * (1 - q) + hx('#e6dcc6') * np.clip(f, .7, 1.2)[..., None] * q
+            elif k == 'goth': wo = ss(.02, .05, C.gf(src[..., 0] - src[..., 2], 3))[..., None]; o = hx('#232227') * (np.clip(f, .5, 1.6) ** 1.25 * (1 + .05 * w2 + .03 * w1))[..., None] * wo + mute(.5, 1.02) * (1 - wo)
             elif k == 'shorts': lt = C.gf(((P[..., 2] < .575) & ~flesh).astype(np.float32), 2.)[..., None]; o = jeans(C, L, m, 2) * (1 - lt) + hx('#d8cfba') * np.clip(.55 + .6 * L, .5, 1.1)[..., None] * lt
             c[m] = o[m]
             if und.any(): u_ = C.gf(C.nd_grow(und, 3).astype(np.float32), 1.2)[..., None] * m[..., None]; c = c * (1 - u_) + hx(d['under']) * (np.clip(C.gf(f, 6), .8, 1.1) * (1 + .03 * w1 + .02 * w2))[..., None] * u_
         skin |= g == len(d['wear'])
+        if plain.any():      # the plain shirt under it: in the shade of the edge it comes out of, ribbed round the neck
+            X0, Y0, W0, H0 = d['box']; v = (1 - y - Y0) / H0; u = (x - X0) / W0; rb = ss(.77, .80, v); o = hx(d['shirt']) * ((1 - .42 * ss(.16, .0, v)) * (1 + .035 * w1 + .025 * w2) * (1 - .10 * rb * (.5 + .5 * np.sin(u * 2 * np.pi * 74))) * (1 - .28 * np.exp(-((v - .785) / .016) ** 2)))[..., None]; c[plain] = o[plain]
     # skin is the same skin as the face
     w_ = skin & np.isin(g, [i for i, k in enumerate(names) if k == M + '16']) & (x > .74) & (y > .785) & (y < .855)      # nobody wears a watch in bed
     if w_.any(): a = C.gf(w_.astype(np.float32), 5); L = L * (1 - a) + np.median(L[skin & ~w_ & (x > .70) & (y > .70)]) * a; src = src * (1 - a[..., None]) + np.median(src[skin & ~w_ & (x > .70) & (y > .70)], 0) * a[..., None]
@@ -115,7 +193,7 @@ def paint(who, reach, pj=False):
         z = P[..., 2]; top = .40 if who == 'howard' else .215; m = (g == 1) & (z < top + .002) & (np.abs(P[..., 0]) < .25); k = C.gf(m.astype(np.float32), .8)[..., None]; rib = .94 + .06 * np.sin(rnd * 2 * np.pi / .0065); so = hx('#dcd4c2') * (np.clip(r, .8, 1.15) * rib)[..., None]
         for a0, b0 in ((top - .050, top - .034), (top - .026, top - .010)): q = (ss(a0 - .001, a0 + .001, z) * ss(b0 + .001, b0 - .001, z))[..., None]; so = so * (1 - q) + hx(d['socks'] if who == 'howard' else '#96352c') * q
         c = c * (1 - k) + so * k
-    c = C.brushed(C.bleed(c, hit).astype(np.float32), 3, 1.8) * np.where(skin, 1, np.clip(seam, .55, 1.35))[..., None]; nm = 'tee' if pj else 'coat'; big = 1024 if who in ('troy', 'mitch', 'paige', 'kim', 'howard', 'luke', 'wren') and not pj else 768; C.save(C.bleed(c, hit), f'{who}_{nm}', 86, big); C.bumps(C.relief(g, names), f'{who}_{nm}_n', 512, 1.4, 1.)
+    c = C.brushed(C.bleed(c, hit).astype(np.float32), 3, 1.8) * np.where(skin, 1, np.clip(seam, .55, 1.35))[..., None]; nm = 'tee' if pj else 'coat'; big = 1024 if who in ('troy', 'mitch', 'paige', 'kim', 'howard', 'luke', 'wren') and not pj else 768; C.save(C.bleed(c, hit), f'{who}_{nm}', 86, big); rl = C.relief(g, names); rl[C.nd_grow(plain, 6) & ((g == 4) | (g < 0))] = (.5, .5, 1); C.bumps(rl, f'{who}_{nm}_n', 512, 1.4, 1.)
 # ---- heads
 def hairline(who, h, n):
     """hair and skin tell themselves apart: by colour and by how restless they are. what is in the middle of a face is never hair, nor is a neck"""
