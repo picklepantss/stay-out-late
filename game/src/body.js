@@ -198,7 +198,7 @@ export function makeBody(J, who, act) {
   function slim(n, w, dt) {
     const U = P['uarm' + n], F = P['farm' + n], H = P['hand' + n], ax = kn.copy(H).sub(U).normalize(), u = a1.copy(F).sub(U); const m = u.dot(ax); u.addScaledVector(ax, -m); const r = u.length(), K = 'sl' + n; let turn = 0;
     if (r > .03) { a2.crossVectors(ax, u); const deep = t => { b3.copy(U).addScaledVector(ax, m).addScaledVector(u, Math.cos(t)).addScaledVector(a2, Math.sin(t)); let o = -1; for (const f of [0, .3, .6]) o = Math.max(o, belly(b4.copy(b3).lerp(H, f), .045 - .01 * f)); return o; }, d0 = deep(0); if (d0 > .012) { const g = (sm[K] || 0) < 0 ? -1 : 1; let best = d0; for (let t = .08; t < 1.7 && best > .012; t += .08) for (const k of [g, -g]) { const d = deep(t * k); if (d < best - 1e-4) { best = d; turn = t * k; if (d <= .012) break; } } } }
-    turn = sm[K] = damp(sm[K] || 0, turn * w, 14, dt); if (Math.abs(turn) > .004 && r > .01) { q1.setFromAxisAngle(ax, turn); D['uarm' + n].premultiply(q1); D['farm' + n].premultiply(q1); place('farm' + n); }
+    turn = sm[K] = sm.cut ? turn * w : damp(sm[K] || 0, turn * w, 14, dt); if (Math.abs(turn) > .004 && r > .01) { q1.setFromAxisAngle(ax, turn); D['uarm' + n].premultiply(q1); D['farm' + n].premultiply(q1); place('farm' + n); }
   }
   // an arm that is free was recorded on somebody in a thin shirt. it stays on top of what this one has on
   const ALONG = [[0, .045], [.35, .042], [.7, .036], [1, .030], [1.5, .020]];
@@ -342,7 +342,7 @@ export function makeBody(J, who, act) {
       const h = st.hands?.[n], K = 'h' + n; if (h) sm['T' + n] = h; ease(K, h ? 1 : 0, (h?.k || 6) * 1.6, dt); const g = sm['T' + n]; if (!(sm[K] > .002 && g)) { if (HO[n]) HO[n].w = 0; } else { const T = V(...g.p), hq = g.q.clone(); if (g.of) { if (g.of === 'chest') T.add(HEART); T.applyQuaternion(D[g.of]).add(P[g.of]); hq.premultiply(D[g.of]); if (sit > .01) T.y = Math.max(T.y, mix(T.y, P.hips.y + .085, sit)); } lap(T, .5 + .5 * sit); follow(n, T, hq, sm[K], dt); to(n, sm[K], hq, T, V(...(g.pole || [s * .7, -.8, -.3]))); held[n] = Math.max(held[n], sm[K]); }
       if (SA) { const g = SA['h' + n], k = sk * g.w; held[n] = Math.max(held[n] * (1 - sk), k); if (k > .002) { const K = g.ka || g.kb ? knee(n, s) : null, at = K ? K.p.multiplyScalar(g.kn).add(g.p) : g.p.clone(); if (g.on < .99) lap(at, 1 - g.on, mix(.05, .015, g.kn)); to(n, k, a => { const fr = V4.copy(a).multiply(E(-.12, 0, 0)), A = g.ka ? K.q : g.qa || fr, B = g.kb ? K.q : g.qb || fr; return A.clone().slerp(B, g.e); }, at, g.pole, g.on); } }
       { const w = 1 - cl(Math.max(held[n], air, n === 'R' ? aR : strap, sk)); if (w > .01) { narrow(n, s, w, dt); over(n, w, dt); mind(n, s, w, dt); } if (w < .99 || Math.abs(sm['sl' + n] || 0) > .004) slim(n, 1 - w, dt); }
-      swivel('uarm' + n, 'farm' + n, 'hand' + n, dt, !FT.seen);
+      swivel('uarm' + n, 'farm' + n, 'hand' + n, dt, !FT.seen || sm.cut); if (n === 'R') sm.cut = 0;
     }
     // ---- fingers: as they were recorded, or round what they hold
     grip.set(2.9, mix(2.9, 2.1, aR)); if (sill || (st.edge && sit)) grip.setScalar(mix(grip.x, .25, Math.max(sill, sit))); if (ride) { grip.x = 2.5; grip.y = mix(2.5, 2.1, aR); } if (sm.hL > .01 && sm.TL?.grip != null) grip.x = mix(grip.x, sm.TL.grip, sm.hL); if (sm.hR > .01 && sm.TR?.grip != null) grip.y = mix(grip.y, sm.TR.grip, sm.hR); if (SA) { grip.x = mix(grip.x, SA.hL.grip, sk * SA.hL.w); grip.y = mix(grip.y, SA.hR.grip, sk * SA.hR.w); }

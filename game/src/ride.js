@@ -48,7 +48,7 @@ export function makeRide(G) {
   }
   const go = (d, first) => { dir = d; lead = first; G.sim = dt => { Object.values(R).forEach((r, i) => { r.think?.(r, dt); pedal(r, dt, r === lead && !P.locked ? I.move : null); }); Object.values(R).forEach(put); }; };
   // the radio, in her hand or not, from one picture to the next
-  const radio = (X, y) => { (X === J ? P.st : X.st).hold = y ? 'walkie' : null; X.sm.armR = y ? 1 : 0; X.sm.armR_v = 0; X.walkie.visible = y; };
+  const radio = (X, y) => { (X === J ? P.st : X.st).hold = y ? 'walkie' : null; X.sm.armR = y ? 1 : 0; X.sm.armR_v = 0; X.sm.cut = 1; X.walkie.visible = y; };        // (behind a cut: her elbow is where it belongs at once, too)
   const on = r => { (r.k === 'J' ? P.st : r.who.st).ride = r; if (r.k !== 'J') { r.who.root.visible = true; r.who.st = { speed: 0, yawRate: 0, busy: true, ride: r, look: null }; } else Object.assign(P.st, { ride: r, busy: true, hands: null, hold: null, look: null }); lampOn(r.bike); };
   const off = () => { G.sim = null; S.wheel = 0; for (const k in R) { const r = R[k]; (k === 'J' ? P.st : r.who.st).ride = null; r.who.root.rotation.set(0, r.yaw, 0); delete R[k]; } };
   const at = s => new Promise(ok => { const h = () => { if (R.J.s > s) { G.tasks.delete(h); ok(); } }; G.tasks.add(h); });
