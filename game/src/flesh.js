@@ -17,7 +17,7 @@ export function fringe(o) { const f = o.clone(), m = o.material.clone(); m.onBef
 // the heads: skin, hair, eyes and mouth are all on one photographed sheet; loose locks and lashes on another
 const SHEET = { j_face: 'face', j_mane: 'face', j_ball: 'face', j_mouth: 'face', j_lash: 'strand', j_strand: 'strand' };
 const WRAP = 'vec3 dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + uWarm ) / ( 1. + uWarm ) ); dotNL*=dotNL*.25+.75; vec3 hv=normalize(directLight.direction+geometryViewDir); float nh=saturate(dot(geometryNormal,hv)),nl=saturate(dot(geometryNormal,directLight.direction)*1.6+.05),fr=.35+.65*pow(1.-saturate(dot(geometryViewDir,hv)),4.); reflectedLight.directDiffuse+=directLight.color*nl*fr*(pow(nh,14.)*.045+pow(nh,58.)*.060)*smoothstep(.06,.30,material.diffuseColor.g);';
-const HAIR = { josie: [.92, .99, 1.08], tess: [.92, .92, .94] };
+const HAIR = { josie: [.92, .99, 1.08], tess: [1.0, .945, .87] };
 function headpiece(o, J, who, jobs, n) {
   const P = o.material.name.replace(/_.*/, '_'), face = n === 'j_face', mane = n === 'j_mane', ball = n === 'j_ball', mouth = n === 'j_mouth', loose = n === 'j_strand', lash = n === 'j_lash', m = new THREE.MeshLambertMaterial({ vertexColors: true, side: loose || lash ? 2 : 0 });
   if (mane || loose) m.color.setRGB(...(HAIR[who] || [1, 1, 1])); if (loose) m.alphaTest = .5; if (lash) { m.transparent = true; m.depthWrite = false; }
@@ -25,7 +25,8 @@ function headpiece(o, J, who, jobs, n) {
   const u = { uFade: J.fade ||= { value: 1 }, uRim: J.rim, uWarm: { value: V3(...(WARM[who] || [.24, .185, .160])) }, uMo: J.uMo, uLid: J.uLid, uPit: J.uPit, ...J.own };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u); let f = 'uniform vec3 uRim,uWarm; uniform float uMo;\n' + s.fragmentShader, glow = '';
-    if (face) { f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, WRAP)); glow = 'float sp=pow(clamp(dot(normalize(vv+vec3(-.25,.85,.3)),nn),0.,1.),22.); outgoingLight+=uRim*smoothstep(.10,.30,diffuseColor.g)*(sp*.40+f*(.20+diffuseColor.rgb))+uRim*f*diffuseColor.rgb*.5*(1.-smoothstep(.10,.30,diffuseColor.g));'; }
+    if (face) { f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, WRAP)); glow = 'f*=smoothstep(-.72,-.08,nn.y); '      /* none of it gets in under a chin, between that and the neck */
+      + 'float sp=pow(clamp(dot(normalize(vv+vec3(-.25,.85,.3)),nn),0.,1.),22.); outgoingLight+=uRim*smoothstep(.10,.30,diffuseColor.g)*(sp*.40+f*(.20+diffuseColor.rgb))+uRim*f*diffuseColor.rgb*.5*(1.-smoothstep(.10,.30,diffuseColor.g));'; }
     else if (mane || loose) {
       if (loose) f = f.replace('#include <alphatest_fragment>', '{ vec2 px=vMapUv*2048.; float lod=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))))); diffuseColor.a*=1.+lod*.25; }\n#include <alphatest_fragment>');
       f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, 'float dotNL=saturate((dot(geometryNormal,directLight.direction)+.35)/1.35);').replace(ADD, ADD + ' { vec3 hv=normalize(directLight.direction+geometryViewDir); float nh=saturate(dot(geometryNormal,hv)),lit=smoothstep(-.1,.5,dot(geometryNormal,directLight.direction)); reflectedLight.directDiffuse+=directLight.color*lit*(material.diffuseColor*pow(nh,9.)*.36+vec3(.018)*pow(nh,34.)*smoothstep(.02,.16,material.diffuseColor.g)); }'));

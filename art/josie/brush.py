@@ -51,7 +51,8 @@ def skin(h, look, hair_=None):
     v = np.linspace(-1, 1, 81); line = ml + (mc - ml) * v ** 2; top = line - (line - mt) * (1 - np.abs(v) ** 2.0) ** .85 * (1 - .20 * np.exp(-(v / .13) ** 2)); bot = line + (mb - line) * (1 - np.abs(v) ** 2.3) ** .80; X = .5 + v * hw * 1.03; lipd = shape(n, list(zip(X, top)) + list(zip(X, bot))[::-1]); lip = ss(.0022, -.0034, lipd)
     feat = np.clip(ss(.012, .008, d) + brow_ * 3 + nos * 3 + ss(.006, .002, lipd), 0, 1); body = ((y > .10) & (L > .20)); w = (body * (1 - feat)).astype(float) * (1 if hair_ is None else ss(.25, .02, gf(hair_, 3)))
     # calm skin: the big tones stay, the pores go
-    big = blur(h, w, .020 * n); mid = blur(h, w, .0070 * n); tone = hx(look['skin']); big = np.maximum(big, .74 * big[(at(.5, .33, .15, .10) < 1)].mean(0) * ss(.20, .27, np.abs(x - .5))[..., None]) if yg else big; base = tone * (lum(big) / lum(big)[(at(.5, .33, .15, .10) < 1)].mean())[..., None] ** (.34 if yg else .42); base = base * .70 + tone * .30; base = base * (1 + (lum(mid) / np.maximum(lum(big), .05) - 1) * (.30 if yg else .50))[..., None]
+    big = blur(h, w, .020 * n); mid = blur(h, w, .0070 * n); tone = hx(look['skin']); big = np.maximum(big, .74 * big[(at(.5, .33, .15, .10) < 1)].mean(0) * ss(.20, .27, np.abs(x - .5))[..., None]) if yg else big; ev = (np.maximum(.85 * ss(.262, .215, y) * ss(.245, .20, mir), .55 * ss(.435, .470, y)) if yg else 0 * y)[..., None]; big = big * (1 - ev) + big[(at(.5, .33, .15, .10) < 1)].mean(0) * ev; base = tone * (lum(big) / lum(big)[(at(.5, .33, .15, .10) < 1)].mean())[..., None] ** (.34 if yg else .42); base = base * .70 + tone * .30; base = base * (1 + (lum(mid) / np.maximum(lum(big), .05) - 1) * (.30 if yg else .50))[..., None]
+    if yg and hair_ is not None: a_ = hair_.astype(float); base = base * (1 - .30 * gf(a_, .012 * n) * (1 - a_) * ss(.42, .36, y))[..., None]      # a little shade under the hair
     if 'age' in look: fine = blur(h, w, .0020 * n); base = base * (1 + np.clip(lum(fine) / np.maximum(lum(mid), .05) - 1, -.30, .12) * look['age'])[..., None]      # the folds of an older face stay
     rnd = np.random.default_rng(3); q = lambda s: (lambda g: g / g.std())(gf(rnd.normal(size=(n, n)), s)); base = dabs(base * (1 + q(8) * .011 + q(30) * .010)[..., None], 9)
     wash = lambda c, a: base * (1 - a[..., None]) + hx(c) * a[..., None]; g = lambda *a: np.exp(-at(*a) ** 2); bl = look.get('blush', 1.)
@@ -118,6 +119,13 @@ def sheet(who, h, piece, line, under):
     o = np.where(sk[..., None], b, o)
     o = o * (1 - (under * .38)[..., None]) + o * hx(LOOK[who]['shade']) * (under * .38)[..., None]
     if line.any(): st = flow(np.clip(np.random.default_rng(5).random((n, n)) * .4 + L * .6, 0, 1), 10, 5); o = o * (1 - s) + (root * (1 + (st - st.mean())[..., None] * .8)) * s
-    a = a[..., None]; return o * (1 - a) + t * a
+    LAST[who] = (1 - a) * (1 - line); a = a[..., None]; return o * (1 - a) + t * a
+LAST = {}      # how much of the sheet painted last is skin
+def bleed(c, on):
+    """colour runs on beyond the edge of every piece (on: where there are any), or the dark around them shines through the seams"""
+    from scipy.ndimage import distance_transform_edt as edt, binary_erosion; e = binary_erosion(on, iterations=2, border_value=1); i = edt(~e, return_distances=False, return_indices=True); return np.where(e[..., None], c, c[i[0], i[1]])
+def relief(own, child, skin_):
+    """the normal map of a young face: eyes, nose, mouth and cheeks from a child's, ears and hair its own, and forehead, jaw and neck quite smooth. skin_: how much of it is skin"""
+    n = own.shape[0]; y, x = np.mgrid[0:n, 0:n] / n; m = np.abs(x - .5); f = ss(1.12, .84, np.hypot(m / .165, (y - .345) / .118))[..., None]; e = (ss(.186, .206, m) * ss(.262, .285, y) * ss(.450, .420, y))[..., None]; c = np.array([127.5, 127.5, 255.]) * (1 - np.maximum(f, e)) + child * f + own * np.maximum(e - f, 0); return own * (1 - skin_[..., None]) + c * skin_[..., None]
 def strands(who, op, lash):
     a = op[..., 3]; c = op[..., :3]; l = lum(c); lash = lash if lash.shape == a.shape else np.zeros(a.shape, bool); w = (a > .08).astype(float); l = np.where(a > .08, l, gf(l * w, 6) / np.maximum(gf(w, 6), 1e-3)); t = hair(l, a > .5, RIBBON[who], fine=FINE.get(who, 0)); al = gf(a, 2.2); al = ss(.34, .60, al * .8 + a * .2) if who != 'dell' else a; al = np.where(lash, a, al); k = lash[..., None]; return np.dstack([np.where(k, c * .4, t), al])

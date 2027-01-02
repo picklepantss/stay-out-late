@@ -282,15 +282,16 @@ def face(who):
     if hm.any(): e = binary_erosion(hm, iterations=2); d_e, i_e = edt(~e, return_indices=True); go = (d_e > 0) & (d_e < 30) & ~binary_dilation(ot, iterations=3); o = np.where(go[..., None], o[i_e[0], i_e[1]], o)
     if 'under' in KIDS[who]:
         import cloth as C; q = z['kind'] == 0; p = type('P', (), dict(X=z['X'].astype(float), T=z['T'][q], UV=z['UV'][q].astype(float))); at, gi = C.spread([p], n); an = np.arctan2(at[..., 0], .018 - at[..., 1]); e = at[..., 2] - (-.067 - .029 * np.cos(an)); on = (gi >= 0) & (at[..., 2] < -.03) & (y > .5); k = (gf((on & (e < 0)).astype(np.float32), 1.2))[..., None]; rib = 1 - .16 * np.exp(-((e + .0125) / .0016) ** 2) - .10 * np.exp(-((e + .0005) / .0016) ** 2) + .05 * ((e > -.0125) & (e < 0)); cl = C.hx(KIDS[who]['under']) * (rib * (1 + .03 * C.noise(n, 26, 1)))[..., None]; o = o * (1 - k) + cl * k
+    on = mask((0, 1, 2, 4)); o = brush.bleed(o, on)
     sv = lambda c, nm, s, q=88: (lambda im: (im.resize((s, s), Image.LANCZOS).save(rocket.TX + f'{who}_{nm}.webp', quality=q, method=6, exact=True), print(who, nm, s, os.path.getsize(rocket.TX + f'{who}_{nm}.webp') // 1000, 'KB')))(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))); sv(o, 'face', 1024); im = Image.open(g('head_normal')[0]).convert('RGB').resize((512, 512), Image.LANCZOS)
-    if look.get('young'): c = np.asarray(Image.open(glob.glob(rocket.AV + f"/Children/{look['young']}/Textures/*head_normal.tga")[0]).convert('RGB').resize((512, 512), Image.LANCZOS)).astype(float); k = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS))[..., None] / 255.; k = np.maximum(k, ((np.mgrid[0:512, 0:512][0] > 300))[..., None]); im = Image.fromarray((np.asarray(im) * k + c * (1 - k)).astype(np.uint8))
-    im.save(rocket.TX + f'{who}_face_n.webp', quality=88, method=6); loose(who)
+    if look.get('young'): c = np.asarray(Image.open(glob.glob(rocket.AV + f"/Children/{look['young']}/Textures/*head_normal.tga")[0]).convert('RGB').resize((512, 512), Image.LANCZOS)).astype(float); k = np.asarray(Image.fromarray(((1 - a) * mask((0,)) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)) / 255.; im = Image.fromarray(brush.relief(np.asarray(im).astype(float), c, k).astype(np.uint8))
+    im = Image.fromarray(brush.bleed(np.asarray(im), np.asarray(Image.fromarray(on).resize((512, 512), Image.NEAREST)))); im.save(rocket.TX + f'{who}_face_n.webp', quality=88, method=6); loose(who)
 def loose(who):
     """the sheet of loose hair: the artists' locks repainted, and below them those drawn for this head (hair.py)"""
     import brush, rocket, era, hair; d = rocket.AV + '/' + rocket.CAST[who] + '/Textures/'; f = [d + f for f in os.listdir(d) if f.endswith('opacity_color.tga')]; z = np.load(f'{HERE}/src/{who}_head.npz'); own = (z['kind'] == 5).any() and who not in era.BALD; lk = era.LOCK.get(who); n = 1024; op = None
     if f and own:
         im = Image.new('L', (n, n)); dr = ImageDraw.Draw(im); [dr.polygon([(u * n, (1 - v) * n) for u, v in t], fill=255, outline=255) for t, k in zip(z['UV'], z['kind']) if k == 3]; op = brush.strands(who, np.asarray(Image.open(f[0]).convert('RGBA').resize((n, n), Image.LANCZOS)) / 255., np.asarray(im) > 0)
-    if lk: op = hair.under(op, RIBBON[who], *lk) if op is not None else hair.strip(RIBBON[who], lk[0], n, n // 2)
+    if lk: op = hair.under(op, RIBBON[who], *lk) if op is not None else hair.strip(RIBBON[who], lk[0], n, n // 2, lk[2], *lk[3:])
     if op is None: return
     s = n if lk or KIDS[who]['head'][0] == 'F' or who in ('mitch', 'luke') else 512; im = Image.fromarray((np.clip(op, 0, 1) * 255).astype(np.uint8)); im = im.resize((s, s * im.size[1] // n), Image.LANCZOS) if s != n else im; im.save(rocket.TX + f'{who}_strand.webp', quality=86, method=6, exact=True); print(who, 'strand', im.size, os.path.getsize(rocket.TX + f'{who}_strand.webp') // 1000, 'KB')
 register()

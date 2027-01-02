@@ -12,7 +12,7 @@ FACES = {
     # the one on the yearbook cover: broad, straight, a square chin
     'troy': dict(sex='m', rest=0.08, mix={'boy1': .42}, own=.35, eyes=(.10, .6, -.4, .2, 1), open=.18, nose=(.04, 1.6, 1.2, .2, 0), lips=(.10, .07, 0), chin=(2.6, -.08, 1.0), jaw=-.5, cheek=.6, bone=1.2, brow=.6, neck=.97, wide=.03, big=1.01),
     # a narrow fox: ears, freckles, no chin to speak of
-    'mitch': dict(sex='m', mix={'boy1': .45}, own=.5, eyes=(.17, -1.2, .6, .6, -2), open=.45, nose=(.16, .2, 2.6, -.4, .10), lips=(.0, .10, .4), chin=(4.2, .16, -3.2), jaw=5.0, cheek=.4, bone=.6, brow=1.6, ears=(.16, 20), neck=.78, wide=-.045, big=1.045),
+    'mitch': dict(sex='m', rest=.07, mix={'boy1': .45}, own=.5, eyes=(.17, -1.2, .6, .6, -2), open=.45, nose=(.16, .2, 2.6, -.4, .10), lips=(.0, .10, .4), chin=(4.2, .16, -3.2), jaw=5.0, cheek=.4, bone=.6, brow=1.6, ears=(.16, 20), neck=.78, wide=-.045, big=1.045),
     # long and fine: high bones, a wide mouth
     'dex': dict(sex='m', mix={'boy2': .42}, own=.5, eyes=(.14, .4, .4, .8, 3), open=.24, nose=(.05, 2.0, 1.4, 1.0, 0), lips=(.18, .05, 0), chin=(1.0, .10, .6), jaw=3.4, cheek=-.6, bone=2.2, brow=1.0, fore=1.4, ears=(.04, 6), neck=.84, wide=-.035, big=1.0),
     # the big one: a round face, and small things in the middle of it

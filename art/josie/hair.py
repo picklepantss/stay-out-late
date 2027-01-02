@@ -3,8 +3,8 @@ and hair that was cut with clippers and a ruler: a box. era.py says who wears wh
 import math, numpy as np
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); unit = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12); C0 = np.array([0, .018, .080]); COLS = 8
 # ---- drawn: eight locks side by side, roots up. or something that fills its place: bristles, fuzz
-def strip(stops, kinds, w, h, seed=1):
-    """-> h x w x 4, 0..1"""
+def strip(stops, kinds, w, h, seed=1, calm=1.):
+    """-> h x w x 4, 0..1. calm: how much one hair differs from the next"""
     import brush; from PIL import Image, ImageDraw; from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as gf
     q = 3; rng = np.random.default_rng(seed); cw = w // COLS; im = Image.new('RGBA', (w * q, h * q), (0, 0, 0, 0)); dr = ImageDraw.Draw(im); tone = lambda t: tuple(int(c * 255) for c in np.clip(brush.ramp(np.array([t]), stops)[0], 0, 1)) + (255,); i = 0
     while i < COLS:
@@ -21,15 +21,15 @@ def strip(stops, kinds, w, h, seed=1):
         else:
             N, tip, wob, turns, lmin = {'soft': (150, .30, .05, .8, .72), 'feather': (120, .55, .05, .7, .60), 'spike': (110, .10, .02, .5, .66), 'wisp': (16, .45, .07, .9, .55), 'wave': (130, .34, .11, 2.1, .74), 'curl': (105, .50, .17, 3.4, .70)}[k]; u = np.linspace(0, 1, 26); ph = rng.random() * 6.3; lean = rng.normal() * .05
             hairs = []
-            for _ in range(N): r = np.clip(rng.normal() * .5, -1, 1); g = rng.integers(0, 5); rg = (g - 2) / 2.6; body = .40 * (1 - .15 * ss(.4, 0, u)) * (1 - ss(.45, 1, u) * (1 - tip)); x = (r * .62 + rg * .38 * ss(.1, .8, u)) * body + wob * np.sin(ph + u * turns * 6.283 + g * .35 * (turns > 1)) * ss(0, .25, u) * (.6 + .4 * (1 - u)) + lean * u + rng.normal() * .008; L = lmin + (1 - lmin) * rng.random() * (1 - .5 * abs(r)); hairs.append((.54 + .19 * rng.normal() - .15 * abs(r), x, u * L, r))
+            for _ in range(N): r = np.clip(rng.normal() * .5, -1, 1); g = rng.integers(0, 5); rg = (g - 2) / 2.6; body = .40 * (1 - .15 * ss(.4, 0, u)) * (1 - ss(.45, 1, u) * (1 - tip)); x = (r * .62 + rg * .38 * ss(.1, .8, u)) * body + wob * np.sin(ph + u * turns * 6.283 + g * .35 * (turns > 1)) * ss(0, .25, u) * (.6 + .4 * (1 - u)) + lean * u + rng.normal() * .008; L = lmin + (1 - lmin) * rng.random() * (1 - .5 * abs(r)); y0 = .11 * rng.random() ** 1.5; hairs.append((.54 + (.19 * rng.normal() - .15 * abs(r)) * calm, x, y0 + u * (L - y0), r))      # roots: not one line, or every lock shows where it begins
             hairs.sort(key=lambda a: a[0] + rng.normal() * .12)
             for t, x, y, r in hairs:
                 P = np.c_[x0 + (x + .5) * W, y * H * .99]
                 for a in range(len(P) - 1): sh = .76 + .24 * ss(0, .16, y[a]) + .10 * math.sin(ph + y[a] * turns * 6.283 * 1.0 + 1.2) * (turns > 1); dr.line([tuple(P[a]), tuple(P[a + 1])], fill=tone(np.clip(t * sh + .10 * (y[a] - .3), .02, .98)), width=max(1, int((1.9 if k != 'wisp' else 1.3) * q * (1 - .55 * y[a]))))
     a = np.asarray(im).astype(np.float32) / 255; al = a[..., 3]; c = a[..., :3] * al[..., None]; f = lambda m: m.reshape(h, q, w, q, -1).mean((1, 3)); A = f(al)[..., 0]; c = f(c) / np.maximum(A, 1e-3)[..., None]; i_ = edt(A < .5, return_distances=False, return_indices=True); c = np.where((A < .5)[..., None], c[i_[0], i_[1]], c); return np.dstack([c, ss(.10, .75, A)])
-def under(sheet, stops, kinds, part=.5, seed=1):
+def under(sheet, stops, kinds, part=.5, seed=1, calm=1.):
     """somebody's loose hair, and the strip below it. part: how high the strip is, of the sheet"""
-    n = sheet.shape[1]; return np.vstack([sheet, strip(stops, kinds, n, int(n * part), seed)]) if part else strip(stops, kinds, n, n // 2, seed)
+    n = sheet.shape[1]; return np.vstack([sheet, strip(stops, kinds, n, int(n * part), seed, calm)]) if part else strip(stops, kinds, n, n // 2, seed, calm)
 # ---- set on a head
 class Scalp:
     """a head to set hair on. X: metres from the joint it turns on"""
@@ -48,19 +48,19 @@ class Scalp:
         k = (round(az, 1), round(el, 1)); s.r_ = getattr(s, 'r_', {})
         if k not in s.r_: u = look(az, el); s.r_[k] = float((s.hit(u, c)[0] - c) @ u)
         return s.r_[k]
-    def lay(s, keys, w, col, part, m=6, tone=(.62, 1.), sw=None, flip=False, fall=0., out=(0, 0), curl=(0, 0, 0), arch=.16, roll=0., c=C0, twist=0.):
+    def lay(s, keys, w, col, part, m=6, tone=(.62, 1.), sw=None, flip=False, fall=0., out=(0, 0), curl=(0, 0, 0), arch=.16, roll=0., c=C0, twist=0., rnd=.30):
         """one lock, laid like a shingle. keys: (az, el, height over the head) from its root to its tip. fall: and then that far straight down, drifting by out (sideways away from the head, back). curl: (how wide, turns, where it starts). the light on it is the light on all of the hair, more than its own"""
         from scipy.interpolate import PchipInterpolator as I; K = np.asarray(keys, float); t = np.r_[0, np.cumsum(np.hypot(np.hypot(np.diff(K[:, 0]) * np.cos(np.radians((K[1:, 1] + K[:-1, 1]) / 2)), np.diff(K[:, 1])) * .0018, np.diff(K[:, 2])) + 1e-5)]; Lk = t[-1]; L = Lk + fall; mk = max(2, round(m * Lk / L)) if fall else m; q = I(t / Lk, K)(np.linspace(0, 1, mk + 1)); P = [c + look(a, e) * (s.far(a, e, c) + h) for a, e, h in q]
         if fall:
             d = unit(P[-1] - P[-2]); o = unit((P[-1] - c) * [1, 1, 0]); n = m - mk
             for i in range(n): d = unit(d * .5 + np.array([0, 0, -1.]) * .7 + o * out[0] + np.array([0, out[1], 0])); P.append(P[-1] + d * fall / n)
-        s.ribbon(np.array(P), w, col, part, tone, sw, flip, curl, arch, roll, c, twist)
-    def ribbon(s, P, w, col, part, tone=(.62, 1.), sw=None, flip=False, curl=(0, 0, 0), arch=.16, roll=0., c=C0, twist=0., clear=None):
-        """a lock along points. clear: not nearer to the head than that"""
+        s.ribbon(np.array(P), w, col, part, tone, sw, flip, curl, arch, roll, c, twist, rnd=rnd)
+    def ribbon(s, P, w, col, part, tone=(.62, 1.), sw=None, flip=False, curl=(0, 0, 0), arch=.16, roll=0., c=C0, twist=0., clear=None, rnd=.30):
+        """a lock along points. clear: not nearer to the head than that. rnd: how much the light makes of its own roundness"""
         P = np.asarray(P, float); n_ = len(P); f = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; f /= f[-1]; D = unit(np.gradient(P, axis=0)); N = unit(P - c); N[P[:, 2] < .02] = unit((P - c) * [1, 1, .2])[P[:, 2] < .02]; S = unit(np.cross(D, N)); U = unit(np.cross(S, D)); a = roll + twist * f; S, U = S * np.cos(a)[:, None] + U * np.sin(a)[:, None], U * np.cos(a)[:, None] - S * np.sin(a)[:, None]
         if curl[0]: a = curl[2] + f * curl[1] * 2 * math.pi; k = curl[0] * ss(0, .3, f); P = P + S * (np.cos(a) * k)[:, None] + U * (np.sin(a) * k)[:, None] * .8
         if clear is not None: P = np.array([s.out(p_, clear * min(1, g_ * 6)) for p_, g_ in zip(P, f)])
-        W = w * (.70 + .30 * ss(0, .35, f)) * (1 - .15 * ss(.6, 1, f)); G = np.stack([P - S * W[:, None] / 2, P + U * (W * arch)[:, None], P + S * W[:, None] / 2], 1); nr = np.stack([unit(N * .8 + U * .2 - S * .30), unit(N * .8 + U * .2), unit(N * .8 + U * .2 + S * .30)], 1).reshape(-1, 3); G = G.reshape(-1, 3); F = []
+        W = w * (.70 + .30 * ss(0, .35, f)) * (1 - .15 * ss(.6, 1, f)); G = np.stack([P - S * W[:, None] / 2, P + U * (W * arch)[:, None], P + S * W[:, None] / 2], 1); nr = np.stack([unit(N * .8 + U * .2 - S * rnd), unit(N * .8 + U * .2), unit(N * .8 + U * .2 + S * rnd)], 1).reshape(-1, 3); G = G.reshape(-1, 3); F = []
         for i in range(n_ - 1):
             for j in (0, 1): a, b = i * 3 + j, i * 3 + j + 1; F += [(a, b, b + 3), (a, b + 3, a + 3)]
         F = np.array(F); x = np.array([.03, .5, .97]); x = x[::-1] if flip else x; uv = np.stack([np.broadcast_to((col + x) / COLS, (n_, 3)), np.broadcast_to((part * (1 - f * .995))[:, None], (n_, 3))], -1).reshape(-1, 2)
@@ -90,5 +90,6 @@ class Scalp:
             fl = i >= nw - 1
             for j_ in range(n): q = [(i, j_), (i, j_ + 1), (i + 1, j_ + 1), (i + 1, j_)]; F += [[idx(*q[0]), idx(*q[1]), idx(*q[2])], [idx(*q[0]), idx(*q[2]), idx(*q[3])]]; w = [uv(*x, fl) for x in q]; UV += [[w[0], w[1], w[2]], [w[0], w[2], w[3]]]
         tn = np.repeat(np.r_[np.interp(f, [0, .5, 1], [tone[0], .5 * (tone[0] + tone[1]), tone[1]]), np.full(len(rows) - len(f), tone[1])], n + 1); s.put(P.reshape(-1, 3), F, UV, tn)
+    def join(s, o): [getattr(s, k).extend(getattr(o, k)) for k in ('X', 'UV', 'tone', 'sw', 'k', 'N')]; s.T += [t + s.n for t in o.T]; s.n += o.n
     def all(s): return dict(gone=s.gone, X=np.vstack(s.X), T=np.vstack(s.T), UV=np.vstack([u.reshape(-1, 3, 2) for u in s.UV]), tone=np.vstack(s.tone), sw=np.concatenate(s.sw), nrm=np.vstack(s.N), kind=np.concatenate(s.k)) if s.X else None
 def look(az, el): a, e = math.radians(az), math.radians(el); return np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)])      # az: 0 in front, 90 her left. el: 90 straight up

@@ -72,7 +72,7 @@ class Head:
             if not q.any(): continue
             t, uv = T[q], UV[q]; us, inv = np.unique(t, return_inverse=True); t = inv.reshape(-1, 3); v = X[us]; w = W[us]; F = [list(map(int, f)) for f in t]; FT = np.arange(len(t) * 3).reshape(-1, 3); nrm = normals(v, t); col = np.ones((len(v), 3)); bones = (nm, w)
             if n == 'mane': g_ = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].ravel(); a_ = np.zeros((g_.max() + 1, 3)); np.add.at(a_, g_, nrm); nrm = (a_ / (np.linalg.norm(a_, axis=1, keepdims=True) + 1e-9))[g_]      # one light over all its pieces
-            if n == 'skin' and who in era.LOCK:
+            if n == 'skin' and who in era.DRAWN:
                 g_ = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].ravel(); g_ = np.where(v[:, 1] > -.02, g_, np.arange(len(v)) + g_.max() + 1) if who != 'troy' else np.where((v[:, 1] > -.02) | (v[:, 2] > .115), g_, np.arange(len(v)) + g_.max() + 1)
                 def weld(n_): a_ = np.zeros((g_.max() + 1, 3)); np.add.at(a_, g_, n_); return (a_ / (np.linalg.norm(a_, axis=1, keepdims=True) + 1e-9))[g_]
                 nrm = weld(nrm)
