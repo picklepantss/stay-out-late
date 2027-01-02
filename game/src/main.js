@@ -13,7 +13,7 @@ import { Player, gate } from './player.js';
 import { moving, SWING } from './solid.js';
 import { Sound } from './audio.js';
 import { UI, $ } from './ui.js';
-import { makeStory } from './story.js';
+import { makeStory, hold } from './story.js';
 import { Menu, kept } from './menu.js';
 const el = $('c'), phone = matchMedia('(pointer: coarse)').matches, q = phone ? { grass: 14000, flies: 26, msaa: 2, dpr: 2 } : { grass: 42000, flies: 40, msaa: 4, dpr: 2 }, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const params = new URLSearchParams(location.search); if (params.has('low')) Object.assign(q, { grass: 9000, dpr: .7, msaa: 0 });
@@ -42,8 +42,8 @@ function driveIn() {
   const g = new THREE.Group(), m = c => new THREE.MeshBasicMaterial({ color: c, fog: false }), bx = (w, h, d, c, x, y, z, rz = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m(c)); o.position.set(x, y, z); o.rotation.z = rz; g.add(o); };
   bx(21, 10, .5, '#6f7977', 0, 13, 0); bx(22, .6, .8, '#5f6967', 0, 18.2, 0); bx(22, .6, .8, '#5f6967', 0, 7.8, 0); for (const [x, y, w, h] of [[-6.4, 15.6, 3.2, 1.6], [4.8, 10.2, 2.4, 2.6], [8.2, 16.4, 1.6, 1.4]]) bx(w, h, .1, '#525b59', x, y, .3); for (let i = 0; i < 6; i++) { const x = -10 + i * 4; bx(.5, 9, .5, '#525b59', x, 4, -.5); if (i < 5) { bx(.25, 9, .25, '#525b59', x + 2, 4, -.6, .46); bx(.25, 9, .25, '#525b59', x + 2, 4, -.6, -.46); } } g.position.set(-92, -1, -19.5); g.lookAt(0, -1, -12); g.visible = false; scene.add(g); return g;
 }
-let last = 0, slow = 0, frames = 0;
-export function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); const raw = (now - last) / 1000; last = now; if (document.hidden) return; step(dt); draw(); if (!params.has('fix') && !G.loading && G.t > 2 && raw < 1.5) { slow += raw; frames++; if (slow > 3) { const avg = slow / frames; slow = frames = 0; if (avg > .030 && (scale > .72 || G.mir)) { if (G.mir && scale < .87) G.mir = false; else if (scale > .72) scale = Math.max(.72, scale * .87); for (const k of G.W.lawn === G.W.grass ? ['grass'] : ['grass', 'lawn']) { const g = G.W[k].geometry; g.instanceCount = Math.max(5000, Math.floor(g.instanceCount * .76)); } size(); } } } }
+let away = false, last = 0, slow = 0, frames = 0;
+export function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); const raw = (now - last) / 1000; last = now; if (document.hidden || away) return; step(dt); draw(); if (!params.has('fix') && !G.loading && G.t > 2 && raw < 1.5) { slow += raw; frames++; if (slow > 3) { const avg = slow / frames; slow = frames = 0; if (avg > .030 && (scale > .72 || G.mir)) { if (G.mir && scale < .87) G.mir = false; else if (scale > .72) scale = Math.max(.72, scale * .87); for (const k of G.W.lawn === G.W.grass ? ['grass'] : ['grass', 'lawn']) { const g = G.W[k].geometry; g.instanceCount = Math.max(5000, Math.floor(g.instanceCount * .76)); } size(); } } } }
 // a hanging seat gives way when somebody walks into it, goes along in front of them, and swings back behind them
 function nudge(x, s) { const p = G.P.pos, y = p.y - SWING.y, d = y - SWING.L * Math.sin(s.a); if (G.P.noclip || Math.abs(p.x - x) > .44 || Math.abs(d) > .34) return; const a = Math.asin(Math.max(-.5, Math.min(.5, (y - Math.sign(d) * .34) / SWING.L))); if (Math.abs(a) < .5) s.v = -Math.cos(G.P.yaw) * G.P.v / SWING.L; else s.v = 0; s.a = a; }
 function step(dt) {
@@ -98,4 +98,6 @@ G.travel = async (to = 'birch', kids = [], more) => {
 $('skip').addEventListener('click', () => { S.start(); I.free = true; $('title').classList.add('gone'); G.toCamp({}); });
 S.load(); S.loadFx(); $('begin').addEventListener('click', () => { S.start(); I.free = true; G.begin(); });
 I.menu = new Menu(); { const s = kept.get(); if (s) { document.body.classList.add('kept'); $('begin').textContent = 'or start from the beginning'; $('on').addEventListener('click', () => { S.start(); I.free = true; G.resume(s); }); } }
-addEventListener('visibilitychange', () => { if (S.c) document.hidden ? S.c.suspend() : S.c.resume(); });
+// whoever leaves the page finds everybody where they were, and the sound goes on together with the picture (or a second later without it, if the phone does not want to)
+let turn = 0; const leave = () => { turn++; away = true; hold(true); S.leave(); }, back = async () => { if (document.hidden) return; const n = ++turn; await Promise.race([S.back(matchMedia('(pointer: coarse)').matches ? .3 : 0), new Promise(r => setTimeout(r, 1200))]); if (n === turn && !document.hidden) { away = false; hold(false); } };
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pageshow', e => { if (e.persisted) back(); }); for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, () => S.tap(), { capture: true, passive: true });

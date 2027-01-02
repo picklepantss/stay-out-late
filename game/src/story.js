@@ -4,7 +4,10 @@ import { $ } from './ui.js';
 import { gate, OPEN } from './player.js'; import { level } from './world.js';
 import { prefetch } from './birch.js';
 import { lasts } from './moves.js'; import { direct } from './acts.js'; import { wordAt } from './face.js';
-const wait = s => new Promise(r => setTimeout(r, s * 1000));
+// waiting stands still while nobody is looking at the page
+const due = new Set(); let still = false; const arm = w => { w.t = performance.now(); w.id = setTimeout(() => { due.delete(w); w.r(); }, w.ms); };
+const wait = s => new Promise(r => { const w = { ms: s * 1000, r }; due.add(w); if (!still) arm(w); });
+export function hold(on) { if (on === still) return; still = on; for (const w of due) if (on) { clearTimeout(w.id); w.ms = Math.max(0, w.ms - (performance.now() - w.t)); } else arm(w); }
 export function makeStory(G) {
   const { P, J, ui, I, S, W } = G, st = G.st = { step: 'title', called: false, looked: null, seen: {}, dad: 0, beam: 0 };
   // p: where the words float (x, y, height). r: how close. at: where she turns to
@@ -59,10 +62,10 @@ export function makeStory(G) {
     // and round to where the boards end and the yard begins: whoever simply goes forward goes down into it
     const side = P.cy; over(3.2, u => { P.cy = side + (3.5 - side) * (u * u * (3 - 2 * u)); P.cyv = 0; }); P.face(1.9, 6); await lines([['', 'Okay. Nobody heard that.', 'wary']]); P.locked = false; st.step = 'walk'; S.music(.13, false); help(true); await wait(5.5); call();
   };
-  G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : s.at === 'camp' ? G.toCamp(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = OPEN; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) setTimeout(call, 4000); addEventListener('pointerdown', () => S.start(), { once: true }); };
+  G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : s.at === 'camp' ? G.toCamp(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = OPEN; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) wait(4).then(call); addEventListener('pointerdown', () => S.start(), { once: true }); };
   const help = on => { $('help').textContent = I.mode === 'touch' ? 'left thumb to walk · right thumb to look' : I.mode === 'pad' ? 'left stick to walk · right stick to look' : 'W A S D to walk · mouse to look · Shift to run'; $('help').className = on ? 'on' : ''; if (on) setTimeout(() => $('help').className = '', 7500); };
   async function call() {
-    while (G.busy || P.auto || G.swing.on) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else setTimeout(f, 1000); }; setTimeout(f, 1000); });
+    while (G.busy || P.auto || G.swing.on) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else wait(1).then(f); }; wait(1).then(f); });
     $('ring2').classList.remove('on'); st.ring = false; while (G.busy) await wait(.1); P.locked = true; P.closeUp = true; P.want = null; P.st.look = null; P.st.busy = true; G.swingCam(P.yaw - 2.45); 
     // she may have been running, or have one foot on a step
     const still = async () => { for (let i = 0; i < 60 && (P.auto || P.v > .2); i++) await wait(.03); }; await still(); { const f = P.flat(); if (f) { P.auto = { x: f[0], y: f[1], t: 1.5 }; await wait(.1); await still(); await wait(.2); } }
