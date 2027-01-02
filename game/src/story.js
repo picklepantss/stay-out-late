@@ -10,6 +10,8 @@ const wait = s => new Promise(r => { const w = { ms: s * 1000, r }; due.add(w); 
 export function hold(on) { if (on === still) return; still = on; for (const w of due) if (on) { clearTimeout(w.id); w.ms = Math.max(0, w.ms - (performance.now() - w.t)); } else arm(w); }
 export function makeStory(G) {
   const { P, J, ui, I, S, W } = G, st = G.st = { step: 'title', called: false, looked: null, seen: {}, dad: 0, beam: 0 };
+  // what the night does not forget from one chapter to the next. wherever somebody comes back to, this comes back with them
+  const KEEP = ['looked', 'shut', 'dell', 'told', 'won', 'caught', 'porch']; G.memory = () => Object.fromEntries(KEEP.filter(k => st[k] != null).map(k => [k, st[k]])); G.recall = s => { for (const k of KEEP) if (s?.[k] != null) st[k] = s[k]; };
   // p: where the words float (x, y, height). r: how close. at: where she turns to
   const V3 = (x, h, z) => new THREE.Vector3(x, h, z), T = {
     pool: { p: [2.3, 7.2, .55], r: 1.7, name: 'paddling pool', verb: 'Look', lines: [['', 'Dad still fills it up every June.', 'smile'], ['', "Nobody in this family has fit in it since 1982."]] },

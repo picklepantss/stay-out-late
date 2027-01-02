@@ -90,6 +90,8 @@ export const ACTS = {
   380: '0 curious .8;.5 look side 1;.2 >J shock .9;.8 >J scared .8',
   381: '0 confused .5;.4 tired .6;.5 >J scared .5',
   // the door, and what one says there
+  // the leap and the race are not forgotten
+  406: '0 excited .8;.3 smirk .7;.1 >T amused .5;.6 >T wary .7', 408: '0 deadpan .8;.3 look side .5;1.1 smirk .8;.9 >T grin .8', 409: '0 tease 1;.3 smirk .8;.3 >J amused .6', 410: '0 tease .9;1.2 smirk .9;2.2 excited .7;1.1 >J eyeroll .8;.7 >Z annoyed .5', 411: '0 awkward .7;.5 wince .4;.9 smile .6;1.1 >J amused .5', 412: '0 deadpan .9;.9 smirk .9;.4 >J eyeroll .7;1.2 >J amused .8;.7 >Z confused .6', 413: '0 deadpan .8;1.3 tease .9;1.9 warm .7;.5 >J awkward .6;1.8 >J amused .8;1.2 >Z grin .6',
   395: '0 curious .7;1.1 smirk .8', 396: '0 confused .8;.6 curious .9;1.5 worried .4;.1 >J scared .7;1.2 >J awkward .9', 397: '0 awkward .9;.1 look down .5;.7 look side .5;1.1 smile .5;.5 >Dad skeptic .5', 398: '0 awkward .7;.1 look down .9;1.1 soft .9;.4 >Dad soft .9',
   399: '0 surprised .5;.7 warm .9;1.1 nod .7;w3 soft .6;2.6 smile .6;.5 >J smile .5;1.9 >J wince .6;2.7 >J awkward .8', 400: '0 tired .8;.5 look down .8;1.0 soft 1;w5 smile .6;2.4 nod .6;3.3 amused .5;.4 >J surprised .4;1.1 >J soft .9;3.0 >J wince .5;3.8 >J awkward .6',
   401: '0 soft .9;.9 sad .5;.3 >Dad warm .9;.7 >Dad nod .7', 402: '0 rest;.9 sad .8;2 wince .5', 403: '0 wistful;.9 soft .9', 404: '0 focus .7;.4 wince .6', 405: '0 wince .8;1.1 focus .8',
