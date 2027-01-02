@@ -30,7 +30,7 @@ class Fit:
     def run(s, n=8, say=False, first=6):
         # where hands and feet go comes first; what is in the way comes after that
         if (s.walls or s.pairs) and first: W, Q, s.walls, s.pairs = s.walls, s.pairs, [], []; s.run(first, say, 0); s.walls, s.pairs = W, Q
-        T = s.T; n += 14 if s.pairs else 0
+        T = s.T; n += 14 if s.pairs else 0; less, was = 1., 9.
         for it in range(n):
             q, D, h = s.pose(); P = s.R.fk(D, h); Dp = np.stack([q2m(D[:, UP[i]]) if UP[i] >= 0 else np.broadcast_to(np.eye(3), (T, 3, 3)) for i in range(NB)], 1); A = np.zeros((T, M, M)); b = np.zeros((T, M)); err = 0.
             A[:, range(M), range(M)] += s.w; b -= s.w * s.x
@@ -67,7 +67,7 @@ class Fit:
             mid[:-2] += c; mid[1:-1] += 4 * c; mid[2:] += c; o1[1:-1] += -2 * c; o1[2:] += -2 * c; o2[2:] += c; X = s.x; dd = X[:-2] - 2 * X[1:-1] + X[2:]; b[:-2] -= c * dd; b[1:-1] += 2 * c * dd; b[2:] -= c * dd
             A[:, range(M), range(M)] += mid; n2 = 2 * M
             for k in range(M): r = np.arange(M - k); v = A[:, r, r + k]; B[n2 - k, (np.arange(T)[:, None] * M + r + k).ravel()] = v.ravel()
-            B[n2 - M, M:] = o1[1:].ravel(); B[0, 2 * M:] = o2[2:].ravel(); dx = solveh_banded(B, b.ravel(), overwrite_ab=True, overwrite_b=True, check_finite=False).reshape(T, M); m = np.abs(dx).max(); s.x += dx * min(1, .6 / m) * (1 if own < .012 else .5)
+            B[n2 - M, M:] = o1[1:].ravel(); B[0, 2 * M:] = o2[2:].ravel(); dx = solveh_banded(B, b.ravel(), overwrite_ab=True, overwrite_b=True, check_finite=False).reshape(T, M); m = np.abs(dx).max(); less, was = max(.25, less * .6) if m > was * 1.02 else min(1., less * 1.25), float(m); s.x += dx * min(1, .6 / m) * (1 if own < .012 else .5) * less        # (steps that grow again go to and fro: half as far, then)
             if say == 2: k = np.unravel_index(np.abs(dx).argmax(), dx.shape); print('      most:', BODY[(k[1] - 3) // 3] if k[1] > 2 else 'where the hips are', 'xyz'[k[1] % 3], 'at', round(k[0] / s.fps, 2), 'to', round(float(s.x[k]), 2))
             if say: print('  ', it, 'off by', round(err * 1000, 1), 'mm, inside', round(worst * 1000, 1), 'mm, in herself', round(own * 1000, 1), 'mm, step', round(float(m), 4))
             if m < 2e-3 or s.pairs and m < .012 and own < .012 and it > 5: break

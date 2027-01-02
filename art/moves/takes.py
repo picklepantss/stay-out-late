@@ -7,7 +7,8 @@ t_stone:gather=josie_gather t_stone:throw=josie_throw
 t_yard:gate=josie_gate t_yard:call=josie_call t_yard:talk=josie_talk t_yard:away=josie_away
 t_swing:sit=josie_sit t_swing:swing=josie_swing t_swing:up=josie_up
 t_dell:sit=zach_sit t_dell:down=zach_down t_dell:wave=tess_wave t_dell:lock=dell_lock t_dell:turn=dell_turn t_dell:knock=dell_knock t_dell:cells=dell_cells t_dell:offer=dell_offer t_dell:gives=dell_gives t_dell:takes=josie_takes
-t_home:sit=dad_sit t_home:up=dad_up t_home:down=dad_down'''.split()
+t_home:sit=dad_sit t_home:up=dad_up t_home:down=dad_down
+t_roof:come=tess_come t_roof:edge=tess_edge t_roof:drop=tess_drop t_roof:pulled=tess_pulled t_roof:pull=josie_pull'''.split()
 def made(m, f):
     import rig; k = hashlib.md5(b''.join(open(os.path.join(HERE, x + '.py'), 'rb').read() for x in ('cut', 'fit', 'rig', m)) + f.encode()).hexdigest()[:16]; p = os.path.join(rig.NP, f'fit_{m}_{f}.pkl')
     if os.path.exists(p):

@@ -10,6 +10,7 @@ def yaw(D): L = rotv(D[..., 0, :], np.array([1., 0, 0])); return np.arctan2(-L[.
 def whole(name, who):
     """a whole recording on one of us: how far bones turn, where the hips go (floor at 0), frames a second"""
     R = RG.rig(who)
+    if name.startswith('mm_'): import m2m; D, _, hip = m2m.load(name[3:], who); return D, hip, 30        # made by animators, for games: there is nothing to mend
     if name[0] in 'fm' and '_' in name: D, h, f = RG.rb(name); hip = h * R.leg + [0, R.H - R.leg, 0]
     else:
         D, hip, f = RG.cmu(name, 0, 1e9, 60, R); X = R.fk(D, hip); lo = np.minimum(X[:, IX['toeL'], 1], X[:, IX['toeR'], 1]); hip[:, 1] -= np.percentile(lo, 4) - .002; D = calm(name, D)
