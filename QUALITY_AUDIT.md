@@ -106,7 +106,7 @@ What holds it back:
 | D1 | P1 | all teenagers | adult faces | `25` `26` | younger proportions: eyes, jaw, nose, cheeks, head to body | open |
 | D2 | P1 | boys | same height and build | `27` `28` | heights and builds | open |
 | D3 | P2 | hair | caps without volume (Dex, Gus, Ray, Kim) | `25` `26` | volume, hairline | open |
-| E1 | P1 | title, town | grey overcast day instead of a summer night | `title` | night sky, stars, warmer windows | open |
+| E1 | P1 | title, town | grey overcast day instead of a summer night | `title`, `after/30_town_light` | three painted skies for 9:52, 10:15 and 10:40; the measured light is split into sky and lamps and follows the hour; stars | **done** (seen on desktop and phone: title, yard, Birch Lane, ride, Dell's corner) |
 | E2 | P2 | lake | hard floating stripes | `20` | real small waves, moon path | open |
 | E3 | P2 | pines, log | black cut-outs in front of the lens | `12` | shape them with rim light | open |
 | E4 | P2 | Cabin 9 | Zach black against the wall | `17` | light | open |

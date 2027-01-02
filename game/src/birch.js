@@ -1,6 +1,6 @@
 // Birch Lane, where Tess lives. art/birch.py builds it; x runs the way the road runs, and her house is at the far end.
 import * as THREE from 'three';
-import { glb, tex, small, dress, sky, grass, fireflies, moths, lightSampler, setLevel, ground, SKYT } from './world.js';
+import { glb, tex, small, dress, sky, skies, hour, grass, fireflies, moths, lightSampler, setLevel, ground, SKYT } from './world.js';
 import { readPlace } from './solid.js';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), inb = (x, y, a, b, c, d) => x > a && x < b && y > c && y < d;
 const CARS = [[-94, -2.5], [-49, 2.5]];
@@ -14,15 +14,15 @@ const FILES = ['birch.glb', 'birch_near.webp', 'birch_far.webp', 'birch_row.webp
 export async function prefetch() { for (const f of FILES) { try { await (await fetch(small('assets/' + f))).arrayBuffer(); } catch { } } }
 export async function buildBirch(world, q) {
   setLevel(BIRCH); const A = 'assets/', scene = new THREE.Group(); world.add(scene);
-  const [G, near, far, row, gl, gm, gt, dt, at, ct, st, lamps] = await Promise.all([glb(A + 'birch.glb'), tex(A + 'birch_near.webp', true, false), tex(A + 'birch_far.webp', true, false), tex(A + 'birch_row.webp', true, false), tex(A + 'birch_ground.webp', true, false), tex(A + 'birch_mask.webp', false, false), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'tex/concrete.webp'), tex(A + 'sky.webp', true, false), fetch(A + 'birch_lamps.json').then(r => r.json())]);
-  for (const t of [near, far, row, gl]) t.channel = 1; st.wrapS = THREE.RepeatWrapping; SKYT.value = st;
-  const W = { node: {}, lamps, gl, level: BIRCH, group: scene }, jobs = []; scene.add(G.scene); G.scene.traverse(o => { if (o.name) W.node[o.name] = o; }); dress(G.scene, W, { near, far, row }, { gl, gm, gt, dt, at, ct }, jobs); await Promise.all(jobs);
-  W.node.momlamp.visible = false; W.sampler = lightSampler(gl); const mask = lightSampler(gm, true); W.sky = sky(st); W.sky.layers.enable(1); scene.add(W.sky);
+  const [G, near, far, row, gl, gm, gt, dt, at, ct, st, lamps] = await Promise.all([glb(A + 'birch.glb'), tex(A + 'birch_near.webp', true, false), tex(A + 'birch_far.webp', true, false), tex(A + 'birch_row.webp', true, false), tex(A + 'birch_ground.webp', true, false), tex(A + 'birch_mask.webp', false, false), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'tex/concrete.webp'), skies('blue', 'night'), fetch(A + 'birch_lamps.json').then(r => r.json())]);
+  for (const t of [near, far, row, gl]) t.channel = 1; SKYT.value = st.blue;
+  const W = { node: {}, lamps, gl, level: BIRCH, group: scene, skies: st }, jobs = []; scene.add(G.scene); G.scene.traverse(o => { if (o.name) W.node[o.name] = o; }); dress(G.scene, W, { near, far, row }, { gl, gm, gt, dt, at, ct }, jobs); await Promise.all(jobs);
+  W.node.momlamp.visible = false; W.sampler = lightSampler(gl); const mask = lightSampler(gm, true); W.sky = sky(st.blue); W.sky.layers.enable(1); scene.add(W.sky);
   // grass where you can walk, and along the road where you only pass
   const plant = (much, near) => Object.assign(r => { let x, y; const e = near ? r() * .72 : 1; if (e < .62) { x = -5.4 + r() * 21.8; y = 7 + r() * 11.4; } else if (e < .72) { x = -5.4 + r() * 21.8; y = 3.85 + r() * 1.5; } else { x = -138 + r() * 172; y = (r() < .5 ? 1 : -1) * (r() < .55 ? 3.85 + r() * 1.5 : 6.95 + r() * r() * 5); }
     if (inb(x, y, 1.3, 10.7, 12.4, 25) || inb(x, y, 4.5, 5.7, 7, 12.6) || inb(x, y, 11.6, 14.6, 3.6, 19) || Math.abs(Math.abs(y) - 6.1) < .74) return null; const ed = Math.min(Math.abs(y) - 3.8, Math.abs(Math.abs(y) - 5.36), Math.abs(Math.abs(y) - 6.86)); if (!near && x > -5.4 && x < 16.4 && y > 0) return null; return [x, y, ed < .12 && ed > -.1 ? 1.5 : 1]; }, { much });
   W.lawn = grass(gl, gt, mask, q, 0, plant(.92, true)); W.grass = grass(gl, gt, mask, q, 0, plant(.55, false)); scene.add(W.grass, W.lawn);
-  W.flies = fireflies({ flies: Math.round(q.flies * 1.6) }, r => r() < .6 ? [-5 + r() * 20, .3 + r() * r() * 2, -(7.5 + r() * 9)] : [-120 + r() * 120, .4 + r() * 1.6, (r() < .5 ? -1 : 1) * (7.5 + r() * 6)]); W.moths = moths([[4.35, 2.15, -14.05], [9.2, 6.7, 2.45], [3.6, 4.5, -14.85]]); scene.add(W.flies, W.moths); world.fog = new THREE.FogExp2(new THREE.Color(.235, .262, .258), .0085); BIRCH.solid = W.solid = readPlace(W, [-6.2, 16.9, -3.6, 19.6], [[9.7, 8]], BIRCH.ground, 3.4); return W;
+  W.flies = fireflies({ flies: Math.round(q.flies * 1.6) }, r => r() < .6 ? [-5 + r() * 20, .3 + r() * r() * 2, -(7.5 + r() * 9)] : [-120 + r() * 120, .4 + r() * 1.6, (r() < .5 ? -1 : 1) * (7.5 + r() * 6)]); W.moths = moths([[4.35, 2.15, -14.05], [9.2, 6.7, 2.45], [3.6, 4.5, -14.85]]); scene.add(W.flies, W.moths); world.fog = new THREE.FogExp2(new THREE.Color(.235, .262, .258), .0085); BIRCH.solid = W.solid = readPlace(W, [-6.2, 16.9, -3.6, 19.6], [[9.7, 8]], BIRCH.ground, 3.4); hour(W, world, 'blue'); return W;
 }
 // everything in a place, put away for good
 // (people remember the last place they stood in: so its shapes are really let go. what was only put there for a while goes on living)

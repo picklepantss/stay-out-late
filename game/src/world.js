@@ -31,17 +31,22 @@ function yardGround(x, z) {
   if (y < -17.1) { if (y < -19.1) { const a = Math.abs(x); if (y > -27.76 || a < 4.3) return -.075; if (y > -27.94 || y < -28.2 && a < 4.48) return .06; return y < -28.2 && (y > -30.1 || a < 6.1) ? .045 : 0; } return y < -18.95 && x > -11 && x < -7.6 ? .0 : .04; }
   if (y < -2.7) return x > -11.1 && x < -7.5 ? .035 : Math.abs(x + 2.08) < .65 && y < -10.8 ? .03 : 0;
   const c = Math.min(Math.max((y - 3.5) / 3, 0), 1); return .045 * Math.sin(x * .55 + 1) * Math.sin(y * .47) * c - .05 * Math.exp(-(((x + 3.7) / 1.9) ** 2) - (y - 9.6) ** 2); }
-// the light was measured at dusk. later on, what came from the sky goes and what came from the lamps stays; the two are told apart by their colour
-const LIT = '\n#ifdef LATE\nvec3 lit(vec3 L){ float w=smoothstep(.10,.42,(L.r-L.b)/(L.r+1e-4)); return L*mix(vec3(.135,.175,.225),vec3(.92,.84,.74),w); }\n#else\nvec3 lit(vec3 L){ return L; }\n#endif\n';
-const litJS = o => { const x = Math.min(1, Math.max(0, ((o[0] - o[2]) / (o[0] + 1e-4) - .10) / .32)), w = x * x * (3 - 2 * x); o[0] *= .135 + .785 * w; o[1] *= .175 + .665 * w; o[2] *= .225 + .515 * w; return o; };
-THREE.ShaderLib.basic.fragmentShader = THREE.ShaderLib.basic.fragmentShader.replace('void main() {', LIT + 'void main() {').replace('vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );', 'vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );\nlightMapTexel.rgb = lit( lightMapTexel.rgb );');
-const later = t => { const c = document.createElement('canvas'), i = t.image; c.width = i.width >> 1; c.height = i.height >> 1; const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(88,102,120)'; x.fillRect(0, 0, c.width, c.height); const o = new THREE.CanvasTexture(c); o.colorSpace = t.colorSpace; o.flipY = t.flipY; o.wrapS = THREE.RepeatWrapping; o.anisotropy = t.anisotropy; o.minFilter = t.minFilter; o.generateMipmaps = t.generateMipmaps; return o; };
-// the same street, an hour later
-export function nightfall(W, world) {
-  if (W.late) return; W.late = true; const seen = new Set(), sk = SKYT.value = later(SKYT.value), f = W.sampler; W.sky.material.uniforms.uS.value = sk; W.sampler = (x, z, o = [0, 0, 0]) => litJS(f(x, z, o)); W.dim = .50;
-  W.group.traverse(o => { const m = o.material; if (!m || seen.has(m)) return; seen.add(m); const k = m.userData.kind; if (m.uniforms?.uL || m.lightMap) { m.defines = { ...m.defines, LATE: 1 }; m.needsUpdate = true; } else if (k === 'flat') m.color.multiply(new THREE.Color(.135, .175, .225)); else if (k === 'plain') m.color.multiplyScalar(.30); });
-  world.fog.color.multiply(new THREE.Color(.125, .155, .200));
+// the light was measured under a grey sky. what came from that sky and what came from the lamps are told apart by their colour: so the sky can go, and the lamps stay. (that is looked up in a blurred copy of the light: otherwise the little squares it was compressed in show on every wall.) S: what is left of it, L: of the lamps
+export const HOURS = {
+  dusk: { sky: 'sky_dusk', S: [.410, .510, .700], L: [1.06, .98, .86], flat: [.330, .415, .600], plain: .66, dim: .88, fog: [.118, .136, .190], stars: .35 },        // eight minutes to ten, in June
+  blue: { sky: 'sky_blue', S: [.295, .378, .545], L: [1.02, .94, .83], flat: [.232, .302, .445], plain: .52, dim: .74, fog: [.064, .080, .118], stars: .65 },
+  night: { sky: 'sky_night', S: [.135, .175, .235], L: [.94, .85, .74], flat: [.135, .175, .235], plain: .30, dim: .50, fog: [.030, .041, .060], stars: 1 } };
+const LIT = '\n#ifdef HOUR\nvec3 lit(vec3 L,vec3 S){ float w=smoothstep(.10,.42,(S.r-S.b)/(S.r+1e-4)); return L*mix(HOUR,LAMPS,w); } vec3 lit(vec3 L){ return lit(L,L); }\n#else\nvec3 lit(vec3 L,vec3 S){ return L; } vec3 lit(vec3 L){ return L; }\n#endif\n';
+THREE.ShaderLib.basic.fragmentShader = THREE.ShaderLib.basic.fragmentShader.replace('void main() {', LIT + 'void main() {').replace('vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );', 'vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );\nlightMapTexel.rgb = lit( lightMapTexel.rgb, texture2D( lightMap, vLightMapUv, 4. ).rgb );');
+export const skies = (...n) => Promise.all(n.map(k => tex('assets/' + HOURS[k].sky + '.webp', true, false).then(t => { t.wrapS = THREE.RepeatWrapping; return [k, t]; }))).then(Object.fromEntries);
+// what time it is here. it can get later, but not earlier
+export function hour(W, world, name) {
+  if (W.hour === name) return; W.hour = name; const H = HOURS[name], seen = new Set(), f = W.sampler0 ||= W.sampler, v = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`; SKYT.value = W.sky.material.uniforms.uS.value = W.skies[name]; W.sky.material.uniforms.uK.value = H.stars; W.dim = H.dim;
+  W.sampler = (x, z, o = [0, 0, 0]) => { f(x, z, o); const q = Math.min(1, Math.max(0, ((o[0] - o[2]) / (o[0] + 1e-4) - .10) / .32)), w = q * q * (3 - 2 * q); for (let i = 0; i < 3; i++) o[i] *= H.S[i] + (H.L[i] - H.S[i]) * w; return o; };
+  W.group.traverse(o => { const m = o.material; if (!m || seen.has(m)) return; seen.add(m); const k = m.userData.kind; if (m.uniforms?.uL || m.lightMap) { m.defines = { ...m.defines, HOUR: v(H.S), LAMPS: v(H.L) }; m.needsUpdate = true; } else if (k === 'flat' || k === 'plain') { m.color.copy(m.userData.c0 ||= m.color.clone()); if (k === 'flat') m.color.multiply(new THREE.Color(...H.flat)); else m.color.multiplyScalar(H.plain); } });
+  world.fog.color.setRGB(...H.fog);
 }
+export const nightfall = (W, world) => hour(W, world, 'night');
 const UVW = () => { const f = v => v.toFixed(3), r = LV.rect; return `vec2 lmuv(vec2 p){ return (p-vec2(${f(r[0])},${f(r[1])}))/vec2(${f(r[2])},${f(r[3])}); }\n` + LIT; };        // the piece of ground that the measured light covers: west, north, how wide, how deep
 
 const NOISE = `
@@ -55,17 +60,17 @@ function windy(m, kind) {
 }
 export async function buildYard(world, q, night = false) {
   setLevel(YARD); const scene = new THREE.Group(); world.add(scene);
-  const A = 'assets/', [G, near, far, street, gl, gm, gt, dt, at, ct, st, lamps] = await Promise.all([loadGLB(A + 'yard.glb'), tex(A + 'near_light.webp', true, false), tex(A + 'far_light.webp', true, false), tex(A + 'street_light.webp', true, false), tex(A + 'ground_light.webp', true, false), tex(A + 'ground_mask.webp', false, false), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'tex/concrete.webp'), tex(A + 'sky.webp', true, false), fetch(A + 'lamps.json').then(r => r.json())]);
-  for (const t of [near, far, street, gl]) { t.channel = 1; } st.wrapS = THREE.RepeatWrapping; SKYT.value = st;
-  const W = { node: {}, lamps, gl, level: YARD, group: scene }, root = G.scene; scene.add(root); const jobs = [];
+  const A = 'assets/', [G, near, far, street, gl, gm, gt, dt, at, ct, st, lamps] = await Promise.all([loadGLB(A + 'yard.glb'), tex(A + 'near_light.webp', true, false), tex(A + 'far_light.webp', true, false), tex(A + 'street_light.webp', true, false), tex(A + 'ground_light.webp', true, false), tex(A + 'ground_mask.webp', false, false), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'tex/concrete.webp'), skies(night ? 'night' : 'dusk'), fetch(A + 'lamps.json').then(r => r.json())]);
+  for (const t of [near, far, street, gl]) { t.channel = 1; } const first = Object.values(st)[0]; SKYT.value = first;
+  const W = { node: {}, lamps, gl, level: YARD, group: scene, skies: st }, root = G.scene; scene.add(root); const jobs = [];
   root.traverse(o => { if (o.name && !o.isBone) W.node[o.name] = o; });
   dress(root, W, { near, far, street }, { gl, gm, gt, dt, at, ct }, jobs);
-  await Promise.all(jobs); W.sky = sky(st); scene.add(W.sky); W.sampler = lightSampler(gl); const mask = lightSampler(gm, true);
+  await Promise.all(jobs); W.sky = sky(first); scene.add(W.sky); W.sampler = lightSampler(gl); const mask = lightSampler(gm, true);
   W.sky.layers.enable(1); W.grass = grass(gl, gt, mask, q, 0); W.lawn = grass(gl, gt, mask, q, 1); scene.add(W.grass, W.lawn); W.flies = fireflies(q); scene.add(W.flies); W.moths = moths(); scene.add(W.moths);
   world.fog = new THREE.FogExp2(new THREE.Color(.300, .325, .312), night ? .0085 : .0058);
   // the blue of the television, moving on the grass outside the glass door
   const gm2 = new THREE.MeshBasicMaterial({ color: '#3f6ab8', transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, map: softTex() }); const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.6), gm2); pl.rotation.x = -Math.PI / 2; pl.position.set(-.2, .125, -1.9); scene.add(pl); W.tvGlow = pl; W.sign = sign(); scene.add(W.sign);
-  W.dad = W.node.dadhead; YARD.extra = null; YARD.solid = W.solid = readPlace(W, night ? [-19.3, 16.3, -36.3, -16] : [-19.3, 16.3, -36.3, 17.6], night ? [[0, -24]] : [[2.9, 1.4], [-8.7, -4]], yardGround, night ? 3.4 : 0); if (night) nightfall(W, world); return W;
+  W.dad = W.node.dadhead; YARD.extra = null; YARD.solid = W.solid = readPlace(W, night ? [-19.3, 16.3, -36.3, -16] : [-19.3, 16.3, -36.3, 17.6], night ? [[0, -24]] : [[2.9, 1.4], [-8.7, -4]], yardGround, night ? 3.4 : 0); hour(W, world, night ? 'night' : 'dusk'); return W;
 }
 // gives everything its paint
 export function dress(root, W, LM, { gl, gm, gt, dt, at, ct }, jobs) {
@@ -121,8 +126,11 @@ export function grass(gl, gt, mask, q, front, spot) {
   const o = new THREE.Mesh(geo, mat); o.frustumCulled = false; return o;
 }
 export function sky(t) {
-  t.wrapS = THREE.RepeatWrapping; const m = new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: { uS: { value: t }, uT: U.time }, vertexShader: `varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`, fragmentShader: `uniform sampler2D uS; uniform float uT; varying vec3 d; ${SKYF} ${NOISE}
-    void main(){ vec3 n=normalize(d); float a=atan(-n.z,n.x); vec2 uv=vec2(fract(.5-a/6.2831853+uT*.00006),acos(clamp(n.y,-1.,1.))/3.14159265); vec3 c=textureLod(uS,uv,0.).rgb*SKYK; 
+  const m = new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: { uS: { value: t }, uT: U.time, uK: { value: 0 } }, vertexShader: `varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`, fragmentShader: `uniform sampler2D uS; uniform float uT,uK; varying vec3 d; ${SKYF} ${NOISE}
+    // one star at most in every box of a net that is spread over the sky (an eight-sided roof laid flat, so that one look is enough). uK: how many of them are out already
+    vec3 stars(vec3 n,float dim){ vec3 q=n*46.,a=abs(n); float w=fwidth(q.x)+fwidth(q.y)+fwidth(q.z); vec2 p=n.xz/(a.x+a.y+a.z),b=floor(vec2(p.x+p.y,p.x-p.y)*70.); float h=h21(b+.37),m=(h-.935)/.065; if(h<.935||m>uK*1.1) return vec3(0.); vec2 e=(b+.5+.6*(vec2(h21(b.yx+3.3),h21(b+8.1))-.5))/70.; e=vec2(e.x+e.y,e.x-e.y)*.5; float g=pow(h21(b.yx+7.7),5.),r=length(n-normalize(vec3(e.x,1.-abs(e.x)-abs(e.y),e.y)))*46.,z=max(.020+.030*g,w*.42); return dim*exp(-r*r/(z*z))*(.020/z)*(.020/z)*6.*(.16+1.5*g)*mix(vec3(.75,.86,1.1),vec3(1.1,.92,.74),h21(b.yx+1.9))*(.82+.18*sin(uT*(1.5+3.*m)+h*90.)); }
+    void main(){ vec3 n=normalize(d); float a=atan(-n.z,n.x); vec2 uv=vec2(fract(.5-a/6.2831853+uT*.00006),acos(clamp(n.y,-1.,1.))/3.14159265); vec3 c=textureLod(uS,uv,0.).rgb*SKYK; c*=1.+(h21(gl_FragCoord.xy)-.5)*.05;
+    if(n.y>.05&&uK>0.){ float clear=smoothstep(.9,1.25,c.b/max(c.r*1.18,.0008)); c+=stars(n,smoothstep(.05,.42,n.y)*clear*uK)*.42; }
     gl_FragColor=vec4(c,1.); }` }); const o = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 32), m); o.frustumCulled = false; o.renderOrder = -10; return o;
 }
 function tvMat() {                                               // a ball game, from a long way off
