@@ -1,7 +1,7 @@
 """hair.py: hair that is not on any of the artists' heads. locks are drawn on a strip below somebody's sheet of loose hair and set on the head one by one: bangs, spikes, curls, a fringe.
 and hair that was cut with clippers and a ruler: a box. era.py says who wears what"""
 import math, numpy as np
-ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); unit = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12); C0 = np.array([0, .018, .080]); COLS = 8
+ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); unit = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12); C0 = np.array([0, .018, .080]); COLS = 8; SAVE = dict(quality=70, alpha_quality=50, method=6, exact=True)      # a sheet full of hair weighs a lot, and nobody sees the difference
 # ---- drawn: eight locks side by side, roots up. or something that fills its place: bristles, fuzz
 def strip(stops, kinds, w, h, seed=1, calm=1.):
     """-> h x w x 4, 0..1. calm: how much one hair differs from the next"""

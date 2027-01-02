@@ -301,7 +301,7 @@ def loose(who):
         im = Image.new('L', (n, n)); dr = ImageDraw.Draw(im); [dr.polygon([(u * n, (1 - v) * n) for u, v in t], fill=255, outline=255) for t, k in zip(z['UV'], z['kind']) if k == 3]; op = brush.strands(who, np.asarray(Image.open(f[0]).convert('RGBA').resize((n, n), Image.LANCZOS)) / 255., np.asarray(im) > 0)
     if lk: op = hair.under(op, RIBBON[who], *lk) if op is not None else hair.strip(RIBBON[who], lk[0], n, n // 2, lk[2], *lk[3:])
     if op is None: return
-    s = n if lk or KIDS[who]['head'][0] == 'F' or who in ('mitch', 'luke') else 512; im = Image.fromarray((np.clip(op, 0, 1) * 255).astype(np.uint8)); im = im.resize((s, s * im.size[1] // n), Image.LANCZOS) if s != n else im; im.save(rocket.TX + f'{who}_strand.webp', quality=86, method=6, exact=True); print(who, 'strand', im.size, os.path.getsize(rocket.TX + f'{who}_strand.webp') // 1000, 'KB')
+    s = n if lk or KIDS[who]['head'][0] == 'F' or who in ('mitch', 'luke') else 512; im = Image.fromarray((np.clip(op, 0, 1) * 255).astype(np.uint8)); im = im.resize((s, s * im.size[1] // n), Image.LANCZOS) if s != n else im; im.save(rocket.TX + f'{who}_strand.webp', **hair.SAVE); print(who, 'strand', im.size, os.path.getsize(rocket.TX + f'{who}_strand.webp') // 1000, 'KB')
 register()
 if __name__ == '__main__':
     import rocket; rocket.AV = os.environ.get('AV', '/tmp/rocketbox/Assets/Avatars'); act, who = sys.argv[1], sys.argv[2:] or list(KIDS)

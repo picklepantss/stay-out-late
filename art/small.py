@@ -13,5 +13,5 @@ for n, s in SIZE.items():
     # colour and see-through apart, or thin hair gets dark edges
     if im.mode == 'RGBA': r, g, b, a = im.split(); c = Image.merge('RGB', (r, g, b)).resize(to, Image.LANCZOS); o = Image.merge('RGBA', (*c.split(), a.resize(to, Image.LANCZOS)))
     else: o = im.convert('RGB').resize(to, Image.LANCZOS)
-    o.save(f'{A}{n}_s.webp', quality=93 if n.startswith('camp') else 90, method=6, exact=True); was += w * h; now += to[0] * to[1]; print(n, (w, h), '->', to, os.path.getsize(f'{A}{n}_s.webp') // 1000, 'KB')
+    o.save(f'{A}{n}_s.webp', quality=93 if n.startswith('camp') else 76 if 'strand' in n else 90, alpha_quality=60 if 'strand' in n else 100, method=6, exact=True); was += w * h; now += to[0] * to[1]; print(n, (w, h), '->', to, os.path.getsize(f'{A}{n}_s.webp') // 1000, 'KB')
 print(f'{was * 16 / 3 / 1048576:.0f} MB -> {now * 16 / 3 / 1048576:.0f} MB on the graphics card')
