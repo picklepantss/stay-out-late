@@ -64,7 +64,7 @@ def refit(p, a, b, wide):
         else: da = db = np.array([0, 0, 1.]); L = 1.
         if trunk: A = np.diag([k[0], k[1], (db[2] / da[2] if n in nx else k[0])])
         else:
-            u = da / np.linalg.norm(da); Q = rot(da, db); A = Q @ (k[0] * (np.eye(3) - np.outer(u, u)) + L * np.outer(u, u))
+            u = da / np.linalg.norm(da); Q = rot(da, db); e = np.array([1., 0, 0]) if abs(u[0]) < .8 else np.array([0, 0, 1.]); e -= u * (e @ u); e /= np.linalg.norm(e); f = np.cross(u, e); A = Q @ (k[0] * np.outer(e, e) + k[1] * np.outer(f, f) + L * np.outer(u, u))
         out += w[:, None] * ((p.X - a.J[n]) @ A.T + b.J[n])
     p = p.copy(); p.X = out; return p
 def tree(p): from mathutils import Vector; from mathutils.bvhtree import BVHTree; return BVHTree.FromPolygons([Vector(x) for x in p.X], [list(map(int, t)) for t in p.T])

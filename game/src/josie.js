@@ -1,12 +1,14 @@
 // The four of them: what they are made of, their faces, and the light that falls on them. how they move is in body.js
 import * as THREE from 'three';
 import { glb, softTex } from './world.js';
-import { material, fringe, ownLight } from './flesh.js'; import { makeFace, Actor, loadMouths } from './face.js'; import { loadMoves } from './moves.js'; import { makeBody, RADIO } from './body.js';
+import { material, fringe, ownLight } from './flesh.js'; import { makeFace, Actor, loadMouths } from './face.js'; import { loadMoves } from './moves.js'; import { makeBody, RADIO, FING } from './body.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), E = (x, y, z, o = 'YXZ') => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, o));
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)); const sn = (t, s) => Math.sin(t + s) * .6 + Math.sin(t * 1.73 + s * 2.1) * .4;
 // a shirt lies over the skin, not in it: when she leans forward her chest came through
 const loose = (g, d) => { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + n.getZ(i) * d); p.needsUpdate = true; };
+// how high their hips count for whoever puts them on a log or a chair: by the length of their legs, and by how well they are padded
+const SIT = { troy: .961, mitch: .929, dex: 1.009, ray: .941, gus: .876, luke: .950, howard: .977, fitz: .953, paige: .973, kim: .959, wren: .953, amy: .888 };
 // host: the one whose lamps these are. anybody else shares them
 export async function makeGirl(scene, W, who = 'josie', host = null) {
   const g = await glb(`assets/${who}.glb`), root = new THREE.Group(), body = g.scene; root.add(body); scene.add(root); const J = { root, body, b: {}, phase: 0, speed: 0, w: 0, yawRate: 0, t: Math.random() * 9, mood: 'rest', look: null, pose: 'stand', poseT: 0, swing: 0, talk: 0 };
@@ -18,10 +20,18 @@ export async function makeGirl(scene, W, who = 'josie', host = null) {
   jobs.push(loadMoves(), loadMouths());
   await Promise.all(jobs); for (const o of curls) o.parent.add(fringe(o));
   { const P = {}; body.traverse(o => { const k = o.name.split(/[._]/)[0]; if (o.isMesh && (k === 'pj' || k === 'body')) (P[k] ||= []).push(o); }); J.wear = k => { if (P.pj) for (const n in P) for (const o of P[n]) o.visible = n === k; }; J.wear('body'); }
+  J.restHip = () => SIT[who] || .95;
   root.updateMatrixWorld(true); const B = makeBody(J, who, act), { D, P, R, sm } = J, { place, commit } = B, tq = Q(), tv = V(), q1 = Q(), M = new THREE.Matrix4(), lampV = V();
+  // somebody who sits has hips at the height of the seat and legs of their own length: the soles go to the ground, however far that is, the knees give, and a hand that lies on a leg goes along with it
+  const bend = (a, b, c, to) => { const A = V().copy(P[b]).sub(P[a]), C = V().copy(P[c]).sub(P[b]), l = A.length(), m = C.length(), d = V().copy(to).sub(P[a]), r = Math.min(d.length(), (l + m) * .998), x = (l * l - m * m + r * r) / (2 * r); d.normalize(); const k = V().copy(A).addScaledVector(d, -A.dot(d)).normalize().multiplyScalar(Math.sqrt(Math.max(0, l * l - x * x))).addScaledVector(d, x), q = Q().setFromUnitVectors(A.normalize(), V().copy(k).normalize()), u = Q().setFromUnitVectors(C.normalize(), d.multiplyScalar(r).sub(k).normalize()); D[a].premultiply(q); D[b].premultiply(u); place(b); place(c); return [q, u]; };
+  const plant = (n, up) => {
+    const A = P['thigh' + n], B_ = V().copy(P['shin' + n]).sub(A), on = []; for (const m of 'LR') { const h = V().copy(P['hand' + m]), t = V().copy(h).sub(A).dot(B_) / B_.lengthSq(), w = ss(.215, .165, V().copy(A).addScaledVector(B_, cl(t)).distanceTo(h)) * ss(0, .2, t); if (w > 0) on.push([m, h, w]); }
+    const [q] = bend('thigh' + n, 'shin' + n, 'foot' + n, V(0, up, 0).add(P['foot' + n])); place('toe' + n);
+    for (const [m, h, w] of on) { const g = Q().slerp(q, w), [x, y] = bend('uarm' + m, 'farm' + m, 'hand' + m, h.sub(A).applyQuaternion(g).add(A)); D['sho' + m].premultiply(x); D['ftw' + m].premultiply(y); place('sho' + m); place('ftw' + m); D['hand' + m].premultiply(g); for (const f of FING) for (let i = 1; i < 4; i++) { D[f + i + m].premultiply(g); place(f + i + m); } }
+  };
   // st: speed (m/s), yawRate, sit(0..1), look (world point or null), hold: 'strap'|'walkie'|null, and what the moment asks for
   J.update = (dt, st) => {
-    if (J.mood !== J._m) { J._m = J.mood; act.feel(J.mood, J.moodK ?? 1); } act.step(dt, J.now, J.voice); J.mood = J._m = act.mood; J.mouth = mw.jaw || 0; const { gy, gx, far } = B.update(dt, st);
+    if (J.mood !== J._m) { J._m = J.mood; act.feel(J.mood, J.moodK ?? 1); } act.step(dt, J.now, J.voice); J.mood = J._m = act.mood; J.mouth = mw.jaw || 0; const { gy, gx, far } = B.update(dt, st); if (J.under && st.take) for (const n of 'LR') plant(n, J.gy - st.take.h);
     // ---- face
     { const T = act.gz, spot = act.spot || [0, 0], F = face.I, oL = J.uLid.value, oP = J.uPit.value; let top = 0; for (const [n, s, c] of [['L', 1, 0], ['R', -1, 1]]) { const e = F.eye[n], pe = V(...e).sub(R.head.p).applyQuaternion(D.head).add(P.head); let d; if (st.look && far > .25) { d = tv.copy(st.look); root.worldToLocal(d); const l = Math.hypot(d.x - pe.x, d.z - pe.z) || 1; if (far < 3.5) { d.x += spot[0] * (d.z - pe.z) / l; d.z -= spot[0] * (d.x - pe.x) / l; d.y += spot[1]; } d.sub(pe); } else d = V(Math.sin(gy) * Math.cos(gx), -Math.sin(gx), Math.cos(gy) * Math.cos(gx)); d.applyQuaternion(q1.copy(D.head).invert()); const yaw = cl(Math.atan2(d.x, d.z) + T[0], -.66, .66), pit = cl(-Math.atan2(d.y, Math.hypot(d.x, d.z)) + T[1], -.42, .55), k = 'e' + n; sm[k + 'y'] = damp(sm[k + 'y'] ?? yaw, yaw, 34, dt); sm[k + 'p'] = damp(sm[k + 'p'] ?? pit, pit, 34, dt); const y_ = sm[k + 'y'], p_ = sm[k + 'p']; J.b['eye' + n].quaternion.copy(R.head.q).invert().multiply(E(p_, y_, 0)).multiply(R['eye' + n].q);
         const dn = Math.max(0, p_), up = Math.max(0, -p_), ease_ = (REST[who] ?? .02) * (1 - cl((mw['wide' + n] || 0) * 1.6 + up * 1.2)), bk = cl((mw['blink' + n] || 0) * .55 + dn * .46), b0 = ease_ + (1 - ease_) * bk, b = Math.max(act.bl, b0), wd = ((mw['wide' + n] || 0) + up * .75) * (1 - act.bl); mw['blink' + n] = b; mw['mid' + n] = 4 * b * (1 - b); mw['wide' + n] = wd; mw['low' + n] = cl((mw['low' + n] || 0) * .62 + (LOW[who] || 0) + act.bl * .22 - dn * .5, -.4, 1.1); mw['slit' + n] = (mw['slit' + n] || 0) * .55 * (1 - act.bl); oL.setComponent(c, mix(.44 + .20 * wd, -.40, cl(b + mw['slit' + n] * .4))); oL.setComponent(c + 2, mix(-.46, -.18, cl(mw['low' + n]))); oP.setComponent(c, p_); }
