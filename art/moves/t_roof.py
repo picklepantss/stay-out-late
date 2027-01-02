@@ -154,8 +154,41 @@ def pull(say=False):
     F = r.fit(smooth=.10, hips=18, stiff=dict(spine=2.5, mid=2.5, chest=2.5, neck=3, head=3, clavL=1.6, clavR=1.1)); hr(F)
     for S, p, q, kn, on in out: F.pin('foot' + S, [0, 0, 0], p, np.where(on, 1., .5), 36); F.face('foot' + S, q, np.where(on, 1., .5), 4); F.pin('shin' + S, [0, 0, 0], kn, 1., 3)
     r.grip((0, .5, .5), (.5, .5, .22), (TAKE - .05, .5, .25), (TAKE + .12, .5, .72), (PULL + .3, .6, .78), (GONE_, .5, .6), (GONE_ + .3, .5, .4), (TU, .5, .5)); r.solve(12, say); say and F.tell(r.t); return r
+# ---- "I've got you." arms out, knees soft, and she means it. until somebody lets go of the roof
+CATCH = {'L': ([.225, 1.13, .335], [.12, .16, 1.], [-.25, 1., -.12]), 'R': ([-.245, 1.05, .315], [-.20, .04, 1.], [.30, 1., 0.])}; SHIELD = {'L': ([.130, 1.440, .345], [-.34, 1., -.05], [.25, .05, 1.]), 'R': ([-.105, 1.335, .400], [.40, 1., .05], [-.05, -.05, 1.])}; T_CATCH = 4.8; FEET = {'L': [.02, 0, .10], 'R': [-.03, 0, -.07]}
+def stands_(r, off=1.0): r.lay('f_idle_neutral_01', [(off, 0), (off + r.t[-1], r.t[-1])], (off, 0, 0, 0)); return r.X(), acc(r.q), r.h[:1].copy()
+def soles(r, out, w=36):
+    """out: (side, where its ankle is, how it is turned, the knee, whether it stands)"""
+    F = r.F_
+    for S, p, q, kn, on in out: F.pin('foot' + S, [0, 0, 0], p, np.where(on, 1., .5), w); F.face('foot' + S, q, np.where(on, 1., .5), 4); F.pin('shin' + S, [0, 0, 0], kn, 1., 3)
+def ready(say=False):
+    """a loop: she shifts from one foot to the other, and her hands measure it"""
+    if 'ready' in _L: return _L['ready']
+    r = loop('f_idle_neutral_01', 'josie', 1.0, 1.0 + T_CATCH, 1.0, (1.0, 0, 0, 0)); X0, D0, h0 = r.X(), acc(r.q), r.h[:1].copy(); quiet(r, ['hips'], .4); ph = 2 * PI_ * r.t / T_CATCH; sw = np.sin(2 * ph); r.h[:] = h0 + np.stack([.026 * sw, -.062 + .007 * np.cos(4 * ph) + .004 * np.sin(ph), .030 + .006 * np.sin(ph + 1)], -1)
+    lean(r, [(0, .05)]); r.bend('chest', [(0, -.10, 0, 0)]); r.bend('hips', [(0, 0, 0, 0)]); aim(r, [(0, 0, -.50, .8)]); out = []
+    for S, s_ in (('L', 1), ('R', -1)): g = X0[0, IX['foot' + S]] + FEET[S]; p = np.broadcast_to(g, (r.n, 3)); q = qm(np.broadcast_to(D0[0, IX['foot' + S]], (r.n, 4)), RY(np.full(r.n, .10 * s_))); out.append((S, p, q, leg(r, S, p, q, (.20, .10, 1.)), np.ones(r.n, bool)))
+    hs = []
+    for S, s_ in (('L', 1), ('R', -1)): c, f, pm = CATCH[S]; to = np.array(c) + np.stack([.5 * (r.h[:, 0] - h0[0, 0]) + .006 * np.sin(ph + s_), .016 * np.sin(2 * ph + .7 * s_) + .010 * np.sin(ph), .012 * np.cos(ph + s_)], -1); q = np.broadcast_to(palm(S, f, pm), (r.n, 4)); el = limb(r, ('uarm' + S, 'farm' + S, 'hand' + S), to, q, [s_ * .55, -.85, -.35], np.ones(r.n)); hs.append((S, to, q, el))
+    F = r.F_ = r.fit(smooth=.12, hips=16, stiff=dict(spine=3, mid=3, chest=3, neck=3, head=3, clavL=1.4, clavR=1.4)); soles(r, out); [(F.pin('hand' + S, [0, 0, 0], to, 1., 26), F.face('hand' + S, q, 1., 3), F.pin('farm' + S, [0, 0, 0], el, 1., 5)) for S, to, q, el in hs]; r.grip((0, .30, .24)); r.solve(10, say); r.q[-1] = r.q[0]; r.h[-1] = r.h[0]; say and F.tell(r.t); _L['ready'] = r; return r
+T_DUCK = 2.7; B1, B2, B3 = (.13, .34), (.32, .55), (.66, .86)        # three steps back: the right foot, the left one, and the right one once more
+def duck(say=False):
+    """for a tenth of a second she really would have. counted from the moment Tess lets go. then it is two long steps back, and behind both arms; and when nothing hits her she has a look at what there is to see"""
+    E = ready(); r = Reel('josie', T_DUCK); X0, D0, h0 = stands_(r); eX = E.X()[0]; eD = acc(E.q[:1])[0]; BACK = -.70
+    hz = curve(r, [(0, E.h[0, 2], 0), (.12, E.h[0, 2] + .005, -.25), (.34, -.27, -1.65), (.55, -.58, -1.05), (.74, -.70, -.15), (.95, -.725, 0), (1.5, BACK, 0), (T_DUCK, BACK, 0)]); hy = keys([(0, E.h[0, 1]), (.14, E.h[0, 1] - .022), (.36, h0[0, 1] - .085), (.58, h0[0, 1] - .105), (.76, h0[0, 1] - .135), (1.02, h0[0, 1] - .118), (1.55, h0[0, 1] - .030), (2.1, h0[0, 1] - .006), (T_DUCK, h0[0, 1] - .004)], r.t)[:, 0]; hx = keys([(0, E.h[0, 0]), (.20, .028), (.44, -.030), (.70, .016), (1.2, -.012), (1.9, .004), (T_DUCK, 0)], r.t)[:, 0]; r.h[:] = np.stack([hx, hy, hz], -1); r.any[:] = True
+    lean(r, [(0, .05), (.12, .02), (.34, -.14), (.55, .02), (.74, .30), (1.0, .28), (1.5, .08), (2.0, 0), (T_DUCK, 0)]); r.bend('chest', [(0, -.10, 0, 0), (.34, -.04, -.08, .03), (.72, .16, .26, .05), (1.0, .14, .22, .04), (1.5, .03, .05, 0), (2.1, 0, 0, 0), (T_DUCK, 0, 0, 0)])
+    aim(r, [(0, 0, -.50, .8), (.16, 0, -.42, .85), (.42, .10, -.05, .85), (.70, .62, .30, .9), (.98, .60, .32, .9), (1.30, .22, .16, .9), (1.62, .02, .38, .9), (T_DUCK, 0, .42, .8)]); out = []
+    for S, s_, steps in (('L', 1, [(B2, -.46, .070)]), ('R', -1, [(B1, -.60, .065), (B3, -.80, .045)])):
+        i = IX['foot' + S]; g = eX[i].copy(); K = [(0, *g)]; ups = []
+        for (a, b), z, u in steps: n = np.array([X0[0, i, 0] + s_ * .015, X0[0, i, 1], X0[0, i, 2] + z]); K += [(a, *g), (b, *n)]; g = n; ups.append((a, b, u))
+        K.append((T_DUCK, *g)); p = way(r, K); lift = bump(r, *ups); p[:, 1] += lift; toe = bump(r, *[(a + .01, b + .10, .42) for a, b, _ in ups]); p[:, 1] += np.sin(toe) * .07; q0 = qm(np.broadcast_to(D0[0, i], (r.n, 4)), RY(np.full(r.n, .10 * s_))); q = qm(q0, RX(toe)); kn = leg(r, S, p, q, (.12, .15, 1.)); out.append((S, p, q, kn, (lift < .004)))
+    hs = []
+    for S, s_, d in (('L', 1, 0.), ('R', -1, .05)):
+        c, f, pm = CATCH[S]; c2, f2, pm2 = SHIELD[S]; c = eX[IX['hand' + S]]; z = hz - E.h[0, 2]; P = keys([(0, *c), (.11 + d, c[0], c[1] + .03, c[2] + .01), (.34 + d, s_ * .25, 1.28, .33), (.62 + d, c2[0], c2[1] - .09, c2[2] + .03), (.98 + d, c2[0], c2[1] - .09, c2[2] + .04), (1.36 + 2.2 * d, c2[0] + s_ * .06, 1.20 - .02 * s_, .30), (1.85 + 2.2 * d, s_ * .21, .88, .14), (T_DUCK, s_ * .21, .80, .05)], r.t); P[:, 2] += z
+        qa, qb = (np.broadcast_to(palm(S, u, v), (r.n, 4)) for u, v in ((f, pm), (f2, pm2))); q = slerp(qa, qb, s3(.12 + d, .50 + d, r.t)); w = 1 - s3(1.25 + 3 * d, 1.85 + 3 * d, r.t); el = limb(r, ('uarm' + S, 'farm' + S, 'hand' + S), P, q, [s_ * .75, -.75, -.10], w); hs.append((S, P, q, el, w))
+    F = r.F_ = r.fit(smooth=.075, hips=20, stiff=dict(spine=2.5, mid=2.5, chest=2.5, neck=3, head=3, clavL=1.2, clavR=1.2)); soles(r, out); [(F.pin('hand' + S, [0, 0, 0], P, w, 16), F.face('hand' + S, q, w, 2.5), F.pin('farm' + S, [0, 0, 0], el, w, 4)) for S, P, q, el, w in hs]
+    F.apart and None; r.grip((0, .30, .24), (.12, .30, .24), (.40, .10, .10), (.62, .30, .34), (1.0, .34, .40), (1.6, .5, .5), (T_DUCK, .5, .5)); r.solve(12, say); w0 = 1 - s3(0, .12, r.t); r.q = cont(slerp(r.q, np.broadcast_to(E.q[:1], r.q.shape), np.broadcast_to(w0[:, None], (r.n, NB)))); r.h += (E.h[:1] - r.h) * w0[:, None]; say and F.tell(r.t); return r
 PLACE = [((0, 3.28, 0), (0, 2.76, 2.72)), ((0, 2.78, 2.72), (0, 2.78, 2.82)), ((0, 2.78, 2.82), (0, 2.70, 2.82)), ((0, 2.70, 2.82), (0, 2.64, 2.69)), ((0, 2.64, 2.69), (0, 2.64, 1.2)), ((-1, 2.78, 2.82), (1, 2.78, 2.82)), ((-1, 2.70, 2.82), (1, 2.70, 2.82)), ((0, LAWN, 2.9), (0, LAWN, 6)), ((-2, LAWN, 3.7), (2, LAWN, 3.7))]
 if __name__ == '__main__':
     import time
     for n in sys.argv[1:] or ['edge']:
-        t0 = time.time(); r = globals()[n](True); print(n, round(time.time() - t0, 1), 's', r.n); v = dict(edge=(12, lambda t: (0, 2.95, 2.55), 1.9), come=(30, lambda t: (0, 3.1, 2.1), 2.2), drop=(40, lambda t: (0, 1.55, 3.4), 3.6), up=(30, lambda t: (0, .75, 3.95), 2.1), pull=(30, lambda t: (0, .8, .2), 2.1)).get(n, (30, None, 2.3)); sheet(r, os.environ.get('OUT', './') + 'o_r_' + n + '.png', np.linspace(0, r.t[-1], v[0]), lambda i: PLACE, 10 if v[0] > 12 else 6, (196, 230), ('side', 'front'), v[1], v[2])
+        t0 = time.time(); r = globals()[n](True); print(n, round(time.time() - t0, 1), 's', r.n); v = dict(edge=(12, lambda t: (0, 2.95, 2.55), 1.9), come=(30, lambda t: (0, 3.1, 2.1), 2.2), drop=(40, lambda t: (0, 1.55, 3.4), 3.6), ready=(12, lambda t: (0, .85, .1), 2.1), duck=(30, lambda t: (0, .85, -.25), 2.3), up=(30, lambda t: (0, .75, 3.95), 2.1), pull=(30, lambda t: (0, .8, .2), 2.1)).get(n, (30, None, 2.3)); sheet(r, os.environ.get('OUT', './') + 'o_r_' + n + '.png', np.linspace(0, r.t[-1], v[0]), lambda i: PLACE, 10 if v[0] > 12 else 6, (196, 230), ('side', 'front'), v[1], v[2])

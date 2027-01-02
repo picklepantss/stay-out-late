@@ -6,7 +6,7 @@ export function makeTakes(G) {
   const HERE = [0, 0, 0], { P, J } = G, its = X => X === J ? P.st : X.st;
   // she is somewhere in the middle of it: the root of her has to be there too, for when it is over
   const there = (X, K, t) => { const [x, z, a] = K.home ? HERE : stands(K.n, t), c = Math.cos(K.yaw), s = Math.sin(K.yaw), px = K.x + x * c + z * s, pz = K.z - x * s + z * c; if (X === J) { P.pos.x = px; P.pos.y = -pz; P.yaw = K.yaw + a; P.v = 0; P.auto = P.want = null; } else X.was = [px, K.h, pz, K.yaw + a]; };
-  const start = (X, n, at, o) => its(X).take = { n, t: o.from || 0, x: at[0], z: -at[1], h: at[2] ?? ground(at[0], -at[1]), yaw: at[3] || 0, ease: o.ease, look: o.look, out: o.out, home: o.home };
+  const start = (X, n, at, o) => its(X).take = { n, t: o.from || 0, x: at[0], z: -at[1], h: at[2] ?? ground(at[0], -at[1]), yaw: at[3] || 0, ease: o.ease, look: o.look, out: o.out, home: o.home, desk: o.desk };
   // a thing that somebody has in the hand (or on the head) goes where that goes. when it changes hands it does not jump
   const held = new Map(), m = new THREE.Matrix4(), p0 = V(), q0 = Q(), s0 = V(), p1 = V(), q1 = Q();
   G.carry = (it, X, bone, p, q, dt = 0, key = '', T = .3) => {
