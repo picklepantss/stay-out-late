@@ -26,6 +26,7 @@ CAMP = {
  'Paige': ('Zephyr', "Paige, a seventeen-year-old American girl from Michigan in 1989, the most popular girl in school: cool, bored, never raises her voice, every word lands. Natural, like a real film."),
  'Amy': ('Achernar', "Amy, a sixteen-year-old American girl from Michigan in 1989, one of the popular girl's friends: friendly, a little nervous around her. Natural, like a real film."),
  'Kim': ('Erinome', "Kim, a seventeen-year-old American girl from Michigan in 1989, the camp's lifeguard: calm, dry, stronger than everybody, hides that she is fond of somebody. Natural, like a real film."),
+ 'Dell': WHO['Dell~'], 'Dad': WHO['Dad'],
 }
 L = [
  ('', "Dad still fills it up every June.", 'fond, a small smile'),
@@ -399,4 +400,49 @@ L = [
  ('Tess', "Yeah.", 'CAMP. whispering, soft, with half a smile'),
  # nobody pulls the rope
  ('Tess', "Oh my God. Give me that.", 'CAMP. an urgent, exasperated whisper, grabbing something out of her friend\'s hands'),
+ # the plan, played on the floor with marshmallows
+ ('Tess', "This is Howard.", 'CAMP. low and mock-dramatic, holding up a little flashlight as if it were a puppet'),
+ ('Tess', "He walks up and down in front and shines it through the gaps.", 'CAMP. explaining a plan over a map on the floor, moving the little flashlight along it, quick, pleased with herself'),
+ ('Tess', "So you stay in the dark. Go on.", 'CAMP. explaining the one rule to her best friend, then inviting her to try it'),
+ ('Tess', "Dead.", 'CAMP. flat and delighted, one short word'),
+ ('Zach', "He's ironing you right now.", 'CAMP. deadpan, a joke about a boy who irons everything he owns'),
+ ('Tess', "Dead again.", 'CAMP. enjoying it a little too much'),
+ ('Tess', "See? Easy.", 'CAMP. offhand, but proud of her friend'),
+ ('Josie', "You just ate Dex.", 'CAMP. deadpan, watching her friend eat a marshmallow that was standing for somebody'),
+ ('Zach', "He was basically furniture.", 'CAMP. talking with his mouth full of marshmallow, chewing, completely serious'),
+ # the boathouse, if she turns the radio down in time
+ ('Kim', "Don't say it if you're not going to do it.", 'CAMP. quiet and level, not angry, looking straight at him. it costs her something'),
+ ('Troy', "…Okay.", 'CAMP. very quiet, all the showing off gone. he knows that he will not do it'),
+ ('Tess', "Jo? You there? Jo.", 'CAMP. whispering into a walkie-talkie, starting to worry'),
+ ('Josie', "I had you turned down.", 'CAMP. whispering into a walkie-talkie, still thinking about what she has just heard'),
+ # Dell looks at three bicycles
+ ('Dell', "I don't see a tent.", 'ROAD. mild, looking past her at three bicycles, no reproach in it'),
+ # the gate, if she shut it
+ ('', "I closed that. …Didn't I?", 'looking at an open gate across a dark street. sure of it, and then not sure at all'),
+ # the race, if she wins it
+ ('Tess', "I let you win.", 'ROAD. out of breath, indignant, and obviously lying'),
+ ('Josie', "You were sweating.", 'ROAD. out of breath, grinning, dry'),
+ # the rope, if she waits too long
+ ('Zach', "He's leaving. He's leaving!", 'CAMP. an urgent, panicked whisper'),
+ ('Tess', "Jo. The rope. The rope!", 'CAMP. an urgent whisper, louder the second time'),
+ # the camcorder, if she does not look at anybody
+ ('Tess', "Point it at somebody, Jo.", 'CAMP. whispering, impatient, amused'),
+ ('Zach', "Get the fire. Everybody's at the fire.", 'CAMP. whispering, eager'),
+ # Dad, if something falls over outside
+ ('Dad', "Josie? That you?", 'calling over his shoulder towards the back yard, not getting up, not worried'),
+ ('Dad', "…Huh.", 'to himself, a short shrug of a sound, already watching the ball game again'),
+ # ---- no words at all: what one hears of them in between
+ ('Tess', "(giggles)", 'CAMP. no words at all, only laughter: hiding behind a woodpile right after the best prank of her life and trying desperately not to be heard: breath bursting out through her nose, a snort, helpless whispered giggling, then a gasp for air'),
+ ('Josie', "(giggles)", 'CAMP. no words at all, only laughter: hiding behind a woodpile, shaking with laughter she is trying to hold in, small squeaks and bursts of breath behind her hand'),
+ ('Zach', "(giggles)", 'CAMP. no words at all, only laughter: a wheezing, whispered, nerdy giggle through his nose while he tries to hold a camcorder still'),
+ ('Tess', "(laughs)", 'CAMP. no words at all, only laughter: out of breath from running, bursting into a cabin with her friends, laughing freely and happily, then a long happy sigh'),
+ ('Josie', "(laughs)", 'CAMP. no words at all, only laughter: out of breath from running, a warm, surprised, real laugh with her best friends that slowly runs out'),
+ ('Zach', "(laughs)", 'CAMP. no words at all, only laughter: out of breath from running, a delighted cracking teenage boy laugh, then he catches his breath'),
+ ('Josie', "(gasps)", 'CAMP. no words at all: one single short sharp breath in, startled, and then she holds it. very short'),
+ ('Josie', "(breathes)", 'CAMP. no words at all: only quick shaky breathing after running and hiding, trying to be quiet, slowly calming down'),
+ ('Ray', "(yawns)", 'CAMP. no words at all: one single huge, long, loud yawn of a big sleepy teenage boy who has just been woken up'),
+ ('Howard', "(sighs)", 'CAMP. no words at all: one long tired sigh of somebody whose night has just become a lot longer'),
+ ('Tess', "(lands)", 'CAMP. no words at all: a short grunt as she drops from the edge of a roof onto the grass, and then a small breathless laugh. very short'),
+ ('Josie', "(climbs)", 'CAMP. no words at all: two or three short breaths of effort while she pulls herself up onto a roof. very short'),
+ ('Josie', "(pants)", 'ROAD. no words at all: completely out of breath after a bike race, panting, with a laugh in it'),
 ]

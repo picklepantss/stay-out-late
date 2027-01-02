@@ -88,9 +88,14 @@ export class Ease {
 }
 // one body's worth of it. sets: for each way of being, the clips that go with it
 export class Mover {
-  constructor(sets, o) { this.sets = sets; this.o = o; this.way = 'stand'; this.p = new Pose(); this.b = new Pose(); this.was = new Pose(); this.was2 = new Pose(); this.e = new Ease(o); this.ha = new Pose(); this.ha2 = new Pose(); this.he = new Ease(o, [2, 3]); this.g = null; this.gf = new Pose(); this.gw = 0; this.still(); this.pick(); this.t = rnd(0, lengthOf(this.i)); sample(this.i, this.t, this.p); this.was.copy(this.p); this.was2.copy(this.p); this.jump = 0; }
-  pick() { const L = this.sets[this.way] || this.sets.stand, O = L.filter(x => (x.map ? x[0] : x) !== this.i), c = (O.length ? O : L)[M.random() * (O.length || L.length) | 0], [n, a, b] = Array.isArray(c) ? c : [c]; this.i = n; const T = lengthOf(n); this.a0 = a ?? 0; this.a1 = b ?? T; this.t = this.a0 + (b == null ? 0 : rnd(0, (b - a) * .3)); this.left = b == null ? T * (T < 12 ? 2 : 1) - .05 : rnd(.8, 1.4) * (b - a); }
+  constructor(sets, o) { this.sets = sets; this.o = o; this.way = 'stand'; this.p = new Pose(); this.b = new Pose(); this.was = new Pose(); this.was2 = new Pose(); this.e = new Ease(o); this.ha = new Pose(); this.ha2 = new Pose(); this.he = new Ease(o, [2, 3]); this.g = null; this.gf = new Pose(); this.gw = 0; this.aw = { L: 0, R: 0 }; this.still(); this.pick(); this.t = rnd(0, lengthOf(this.i)); sample(this.i, this.t, this.p); this.was.copy(this.p); this.was2.copy(this.p); this.jump = 0; }
+  // only: nothing but this, for as long as somebody says so
+  pick() { const L = this.only ? [this.only] : this.sets[this.way] || this.sets.stand, O = L.filter(x => (x.map ? x[0] : x) !== this.i), c = (O.length ? O : L)[M.random() * (O.length || L.length) | 0], [n, a, b] = Array.isArray(c) ? c : [c]; this.i = n; const T = lengthOf(n); this.a0 = a ?? 0; this.a1 = b ?? T; this.t = this.a0 + (b == null ? 0 : rnd(0, (b - a) * .3)); this.left = b == null ? T * (T < 12 ? 2 : 1) - .05 : rnd(.8, 1.4) * (b - a); }
   be(way) { if (way === this.way) return; this.way = way; this.pick(); this.jump = .75; }
+  // just like him over there
+  as(m) { if (this.i === m.i) return; this.i = m.i; this.a0 = m.a0; this.a1 = m.a1; this.t = M.max(m.a0, m.t - rnd(.3, 1)); this.left = m.left + rnd(.6, 1.6); this.jump = 1; }
+  // in this bit of a recording, which hand does more of it?
+  busier(n, a, b) { const o = this.o, d = { L: 0, R: 0 }, w = { L: null, R: null }; for (let i = 0; i <= 8; i++) { const q = sample(n, a + (b - a) * i / 8, this.b).q; for (const S of ['L', 'R']) { arm(q, S, o, A1); d[S] += .25 * M.max(0, A1.w.y - A1.s.y + .55); if (w[S]) { d[S] += w[S].distanceTo(A1.w); w[S].copy(A1.w); } else w[S] = A1.w.clone(); } } return d.L > d.R ? 'L' : 'R'; }
   // k: how much, arms: 'L' | 'R' | 'LR', body: how much of the rest of her goes with it
   play(n, { k = 1, sp = 1, from = 0, to = null, arms = 'LR', body = 1, hold = false } = {}) { if (!has(n)) return 0; const on = !!this.g; if (on) { this.swap = true; this.jump = M.max(this.jump, .5); } const L = lengthOf(n); this.g = { n, t: from, k, sp, end: to ?? L, arms, body, hold, age: on ? 9 : 0, go: {}, back: {}, far: { L: 0, R: 0 } }; return (this.g.end - from) / sp; }
   // enough said: hands go down, as long as that takes them
@@ -101,7 +106,7 @@ export class Mover {
     if (!D) return null; const p = this.p; if (this.next) { this.jump = M.max(this.jump, this.next); this.next = 0; } this.t += dt; this.left -= dt; if (this.left <= 0) { const o = this.i, whole = this.a1 >= lengthOf(o) - .1; this.pick(); this.jump = M.max(this.jump, whole && this.a0 === 0 ? .5 : 1.1); } else if (this.t > this.a1) { if (!this.a0 && this.a1 >= lengthOf(this.i) - .1) this.t -= this.a1; else { this.t = this.a0; this.jump = M.max(this.jump, .9); } }
     sample(this.i, this.t, p); const g = this.g; this.gw = 0; if (g) { g.t += dt * g.sp; g.age += dt; g.left = g.hold ? 9 : (g.end - g.t) / g.sp; if (g.left <= 0) this.g = null; else { sample(g.n, g.hold ? M.min(g.t, g.end) : g.t, this.gf); if (g.left < .7) g.out ??= M.max(.2, g.left); const a = jerk(g.age / .6) * (g.out ? jerk(g.left / g.out) : 1), b = a * g.body * (.35 + .65 * g.k); this.gw = g.k * a; blend(p, this.gf, [b, b, 0, 0, b]);
       // while her hands are busy talking nobody sees what they would be doing otherwise: afterwards they hang, and do not go straight back to her hip
-      if (b > .995 && !g.seen && this.way !== 'sit') { g.seen = true; if ([0, .5, 1].some(u => this.placed(g.hold ? 0 : g.left + u))) { this.pick(); this.next = .9; } } } }
+      if (b > .995 && !g.seen && this.way !== 'sit' && g.arms === 'LR') { g.seen = true; if ([0, .5, 1].some(u => this.placed(g.hold ? 0 : g.left + u))) { this.pick(); this.next = .9; } } } }
     if (this.jump) { this.e.begin(p, this.was, this.was2, dt, this.jump); this.jump = 0; } this.e.run(p, dt); const w = this.was2; this.was2 = this.was; this.was = w.copy(p); return p;
   }
   still() { this.wL = this.wR = this.wLv = this.wRv = 0; }
@@ -113,9 +118,9 @@ export class Mover {
   }
   // and what her hands have to say, over whatever her arms are doing just now. p: all of her, standing or walking ; walk: how much of that is walking
   hands(p, dt, walk = 0) {
-    const g = this.g, o = this.o; if (g) for (const S of ['L', 'R']) if (g.arms.includes(S)) {
+    const g = this.g, o = this.o; this.aw.L = this.aw.R = 0; if (g) for (const S of ['L', 'R']) if (g.arms.includes(S)) {
       const w = arm(p.q, S, o, A1).w, far = g.far[S] = w.distanceTo(arm(this.gf.q, S, o, A2).w); g.go[S] ??= need(w.distanceTo(arm(sample(g.n, g.hold ? g.end : g.t + .5, this.b).q, S, o, A2).w)); if (!g.back[S] && g.left <= need(far)) g.back[S] = M.max(.2, g.left);
-      armTo(p, this.gf, S, o, g.k * jerk(g.age / g.go[S]) * (g.back[S] ? jerk(g.left / g.back[S]) : 1) * (1 - .12 * walk));
+      armTo(p, this.gf, S, o, this.aw[S] = g.k * jerk(g.age / g.go[S]) * (g.back[S] ? jerk(g.left / g.back[S]) : 1) * (1 - .12 * walk));
     }
     if (this.swap && this.h2) this.he.begin(p, this.ha, this.ha2, dt, .4); this.swap = false; this.he.run(p, dt); const w = this.ha2; this.ha2 = this.ha; this.ha = w.copy(p); this.h2 = true; return p;
   }

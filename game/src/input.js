@@ -17,6 +17,8 @@ export class Input {
     for (const p of navigator.getGamepads?.() || []) { if (!p?.connected) continue; const z = v => Math.abs(v) < .18 ? 0 : v, a = z(p.axes[0] || 0), b = z(p.axes[1] || 0), c = z(p.axes[2] || 0), d = z(p.axes[3] || 0); if (a || b) { mag = Math.min(1, Math.hypot(a, b)); x = a / Math.hypot(a, b); y = -b / Math.hypot(a, b); this.mode = 'pad'; } if (c || d) { this.look.x += c * 900 * dt; this.look.y += d * 620 * dt; this.lastLook = performance.now() / 1000; this.mode = 'pad'; } const B = p.buttons.map(q => q.pressed); if (B[5] || B[7]) this.run = true; const new_ = i => B[i] && !this.pw[i]; if (this.menu?.on) { const m = this.menu, v = Math.abs(b) > .6 ? Math.sign(b) : 0; if (new_(13) || v > 0 && !(this.pv > 0)) m.go(1); if (new_(12) || v < 0 && !(this.pv < 0)) m.go(-1); if (new_(0) || new_(9)) m.take(); this.pv = v; } else [[0, 'act'], [2, 'c0'], [1, 'c1']].forEach(([i, n]) => { if (new_(i)) { this.hit[n] = true; this.mode = 'pad'; } }); this.pw = B; break; }
     this.move = { x, y, mag };
   }
+  // is it held down? the key, the mouse, the button on the glass, the one on the pad
+  get press() { const k = this.k; return !!(k.KeyE || k.Enter || k.Space || this.drag || this.goes || this.pw[0]); }
   take(n) { const h = this.hit[n]; this.hit[n] = false; return !!h; }
   end() { this.look.x = this.look.y = 0; this.hit = {}; }
   glyph() { return this.mode === 'pad' ? 'A' : this.mode === 'touch' ? '' : 'E'; }
