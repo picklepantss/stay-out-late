@@ -123,7 +123,10 @@ export function moving(G) {
   };
   return [
     () => { const g = G.W.node.gate; if (!g) return; const a = g.rotation.y, x = g.position.x, y = -g.position.z; return [x, y, x + 1.16 * Math.cos(a), y + 1.16 * Math.sin(a), .045]; },
-    () => { const L = []; for (const b of [G.bike, G.tbike, G.zbike]) if (b?.root.visible && !b.held) { const o = b.root, p = o.position, k = p.x + 7 * p.z + 31 * o.rotation.y + 97 * o.rotation.z; if (b.was === k) { L.push(...b.cut ||= slices(b)); continue; } b.was = k; b.cut = null; o.updateMatrixWorld(); L.push(...flat(o, 0, .3, -.76), ...flat(o, 0, .3, .84), .07, ...flat(o, -.29, .98, .30), ...flat(o, .29, .98, .30), .03); } return L; },
+    () => { const L = []; for (const b of [G.bike, G.tbike, G.zbike]) if (b?.root.visible && !b.held) {
+      const o = b.root, p = o.position, k = p.x + 7 * p.z + 31 * o.rotation.y + 97 * o.rotation.z; let c; if (b.was === k) c = b.cut ||= slices(b); else { b.was = k; b.cut = null; o.updateMatrixWorld(); c = [...flat(o, 0, .3, -.76), ...flat(o, 0, .3, .84), .07, ...flat(o, -.29, .98, .30), ...flat(o, .29, .98, .30), .03]; }
+      // near: she has just put it there and stands right beside it. it is not in her way until she has stepped back from it
+      if (b.near) { const q = G.P.pos; let in_ = false; for (let i = 0; i < c.length; i += 5) if (gap(c, i, q.x, q.y) < c[i + 4] + BODY + .01) in_ = true; if (in_) continue; b.near = false; } L.push(...c); } return L; },
     () => { if (!G.W.node.swingB || G.swing.on) return; const L = []; for (const [n, x] of [['swingA', SWING.A], ['swingB', SWING.B]]) { const y = SWING.y + SWING.L * Math.sin(G.W.node[n].rotation.x); L.push(x - .22, y, x + .22, y, .0); } return L; },
     Object.assign((me, her) => { const L = []; if (me && me !== G.J && !G.cine && !G.P.locked && G.J.root.visible) { const p = G.J.root.position; L.push(p.x, -p.z, p.x, -p.z, .17); } if (!her) for (const c of G.cast) if (c !== me && c.root.visible && c.P.hips) { const o = c.root; const up = o.position.y - G.W.level.ground(o.position.x, o.position.z); if (up > 1) continue; o.updateMatrixWorld(); const h = c.P.hips, a = c.P.toeL, b = c.P.toeR; L.push(...flat(o, h.x, 0, h.z), ...flat(o, (a.x + b.x) / 2, 0, (a.z + b.z) / 2 - .06), h.y + Math.min(0, up) < .7 ? .43 : c === G.D ? .26 : .20); } return L; }, { who: 1 })
   ];
