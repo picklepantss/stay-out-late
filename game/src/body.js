@@ -243,7 +243,7 @@ export function makeBody(J, who, act) {
     q1.setFromAxisAngle(ax, bend(d) - bend(W.distanceTo(U))); D['farm' + n].premultiply(q1); place('hand' + n); q1.setFromUnitVectors(b1.copy(W).sub(U).normalize(), b2.copy(T).sub(U).normalize()); D['uarm' + n].premultiply(q1); D['farm' + n].premultiply(q1); place('farm' + n); place('hand' + n);
   }
   // who sits or crouches is no statue: she breathes, leans in, turns to whoever is speaking, and her hands talk. a hand that rests on a knee or on the floor stays there meanwhile, whatever her back does
-  const ALIVE = /^[fm]_(sit|seat|floor|crouch|knee)/, LIMB = ['clav', 'uarm', 'farm', 'hand'], lain = () => ({ at: V(), q: Q(), r: LIMB.map(Q) }), LAID = { L: lain(), R: lain() };
+  const ALIVE = /^([fm]|dad)_(sit|seat|floor|crouch|knee)/, LIMB = ['clav', 'uarm', 'farm', 'hand'], lain = () => ({ at: V(), q: Q(), r: LIMB.map(Q) }), LAID = { L: lain(), R: lain() };
   function alive(K, dt, st) {
     const t = J.t, br = act.breath, ln = act.lean + .035 * (act.beatS || 0) + (st.lean || 0), g = mover.gw * .30, e = act.seed || 0, own = K.sway ?? 1;
     for (const [n] of SIDES) { const o = LAID[n]; o.at.copy(P['hand' + n]); o.q.copy(D['hand' + n]); LIMB.forEach((b, i) => o.r[i].copy(TP.get(b + n))); } mover.hands(TP, dt, 0);
