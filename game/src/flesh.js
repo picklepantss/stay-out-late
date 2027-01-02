@@ -28,7 +28,7 @@ function headpiece(o, J, who, jobs, n) {
     if (face) { f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, WRAP)); glow = 'f*=smoothstep(-.72,-.08,nn.y); '      /* none of it gets in under a chin, between that and the neck */
       + 'float sp=pow(clamp(dot(normalize(vv+vec3(-.25,.85,.3)),nn),0.,1.),22.); outgoingLight+=uRim*smoothstep(.10,.30,diffuseColor.g)*(sp*.40+f*(.20+diffuseColor.rgb))+uRim*f*diffuseColor.rgb*.5*(1.-smoothstep(.10,.30,diffuseColor.g));'; }
     else if (mane || loose) {
-      if (loose) f = f.replace('#include <alphatest_fragment>', '{ vec2 px=vMapUv*2048.; float lod=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))))); diffuseColor.a*=1.+lod*.25; }\n#include <alphatest_fragment>');
+      if (loose) f = f.replace('#include <alphatest_fragment>', '#ifdef USE_MAP\n{ vec2 px=vMapUv*2048.; float lod=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))))); diffuseColor.a*=1.+lod*.25; }\n#endif\n#include <alphatest_fragment>');
       f = f.replace('#include <lights_lambert_pars_fragment>', LAM.replace(DOT, 'float dotNL=saturate((dot(geometryNormal,directLight.direction)+.35)/1.35);').replace(ADD, ADD + ' { vec3 hv=normalize(directLight.direction+geometryViewDir); float nh=saturate(dot(geometryNormal,hv)),lit=smoothstep(-.1,.5,dot(geometryNormal,directLight.direction)); reflectedLight.directDiffuse+=directLight.color*lit*(material.diffuseColor*pow(nh,9.)*.36+vec3(.018)*pow(nh,34.)*smoothstep(.02,.16,material.diffuseColor.g)); }'));
       glow = 'outgoingLight+=uRim*f*diffuseColor.rgb*1.6;'; }
     else if (ball) {      // an eye, drawn: a ring, a colour that is lighter below, a pupil. exact, however close you get
