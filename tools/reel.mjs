@@ -60,7 +60,7 @@ function clockwork({ secs, rate }) {
   R.take = async () => { R.free = false; for (const f of ['opacity']) { const c = $('c'); c.style.transition = 'none'; c.style[f] = 1; } };
   // the walking bot: looks where it wants to go the way a hand on a mouse does, and lets the real W key do the walking
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-  R.steer = (x, y, rate = 2.6) => { R.aim = [x, y, rate]; }; R.each.add(dt => { if (!R.aim || !G.P) return; const [x, y, q] = R.aim, p = G.sim && G.r ? G.r : G.P.pos, e = wrap(Math.atan2(x - p.x, -(y - p.y)) - G.P.cy), v = Math.max(-q, Math.min(q, e * 4)); G.I.look.x -= v * dt / .0026; G.I.lastLook = R.t / 1000; });
+  R.steer = (x, y, rate = 2.6) => { R.aim = [x, y, rate]; }; R.each.add(dt => { if (!R.aim || !G.P) return; const [x, y, q] = R.aim, p = G.P.pos, e = wrap(Math.atan2(x - p.x, -(y - p.y)) - G.P.cy), v = Math.max(-q, Math.min(q, e * 4)); G.I.look.x -= v * dt / .0026; G.I.lastLook = R.t / 1000; });
   R.wav = async () => { const c = R.ac; if (!c) return null; const end = Math.min(secs, R.ahead); go.call(c); const b = await R.done, n = Math.floor(end * rate), o = new Int16Array(n * 2), a = b.getChannelData(0), z = b.getChannelData(1); for (let i = 0; i < n; i++) { o[2 * i] = Math.max(-1, Math.min(1, a[i])) * 32767; o[2 * i + 1] = Math.max(-1, Math.min(1, z[i])) * 32767; } const u = new Uint8Array(o.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 }
 

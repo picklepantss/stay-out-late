@@ -458,4 +458,14 @@ L = [
  # small stones at a window, if she throws badly
  ('', "Too low.", 'a small stone has dropped short of a window. matter of fact, under her breath'),
  ('', "…Softer. It's glass.", 'a small stone has hit the wall beside a window far too hard. winces'),
+ # ---- two friends and two bicycles
+ ('Josie', "You want to see it?", 'LIVE. whispering on a dark lawn, one hand already on the strap of her backpack. eager, and a little uneasy about what is in there'),
+ ('Tess', "(pants)", 'ROAD. no words at all: completely out of breath after a bike race that she took much too seriously, panting, with a laugh in it'),
+ ('Josie', "Rematch. On the way home.", 'ROAD. riding side by side, still sore about a race she has just lost, dry and warm'),
+ ('Tess', "You're on.", 'ROAD. riding side by side, cocky, pleased, quick'),
+ ('Tess', "You two are so slow. I'll be at the sign.", 'ROAD. calling back over her shoulder from a bicycle, already riding ahead. a ghost story has made everybody quiet, and she cannot stand it when it is quiet'),
+ ('Zach', "Go on! It does this every day.", 'ROAD. calling from the side of a dark road, bent over his bicycle chain, waving her on, a little embarrassed'),
+ # the rope, after what happened under the roof of the porch
+ ('Tess', "And don't move this time.", 'CAMP. a dry whisper to her best friend, with a look: a private joke about something that happened earlier tonight'),
+ ('Tess', "No pressure, worst friend ever.", 'CAMP. a fond, teasing whisper to her best friend, just before a prank'),
 ]
