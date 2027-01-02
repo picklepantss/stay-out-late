@@ -1,7 +1,7 @@
 # Quality audit
 
 Whole game played from the title to the candle as an ordinary player, in the rendered game, before reading any earlier report.
-Evidence: contact sheets in `docs/quality/before/` (time in seconds is printed on every picture).
+Evidence: contact sheets in `docs/quality/before/` and, for what has been changed, the same scene in `docs/quality/after/` (time in seconds is printed on every picture).
 
 - **P0** broken, incoherent, or breaks the story · **P1** clearly awkward, weak or unfair · **P2** clear improvement · **P3** polish
 - Status: `open` · `done` (changed **and** looked at in rendered pictures) · `measured` (checked by numbers only) · `kept` (looked at, deliberately left)
@@ -56,18 +56,18 @@ What holds it back:
 ### Structure, logic, agency
 | ID | P | Where | What is wrong | Evidence | What to do | Status |
 |---|---|---|---|---|---|---|
-| A1 | P0 | everywhere | Pressing E on Cabin 9, the canoes or Cabin 5 threw an error inside the frame: the list of things was emptied while the frame still used it | console, `main.js:70` | forget the thing that is gone | open |
+| A1 | P0 | everywhere | Pressing E on Cabin 9, the canoes or Cabin 5 threw an error inside the frame: the list of things was emptied while the frame still used it | console, `main.js:70` | forget the thing that is gone | done |
 | A2 | P0 | fence | the one clue of the chapter cannot be seen | `03` | new view through the gap, lean in, find the light with the eyes | open |
 | A3 | P0 | surveillance | 7 of 7 introductions without any input (known 8) | `13` | the player searches and holds somebody in the frame; nothing happens alone | open |
-| A4 | P0 | porch story | choice after the information; Tess answers something she cannot have heard (known 10) | `18` | radio first, choice before he says it, different reactions | open |
+| A4 | P0 | porch story | choice after the information; Tess answers something she cannot have heard (known 10) | `18` | radio first, choice before he says it, different reactions | done `after/18` |
 | A5 | P1 | Dell | "I left our gate open" whatever the player did (known 5) | `ride.js toDell` | the gate is the player's; both versions written, the second one is worse for her | open |
 | A6 | P1 | pebbles | scripted miss, stone and gutter not shown (known 6) | `06` | aim and strength are the player's; misses have a visible reason | open |
 | A7 | P1 | yard | sneaking out has no sneaking; bike taken in a black screen | `05` | walk the bike past the glass door, quiet when slow | open |
 | A8 | P1 | race 1, 2 | result fixed, Tess out of sight (known 3, 4) | `10` | a race that can be won or lost, she stays near; second one is not called a race | open |
 | A9 | P1 | Dell | "got it out of you" without a reason why he doubts (known 7) | `14` | he sees what is missing: no tent | open |
-| A10 | P1 | rope | success without input (known 12); pulled early costs nothing | `21` | ignoring it changes what happens | open |
-| A11 | P1 | door of cabin 5 | "open it slowly" opens by itself | `friday.js opens` | hold to open, too fast and the snoring stops | open |
-| A12 | P2 | radio choice | consequences end after one exchange (known 11) | | carries into the payoff and the last scene | open |
+| A10 | P1 | rope | success without input (known 12); pulled early costs nothing | `21` | ignoring it changes what happens | done `after/21` |
+| A11 | P1 | door of cabin 5 | "open it slowly" opens by itself | `friday.js opens` | hold to open, too fast and the snoring stops | done `after/29` |
+| A12 | P2 | radio choice | consequences end after one exchange (known 11) | | carries into the payoff and the last scene | done: woodpile talk, last note, Tess at the door |
 | A13 | P2 | Cabin 9 | the name Eli gets no reaction | `17` | three faces, one look | open |
 | A14 | P2 | stealth | after being seen: "Okay. He's gone." one second later | `q3` | lines wait for the situation | open |
 | A15 | P2 | yard | running wakes Dad, and nothing follows | | consequence that can be recovered | open |
@@ -75,17 +75,17 @@ What holds it back:
 ### Movement and acting
 | ID | P | Where | What is wrong | Evidence | What to do | Status |
 |---|---|---|---|---|---|---|
-| B1 | P0 | camp, 156 lines | no facial direction, no listeners | `17` `18` `20` | direct every line, for speaker and listeners | open |
-| B2 | P1 | payoff | five boys run out and then stand with hanging arms; Howard from behind | `22` | panic with bodies: hide behind each other, point, climb on the pile | open |
-| B3 | P1 | payoff | trio "laughs" with closed mouths | `22` | real laughing, each in their own way | open |
+| B1 | P0 | camp, 156 lines | no facial direction, no listeners | `17` `18` `20` | direct every line, for speaker and listeners | done, 163 lines |
+| B2 | P1 | payoff | five boys run out and then stand with hanging arms; Howard from behind | `22` | panic with bodies: hide behind each other, point, climb on the pile | done `after/22` |
+| B3 | P1 | payoff | trio "laughs" with closed mouths | `22` | real laughing, each in their own way | done `after/22` |
 | B4 | P1 | hill, campfire | rows, even gaps, same moment (known 9, 15) | `13` | groups with a centre, people who come and go | open |
 | B5 | P1 | roof, window | mirrored palms-up, not connected to balance (known 2) | `07` `08` | one hand holds on, the other talks | open |
 | B6 | P1 | leap | fall, landing, getting up hidden behind a cut | `09` | show it: legs, hips, hands, breath | open |
 | B7 | P1 | bikes | getting on and off never shown | `05` `10` | push, stand astride, step off | open |
-| B8 | P1 | porch story | Troy tells it standing to attention | `18` | he performs it, Mitch watches him and copies | open |
+| B8 | P1 | porch story | Troy tells it standing to attention | `18` | he performs it, Mitch watches him and copies | done `after/18` |
 | B9 | P2 | Cabin 9 porch | Zach's free arm sticks out sideways for a minute | `k5` | fix pose | open |
 | B10 | P2 | road | Tess shows her radio with a broken wrist | `16` | new hold | open |
-| B11 | P2 | last scene | three people stop in a line | `23` | stop one after the other, laughter dies at different moments | open |
+| B11 | P2 | last scene | three people stop in a line | `23` | stop one after the other, laughter dies at different moments | done `after/23` |
 
 ### Camera
 | ID | P | Where | What is wrong | Evidence | What to do | Status |
@@ -94,11 +94,11 @@ What holds it back:
 | C2 | P1 | Dad asleep | he cannot be seen | `04` | over her shoulder, then him | open |
 | C3 | P1 | roof | Tess cropped by the bars (known 1) | `08` | headroom for somebody who stands above | open |
 | C4 | P1 | Dell | forehead cut off, blown-out white door | `14` | pull back, curtain and dimmer glass | open |
-| C5 | P1 | windows | "We used to share that sweater" on a dark profile | `19` | her face, lit by the window | open |
+| C5 | P1 | windows | "We used to share that sweater" on a dark profile | `19` | her face, lit by the window | done |
 | C6 | P1 | everywhere | objective and hints stay on screen over films | `01` | hide while the bars are on | open |
 | C7 | P2 | mask talk, plan | two framings traded for a whole scene | `11` `17` | sizes follow the feeling, two-shots, reactions | open |
 | C8 | P2 | whisper | 15 s of her back | `16` | her face while the light comes | open |
-| C9 | P2 | boathouse | both from behind | `20` | faces | open |
+| C9 | P2 | boathouse | both from behind | `20` | faces | done `after/20` |
 
 ### Characters and places
 | ID | P | Where | What is wrong | Evidence | What to do | Status |
@@ -121,6 +121,16 @@ What holds it back:
 | F3 | P2 | phone | handwriting small (known 14) | `24` | bigger, plain face for anything that must be read | open |
 | F4 | P2 | intro | 5 s black, call 5.5 s after control | `01` | breathe first | open |
 | G1 | P2 | sound | never looked at yet | | measure loudness, masking, missing sounds | open |
+
+### Found while working
+| ID | P | Where | What is wrong | What to do | Status |
+|---|---|---|---|---|---|
+| H1 | P1 | cabin 5 | nobody was asleep in the room she sneaks into, one only heard him | Ray lies in a bunk, under a blanket; his legs lie too, they no longer stand | done `after/29` |
+| H2 | P1 | rope | ended in the air when nobody held it, and was tied to the door frame instead of the door | follows the knob, falls down behind the wood | done `after/21` |
+| H3 | P1 | payoff | the picture cut off three heads while it followed the raccoon | opens up as he passes them | done `after/22` |
+| H4 | P2 | phone | the round button covered the name of whoever spoke; boys ran through a tiny strip of the picture | button moves up, camera follows them | done |
+| H5 | P2 | cabin 5 | the third marshmallow fell out of the air two metres away from her | she throws it | done |
+| H6 | P2 | cabins | clothes on the floor look like hides; logs of the woodpile are black sticks | model them | open |
 
 ## The sixteen known problems
 1 C3 · 2 B5 · 3 A8 · 4 A8 · 5 A5 · 6 A6 · 7 A9 · 8 A3 · 9 B4 · 10 A4 · 11 A12 · 12 A10 · 13 A14 and the stealth light · 14 F3 · 15 B4 · 16 F1
