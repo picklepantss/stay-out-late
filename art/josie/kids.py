@@ -101,7 +101,12 @@ def shirt(top, neck, W, h, kind='shirt', box=None, skin=None):
             way.append(q[0])
         best.append(way)
     way = np.array(max(best, key=len)); ax = np.array([0, h[1] + .014, 0]); R = P[way]; a = np.arctan2(R[:, 0], ax[1] - R[:, 1]); up = .067 + .029 * np.cos(a) if kind == 'shirt' else .043 + .030 * np.cos(a); n = len(way); C_, WC = np.zeros((n, 3)), np.zeros((n, len(BONES))); d = np.c_[np.sin(a), -np.cos(a), 0 * a]
-    for i in range(n): o = ax + [0, 0, h[2] - up[i]]; q = neck.ray_cast(Vector(o), Vector(d[i]), .12); r = (np.array(q[0]) - o) @ d[i] if q[0] is not None else .056; C_[i] = o + d[i] * (r + (.0045 if kind == 'shirt' else .0016)); WC[i] = W(C_[i])
+    for i in range(n):
+        for k in range(12):      # some necks end higher than others: up, until it is there, and a little further
+            o = ax + [0, 0, h[2] - up[i] + .005 * k]; q = neck.ray_cast(Vector(o), Vector(d[i]), .12)
+            if q[0] is not None: break
+        if k and q[0] is not None: o = o + [0, 0, .006]; q_ = neck.ray_cast(Vector(o), Vector(d[i]), .12); q = q_ if q_[0] is not None else q
+        r = (np.array(q[0]) - o) @ d[i] if q[0] is not None else .056; C_[i] = o + d[i] * (r + (.0045 if kind == 'shirt' else .0016)); WC[i] = W(C_[i])
     for _ in range(2): k = C_ - ax * [1, 1, 0]; C_ = (np.roll(C_, 1, 0) + 2 * C_ + np.roll(C_, -1, 0)) / 4
     
     for i in np.nonzero((np.abs(R[:, 0]) < .02) & (R[:, 1] < ax[1] - .06))[0]: R[i, 1] = .4 * R[i, 1] + .6 * R[np.abs(R[:, 0]) < .036, 1].min()
@@ -119,6 +124,9 @@ def shirt(top, neck, W, h, kind='shirt', box=None, skin=None):
     F, U = np.array(F), np.array(U, float); c = X[F].mean(1); fn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]); mid = ax + [0, 0, 1] * np.array([h[2] - .2]); 
     if (fn * (c - (ax + np.c_[0 * c[:, 0], 0 * c[:, 0], c[:, 2] - .06]))).sum(1).mean() < 0: F, U = F[:, ::-1], U[:, ::-1]
     U = np.array(box[:2]) + U * np.array(box[2:]) if kind == 'shirt' else np.broadcast_to(skin, U.shape) + (U - .5) * .004; return Part(X, F.copy(), U.copy(), W_)
+def calm(av, p):
+    """a place on somebody's arm where skin is nothing but skin: not red, not in the shade. -> where on the sheet"""
+    import cloth as C; im = C.gf(C.pic(av.name, 'body_color', 1024).astype(np.float32), (6, 6, 0)); u = p.UV.mean(1); c = im[np.clip(((1 - u[:, 1]) * 1024).astype(int), 0, 1023), np.clip((u[:, 0] * 1024).astype(int), 0, 1023)]; x = np.abs(p.X[p.T].mean(1)[:, 0]); k = (x > .30) & (x < .56); L = c.mean(1); return u[np.argmin(np.where(k, c[:, 0] - c[:, 1] + .6 * np.abs(L - np.percentile(L[k], 60)), 9))]
 def room(parts, n=256):
     """an empty place on the sheet, as big as there is"""
     im = Image.new('L', (n, n)); d = ImageDraw.Draw(im)
@@ -150,11 +158,11 @@ def dress(who):
     # and as they are built
     sk, fit = built(who, sk); ps = [fit(p) for p in ps]; nk, nw = her_neck(who, sk.J['head'])
     if 'shirt' in d: ps.append(shirt(ps[0], nk, nw, sk.J['head'], box=d['box']))
-    body = ps[0]; q = ps[3]; c_ = np.abs(q.X[q.T].mean(1) - sk.J['handL'] - (sk.J['handL'] - sk.J['farmL']) * .22).sum(1)
+    body = ps[0]
     for p in ps[1:]: body = body + p
-    if 'neck' in d: body = body + shirt(ps[0], nk, nw, sk.J['head'], 'skin', skin=q.UV[c_.argmin()].mean(0))      # a wide neck shows her shoulders
+    if 'neck' in d: body = body + shirt(ps[0], nk, nw, sk.J['head'], 'skin', skin=calm(A(d['hands']), d['_'][3]))      # a wide neck shows her shoulders
     parts = {'body': (body, 'coat')}
-    if 'pj' in d: q0 = d['_pj']; c_ = q0[3].X[q0[3].T].mean(1); i = ((np.abs(c_ - [.44, 0, 0]) * [1, .2, 0]).sum(1)).argmin(); q = [fit(p) for p in q0]; p = q[0] + q[1] + q[2] + q[3] + shirt(q[0], nk, nw, sk.J['head'], 'skin', skin=q[3].UV[i].mean(0)); parts['pj'] = (p, 'tee')
+    if 'pj' in d: q0 = d['_pj']; q = [fit(p) for p in q0]; p = q[0] + q[1] + q[2] + q[3] + shirt(q[0], nk, nw, sk.J['head'], 'skin', skin=calm(A(M + '16'), q0[3])); parts['pj'] = (p, 'tee')
     over = [q.copy() for q in [ps[0]] + ps[4:]]
     for q in over: q.X = q.X * d['k']      # as big as it will be when the neck goes into it
     return sk, parts, over

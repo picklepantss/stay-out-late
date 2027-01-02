@@ -18,9 +18,6 @@ def tease(X, T, kind, hv, top=0., side=0., back=0., hang=0., mess=0., soft=.05, 
     if mess:
         q = np.random.default_rng(seed)
         for i in cards(X, T, kind): p = X[i]; t = (p[:, 2].max() - p[:, 2]) / (np.ptp(p[:, 2]) + 1e-6); o = q.normal(size=3) * [1, 1, .5] * mess; X[i] += t[:, None] ** 1.3 * o * r[i][:, None]
-def flat(X, T, kind, hv, H_=(.083, .098, .112), zc=.118, k=.8, lean=.10):
-    """cut flat on top: a box with round corners"""
-    r = roots(X, T, kind, hv, .045) * ss(.125, .185, X[:, 2] - .10 * np.clip(X[:, 1], 0, .1)); c = np.array([0, .005, zc]); v = X - c; n = ((np.abs(v[:, 0]) / H_[0]) ** 4.5 + (np.abs(v[:, 1]) / H_[1]) ** 4.5 + (np.clip(v[:, 2], 0, 9) / H_[2]) ** 4.5) ** (1 / 4.5); e = c + v / np.maximum(n, 1e-6)[:, None]; e[:, 2] -= lean * (e[:, 1] + .09); m = np.maximum(0, np.linalg.norm(e - c, axis=1) - np.linalg.norm(v, axis=1)); X += v / np.linalg.norm(v, axis=1, keepdims=True) * (m * r * k)[:, None]
 def press(X, T, kind, hv, c, n, rad, wide=.030, by=1.):
     """a band pulls the hair in where it goes round. c, n: its plane. rad(angle): how far out it lies"""
     r = roots(X, T, kind, hv, .02); d = (X - c) @ n; a = np.arctan2(X[:, 0], -(X[:, 1] - c[1])); q = X - c - np.outer(d, n); L = np.linalg.norm(q, axis=1); k = np.exp(-(d / wide) ** 2 * 1.2) * r * by; X += q / np.maximum(L, 1e-6)[:, None] * (np.minimum(0, rad(a) - .002 - L) * k)[:, None]
@@ -35,9 +32,6 @@ def SKULL(a):
         for d in D: h = t.ray_cast(Vector(c + d * .3), Vector(-d), .3); r.append(.3 - h[3])
         _SK['g'], _SK['r'] = g, np.array(r)
     return np.interp(a, _SK['g'], _SK['r']) + .002
-def long_behind(X, T, kind, hv, down=.085, out=.014, soft=(.012, .055)):
-    """short in front, long behind. -> which corners now hang free"""
-    g = places(X); h = (np.bincount(g, hv) / np.bincount(g))[g]; on = np.zeros(len(X), bool); k0 = np.unique(T[kind == 0]); on[k0[h[k0] >= .5]] = True; on[np.unique(T[kind >= 4])] = True; w = on * ss(*soft, X[:, 1]) * ss(.115, -.005, X[:, 2]); d = X * [1, 1, 0] - [0, .018, 0]; d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; X[:, 2] -= w ** 1.15 * down; X += d * (out * 4 * w * (1 - w * .55))[:, None] * .6; return w > .02
 def hairdo(who, X, T, UV, kind, hv):
     """called while a head is put on a body: X, in metres from the joint the head turns on, is changed in place"""
     if who == 'paige': tease(X, T, kind, hv, top=.026, side=.030, back=.016, hang=.030, soft=.060)
