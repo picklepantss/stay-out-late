@@ -95,7 +95,7 @@ K.box(g, (10.6, 4.6, .52), (.09, .09, 1.1), 'wood', h_('#7a6a55')); K.box(g, (10
 for x, y in ((11.15, 16.2), (11.2, 15.5)): K.add(g, turned((x, y, 0), (0, 0, 1), [(0, .23), (.55, .27), (.56, .285), (.60, .285), (.61, .28), (.66, .24), (.70, .08), (.70, 0)], 18, [h_('#7d8288')] * 8, (2, 2)), 'metal')
 # a big old tree with a tyre on a rope. her bicycle, dropped where she got off it
 TX, TY = -1.6, 10.4; tree((TX, TY, 0), 10.5, 1.2, 14, 620, 1.05, h_('#5f7a42'), trunk=.36, big=((-.35, .22, 3.6, 3.4), (2.6, .3, 3.9, 3.0))); tp = A([.95, 9.45, .74]); K.add(g, turned(tp + A([0, -.09, 0]), (0, 1, 0), [(0, .19), (0, .30), (.03, .335), (.15, .335), (.18, .30), (.18, .19), (.12, .22), (.06, .22), (0, .19)], 26, [kb * .9] * 9), 'plaster'); K.tube(g, [tp + [0, 0, .32], tp + [.02, .02, 2.2], tp + [-.02, .05, 4.5]], .014, 'webbing', h_('#a08a62'), 6)
-bike((1.6, 7.75, .10), .5, -1.42)
+# (the bicycle itself is Tess's real one, put there by the game)
 pave((5.1, 9.45, 0), (1.05, .86, .05)); [pave((5.1 + .05 * math.sin(i * 2), 7.4 + .98 * i, 0), (1.0, .84, .05)) for i in (0, 1, 3, 4)]
 for x, w in ((9.4, .8), (7.7, .9), (2.0, .6)): bush(x, 12.05, w, .40, .62, 60, h_('#5f7a48') * rng.uniform(.85, 1.1), .40, h_('#d8d0e8') if x > 9 else None)
 for y in np.arange(8.2, 22, 1.15): n_ = len(K.cards); bush(-6.0, y, .55, .75, 1.35, 46, h_('#4f6a3e') * rng.uniform(.85, 1.1), .52); K.cards[n_:] = K.cards[n_:] if y < 12.3 else []        # the hedge stops where the neighbours' porch begins

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildYard, U, ground, softTex, mirror, glb } from './world.js';
+import { buildYard, U, ground, softTex, haloTex, mirror, glb } from './world.js';
 import { makeGirl } from './josie.js';
 import { buildBirch, makeBike, ours, putAway } from './birch.js';
 import { makeNight } from './night.js'; import { makeTakes } from './takes.js';
@@ -87,7 +87,7 @@ G.travel = async (to = 'birch', kids = [], more) => {
 };
 (async () => {
   try {
-    await document.fonts.load('40px Reenie').catch(() => { }); G.W = ours(await buildYard(scene, q)); G.W.solid.movers = moving(G); road = mirror(r, G.W, scene); G.J = await makeGirl(scene, G.W); G.P = new Player(G.J, cam, I); G.P.onstep = (v, hard) => S.step(v, hard); G.bike = await makeBike(scene); G.bike.park(.75, 3.50, Math.PI / 2, .18); makeTakes(G); makeWheel(G); makeStory(G); makeQuiet(G); makeDad(G); makeNight(G); const gl = c => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex(), color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); o.visible = false; scene.add(o); return o; }; G.glow = gl; makeRide(G); makeFriday(G); G.beam = gl('#ffe9b0'); G.beam.scale.set(.62, .62, 1); G.screen = driveIn(); G.beam2 = gl('#ffdf9a'); G.beam2.scale.set(3.2, 2.6, 1);
+    await document.fonts.load('40px Reenie').catch(() => { }); G.W = ours(await buildYard(scene, q)); G.W.solid.movers = moving(G); road = mirror(r, G.W, scene); G.J = await makeGirl(scene, G.W); G.P = new Player(G.J, cam, I); G.P.onstep = (v, hard) => S.step(v, hard); G.bike = await makeBike(scene); G.bike.park(.75, 3.50, Math.PI / 2, .18); makeTakes(G); makeWheel(G); makeStory(G); makeQuiet(G); makeDad(G); makeNight(G); const gl = (c, map = haloTex()) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); o.visible = false; scene.add(o); return o; }; G.glow = gl; makeRide(G); makeFriday(G); G.beam = gl('#ffe9b0'); G.beam.scale.set(.62, .62, 1); G.screen = driveIn(); G.beam2 = gl('#ffdf9a', softTex()); G.beam2.scale.set(3.2, 2.6, 1);
     post.u.ex.value = 2.4; size(); G.P.locked = true; G.P.pos = { x: 60, y: 60 }; G.J.root.position.set(60, 0, 0); r.compile(scene, cam); bar(1); document.body.classList.add('ready'); if (!params.has('hold')) requestAnimationFrame(t => { last = t; frame(t); }); G.ready = true;
     // and somebody for that couch, as soon as there is time for it
     people(['dad', 'dad']).then(() => { if (W_yard()) G.atHome(); else G.leaveHome(); }).catch(() => { });

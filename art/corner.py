@@ -3,6 +3,7 @@ Everything is built against a wall: x runs to the left of somebody facing it, y 
 from kit import *
 A = np.array; h_ = hexc
 SAGE, WHITE_, SLATE, IRON = h_('#8ea08c'), h_('#eef0e8'), h_('#565a58'), h_('#23262a'); CONC = h_('#a9aaa4'); BRK = h_('#84655a'); WARM = A([1, .70, .40]); GLASS_D = h_('#1c2424'); DECK = h_('#7f8784')
+OPEN = 'open'                      # a door of glass with a room behind it that is really there
 class Face:
     """one side of a building. phi=0 looks north, -90 east, 180 south, 90 west"""
     def __init__(s, K, grp, o, phi, base=0.): s.K, s.g, s.o, s.R = K, grp, A([o[0], o[1], base], float), rotm(0, 0, math.radians(phi)); s.holes = []
@@ -30,7 +31,7 @@ class Face:
         for x in (x0 - .06, x1 + .06): B((x, .02, z0 + h / 2), (.12, .08, h))
         B((cx, .03, z1 + .07), (w + .30, .11, .14)); g0 = z0 + h * (1 - glazed); B((cx, -.06, (z0 + g0) / 2), (w, .05, g0 - z0), 1, col); B((cx, -.06, z1 - .06), (w, .05, .12), 1, col); [B((x, -.06, (g0 + z1) / 2), (.11, .05, z1 - g0), 1, col) for x in (x0 + .055, x1 - .055)]; B((cx, -.035, (z0 + g0) / 2), (w * .62, .02, (g0 - z0) * .66), .86, col); B((cx, -.055, (g0 + z1) / 2), (.03, .03, z1 - g0), 1, col)
         if lit is None: s.quad([(x1, -.10, g0), (x0, -.10, g0), (x0, -.10, z1), (x1, -.10, z1)], 'plaster', GLASS_D)
-        else: s.glow(x0 + .1, x1 - .1, -.13, g0, z1 - .1, lambda u, v: A(lit) * (.5 + .6 * v), (4, 6))
+        elif lit is not OPEN: s.glow(x0 + .1, x1 - .1, -.13, g0, z1 - .1, lambda u, v: A(lit) * (.5 + .6 * v), (4, 6))      # (OPEN: one sees what is behind it)
         s.quad([(x1, -.045, g0), (x0, -.045, g0), (x0, -.045, z1), (x1, -.045, z1)], 'glass', (1, 1, 1), grp='glass'); s.K.add(s.g, ball(s.p(x0 + .09, .0, z0 + 1.0), .032, h_('#c9a24e')), 'metal')
     def column(s, x, y, z0, z1, r=.095, col=WHITE_):
         s.box((x, y, z0 + .10), (.27, .27, .20), 'plaster', col); s.box((x, y, z0 + .215), (.31, .31, .03), 'plaster', col); s.tube([(x, y, z0 + .22), (x, y, z0 + .9), (x, y, z1 - .22)], [r * 1.12, r * 1.08, r * .90], 'plaster', col, 14); s.box((x, y, z1 - .20), (.25, .25, .04), 'plaster', col); s.box((x, y, z1 - .09), (.29, .29, .18), 'plaster', col)
@@ -145,7 +146,7 @@ def shop(K):
     """Dell's: up four steps, a striped awning, a neon sign that says OPEN whether it is or not"""
     G = 'street'; x0, y1, W, D_, H, zf = 5.6, -31.6, 10.5, 9.0, 3.95, .60; CR = h_('#cfcabb'); N = Face(K, G, (x0 + W / 2, y1), 0); Wt = Face(K, G, (x0, y1 - D_ / 2), 90)
     # the front: a big window either side of the door
-    wa, wb = (1.05, 4.55, zf + .62, zf + 2.55), (-4.35, -1.35, zf + .62, zf + 2.55); N.holes += [wa, wb]; N.door(-.15, zf, 1.0, 2.35, h_('#3c5348'), A([1, .74, .42]) * 1.3, glazed=.68)
+    wa, wb = (1.05, 4.55, zf + .62, zf + 2.55), (-4.35, -1.35, zf + .62, zf + 2.55); N.holes += [wa, wb]; N.door(-.15, zf, 1.0, 2.35, h_('#3c5348'), OPEN, glazed=.68)
     for a, b, c, d in (wa, wb):
         m = (a + b) / 2; T = h_('#3c5348'); [N.box((x, -.02, (c + d) / 2), (.10, .14, d - c + .2), 'plaster', T) for x in (a - .02, b + .02)]; [N.box((m, -.02, z), (b - a + .14, .14, .11), 'plaster', T) for z in (c - .02, d + .02)]; N.box((m, -.02, c + 1.42), (b - a, .07, .05), 'plaster', T); N.box((m, -.02, (c + d) / 2), (.05, .07, d - c), 'plaster', T); N.box((m, .02, (zf + c) / 2 - .1), (b - a, .05, c - zf - .22), 'plaster', T * .9); N.quad([(b, -.03, c), (a, -.03, c), (a, -.03, d), (b, -.03, d)], 'glass', (1, 1, 1), grp='glass')
     N.wall(W, 0, H + .55, 'siding', CR, .92); Wt.window(1.8, zf + .8, 1.1, 1.5, None); Wt.window(-1.9, zf + .8, 1.1, 1.5, A([1, .7, .4]) * .8); Wt.wall(D_, 0, H, 'siding', CR * .97, .92); Face(K, G, (x0 + W, y1 - D_ / 2), -90).wall(D_, 0, H, 'siding', CR * .97, .92); Face(K, G, (x0 + W / 2, y1 - D_), 180).wall(W, 0, H, 'siding', CR * .97, .92)
