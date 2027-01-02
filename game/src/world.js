@@ -7,7 +7,7 @@ export const GAIN = { goods: 1, signs: 1, boards2: 1.5, haircard: 1.75, satin: 1
 const TL = new THREE.TextureLoader(), cache = {};
 // a phone takes the smaller copies of the heaviest pictures (art/small.py makes them): it can't show more than that, and it has less memory
 export const PHONE = matchMedia('(pointer: coarse)').matches;
-const SMALL = PHONE && new Set('tex/j_face tex/t_face tex/z_face tex/d_face tex/t_strand tex/j_strand tex/t_coat tex/z_coat tex/d_coat tex/dex_face tex/ray_face tex/gus_face tex/amy_strand tex/kim_strand tex/mitch_strand tex/mitch_face tex/amy_face tex/luke_face tex/kim_face tex/howard_face tex/fitz_face tex/wren_face tex/wren_coat tex/wren_strand camp_out camp_rooms camp_ground'.split(' ').map(n => `assets/${n}.webp`));
+const SMALL = PHONE && new Set('tex/j_face tex/t_face tex/z_face tex/d_face tex/t_strand tex/j_strand tex/t_coat tex/z_coat tex/d_coat tex/dex_face tex/ray_face tex/gus_face tex/amy_strand tex/kim_strand tex/mitch_strand tex/mitch_face tex/amy_face tex/luke_face tex/kim_face tex/howard_face tex/fitz_face tex/wren_face tex/wren_coat tex/wren_strand tex/dad_face tex/dad_coat tex/dad_strand camp_out camp_rooms camp_ground'.split(' ').map(n => `assets/${n}.webp`));
 export const small = url => SMALL && SMALL.has(url) ? url.replace('.webp', '_s.webp') : url;
 export function tex(url, srgb = true, rep = true) {
   if (cache[url]) return cache[url];

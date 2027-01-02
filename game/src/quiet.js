@@ -10,6 +10,10 @@ export function makeQuiet(G) {
   const { P, J, ui, I, S, scene } = G, st = G.st, w = G.wheel, T = G.things, over = G.over, wait = G.wait, yard = () => G.W.level.name === 'yard';
   // ---- the game on TV. every now and then the crowd goes wild, and then nobody in that room hears anything else
   const C = { next: 7, on: 0, k: 0, n: 0 }; G.crowd = 0; const roar = (T = rnd(4.0, 5.0)) => { C.on = T; C.next = T + rnd(8.5, 13); C.n++; S.roar(T); };
+  // ---- Dad. he has the couch to himself
+  const COUCH = [-.72, -2.72, .30, 0], SEES = { tv: V(-.47, .76, 4.25), door: V(.10, 1.45, -.9) }; let man = null;
+  G.atHome = () => { man = G.dad; if (!man) return; man.root.visible = true; man.mood = 'rest'; man.gy = .30; man.st.look = SEES.tv; G.stay(man, 'm_seat1', COUCH, { home: true, ease: 0 }); };
+  G.leaveHome = () => { const d = G.dad; if (!d) return; d.root.visible = false; d.root.removeFromParent(); const i = G.cast.indexOf(d); if (i >= 0) G.cast.splice(i, 1); G.dad = man = null; };
   // ---- what he hears
   const N = { on: false, k: 0, up: 0, calm: 0, still: 0, t: 0, n: 0 }; G.ears = N; const near = () => ss(9.2, 2.4, Math.hypot(P.pos.x - DOOR[0], P.pos.y - DOOR[1])), noise = (k, v = 0) => { if (N.on && N.up < 3) N.k += k * near() * (1 - .95 * ss(.1, .6, G.crowd)) * (N.up ? 1.25 : 1); };
   const tv = k => { S.tvk = k; G.dadTurn = k < 1 ? 1 : 0; };
