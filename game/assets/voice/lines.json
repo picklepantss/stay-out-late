@@ -1526,5 +1526,57 @@
 "Dad|…Huh.": [
 381,
 0.44
+],
+"Tess|(giggles)": [
+382,
+2.0
+],
+"Josie|(giggles)": [
+383,
+2.64
+],
+"Zach|(giggles)": [
+384,
+1.78
+],
+"Tess|(laughs)": [
+385,
+5.76
+],
+"Josie|(laughs)": [
+386,
+1.44
+],
+"Zach|(laughs)": [
+387,
+2.3
+],
+"Josie|(gasps)": [
+388,
+0.27
+],
+"Josie|(breathes)": [
+389,
+1.05
+],
+"Ray|(yawns)": [
+390,
+2.99
+],
+"Howard|(sighs)": [
+391,
+0.97
+],
+"Tess|(lands)": [
+392,
+1.0
+],
+"Josie|(climbs)": [
+393,
+0.86
+],
+"Josie|(pants)": [
+394,
+2.69
 ]
 }

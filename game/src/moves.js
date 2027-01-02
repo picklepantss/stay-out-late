@@ -89,7 +89,8 @@ export class Ease {
 // one body's worth of it. sets: for each way of being, the clips that go with it
 export class Mover {
   constructor(sets, o) { this.sets = sets; this.o = o; this.way = 'stand'; this.p = new Pose(); this.b = new Pose(); this.was = new Pose(); this.was2 = new Pose(); this.e = new Ease(o); this.ha = new Pose(); this.ha2 = new Pose(); this.he = new Ease(o, [2, 3]); this.g = null; this.gf = new Pose(); this.gw = 0; this.aw = { L: 0, R: 0 }; this.still(); this.pick(); this.t = rnd(0, lengthOf(this.i)); sample(this.i, this.t, this.p); this.was.copy(this.p); this.was2.copy(this.p); this.jump = 0; }
-  pick() { const L = this.sets[this.way] || this.sets.stand, O = L.filter(x => (x.map ? x[0] : x) !== this.i), c = (O.length ? O : L)[M.random() * (O.length || L.length) | 0], [n, a, b] = Array.isArray(c) ? c : [c]; this.i = n; const T = lengthOf(n); this.a0 = a ?? 0; this.a1 = b ?? T; this.t = this.a0 + (b == null ? 0 : rnd(0, (b - a) * .3)); this.left = b == null ? T * (T < 12 ? 2 : 1) - .05 : rnd(.8, 1.4) * (b - a); }
+  // only: nothing but this, for as long as somebody says so
+  pick() { const L = this.only ? [this.only] : this.sets[this.way] || this.sets.stand, O = L.filter(x => (x.map ? x[0] : x) !== this.i), c = (O.length ? O : L)[M.random() * (O.length || L.length) | 0], [n, a, b] = Array.isArray(c) ? c : [c]; this.i = n; const T = lengthOf(n); this.a0 = a ?? 0; this.a1 = b ?? T; this.t = this.a0 + (b == null ? 0 : rnd(0, (b - a) * .3)); this.left = b == null ? T * (T < 12 ? 2 : 1) - .05 : rnd(.8, 1.4) * (b - a); }
   be(way) { if (way === this.way) return; this.way = way; this.pick(); this.jump = .75; }
   // just like him over there
   as(m) { if (this.i === m.i) return; this.i = m.i; this.a0 = m.a0; this.a1 = m.a1; this.t = M.max(m.a0, m.t - rnd(.3, 1)); this.left = m.left + rnd(.6, 1.6); this.jump = 1; }

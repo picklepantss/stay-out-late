@@ -431,4 +431,18 @@ L = [
  # Dad, if something falls over outside
  ('Dad', "Josie? That you?", 'calling over his shoulder towards the back yard, not getting up, not worried'),
  ('Dad', "…Huh.", 'to himself, a short shrug of a sound, already watching the ball game again'),
+ # ---- no words at all: what one hears of them in between
+ ('Tess', "(giggles)", 'CAMP. no words at all, only laughter: hiding behind a woodpile right after the best prank of her life and trying desperately not to be heard: breath bursting out through her nose, a snort, helpless whispered giggling, then a gasp for air'),
+ ('Josie', "(giggles)", 'CAMP. no words at all, only laughter: hiding behind a woodpile, shaking with laughter she is trying to hold in, small squeaks and bursts of breath behind her hand'),
+ ('Zach', "(giggles)", 'CAMP. no words at all, only laughter: a wheezing, whispered, nerdy giggle through his nose while he tries to hold a camcorder still'),
+ ('Tess', "(laughs)", 'CAMP. no words at all, only laughter: out of breath from running, bursting into a cabin with her friends, laughing freely and happily, then a long happy sigh'),
+ ('Josie', "(laughs)", 'CAMP. no words at all, only laughter: out of breath from running, a warm, surprised, real laugh with her best friends that slowly runs out'),
+ ('Zach', "(laughs)", 'CAMP. no words at all, only laughter: out of breath from running, a delighted cracking teenage boy laugh, then he catches his breath'),
+ ('Josie', "(gasps)", 'CAMP. no words at all: one single short sharp breath in, startled, and then she holds it. very short'),
+ ('Josie', "(breathes)", 'CAMP. no words at all: only quick shaky breathing after running and hiding, trying to be quiet, slowly calming down'),
+ ('Ray', "(yawns)", 'CAMP. no words at all: one single huge, long, loud yawn of a big sleepy teenage boy who has just been woken up'),
+ ('Howard', "(sighs)", 'CAMP. no words at all: one long tired sigh of somebody whose night has just become a lot longer'),
+ ('Tess', "(lands)", 'CAMP. no words at all: a short grunt as she drops from the edge of a roof onto the grass, and then a small breathless laugh. very short'),
+ ('Josie', "(climbs)", 'CAMP. no words at all: two or three short breaths of effort while she pulls herself up onto a roof. very short'),
+ ('Josie', "(pants)", 'ROAD. no words at all: completely out of breath after a bike race, panting, with a laugh in it'),
 ]

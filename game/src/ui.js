@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const $ = i => document.getElementById(i), v = new THREE.Vector3();
 export class UI {
-  constructor(I) { this.I = I; this.tags = new Map(); this.q = []; $('go').addEventListener('click', e => { e.stopPropagation(); I.hit.act = true; }); $('say').addEventListener('click', () => { I.hit.skip = true; }); }
+  constructor(I) { this.I = I; this.tags = new Map(); this.q = []; $('go').addEventListener('pointerdown', () => { I.goes = true; }); for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { I.goes = false; }); $('go').addEventListener('click', e => { e.stopPropagation(); I.hit.act = true; }); $('say').addEventListener('click', () => { I.hit.skip = true; }); }
   untag(id) { this.tags.get(id)?.el.remove(); this.tags.delete(id); }
   // a word in her handwriting, floating by the thing it belongs to
   tag(id, text, verb) { let t = this.tags.get(id); if (!t) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<svg viewBox="0 0 60 34"><path d="M3 4 C14 22 26 27 50 26 M40 17 L51 26 L39 32"/></svg><b></b><i></i>'; $('tags').append(el); el.addEventListener('click', () => { if (el.classList.contains('near')) this.I.hit.act = true; }); t = { el, b: el.querySelector('b'), i: el.querySelector('i') }; this.tags.set(id, t); } if (t.b.textContent !== text) t.b.textContent = text; t.verb = verb; return t; }

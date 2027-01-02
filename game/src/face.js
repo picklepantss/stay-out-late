@@ -36,6 +36,7 @@ const E = {
   serious: { f: { browDownLR: .36, browInLR: .20, press: .14, frownLR: .12, lowLR: .10 }, head: [.05, 0, 0], bl: 9, st: .7 },
   disgust: { f: { sneerL: .85, sneerR: .62, upperL: .42, upperR: .22, browDownLR: .52, lowLR: .50, frownLR: .30, shrug: .30, slitLR: .10 }, head: [-.05, -.12, .06], bl: 16, lean: -.05 },
   wince: { f: { lowLR: .85, blinkLR: .34, browDownLR: .60, browInLR: .55, stretchLR: .55, cheekLR: .60, sneerLR: .34, part: .15 }, head: [.05, .12, .10], bl: 22, sh: .55, lean: .03 },
+  asleep: { shut: 1, f: { blinkLR: 1, jaw: .24, part: .34, browOutLR: .08 }, head: [0, 0, .10], bl: 1, br: [.45, 1.6] },
   tired: { f: { blinkLR: .36, browInLR: .32, frownLR: .14, part: .10, browOutLR: .14 }, head: [.06, 0, .05], bl: 13, sh: -.12, br: [.7, 1.5] },
   cold: { f: { browInLR: .55, browDownLR: .30, lowLR: .30, press: .24, stretchLR: .18, shrug: .16 }, head: [.10, 0, 0], bl: 18, sh: .72, br: [1.8, 1.1], shiver: 1 },
   eerie: { f: { browOutLR: .34, browInLR: .20, wideLR: .24, smileL: .14, part: .05, browDownLR: .12 }, head: [.10, 0, .04], bl: 4, st: 1, lean: .05 },
@@ -103,7 +104,7 @@ export class Actor {
     this.twT = (this.twT ?? 2) - dt; if (this.twT < 0) { this.twT = rnd(2.2, 7); const c = ['press', 'dimpleL', 'dimpleR', 'browInL', 'browInR', 'lowL', 'roll', 'shift', 'flare', 'smileL', 'browOutL', 'browOutR', 'pout']; this.tw = { n: c[M.random() * c.length | 0], t: 0, d: rnd(.35, 1.1), a: rnd(.12, .38) }; } if (this.tw && !(L && MOUTH.has(this.tw.n))) { const q = this.tw; q.t += dt; const g = M.sin(M.PI * cl(q.t / q.d)); w[q.n] = (w[q.n] || 0) + q.a * g * g; if (q.t > q.d) this.tw = null; }
     const bb = this.beatS; w.browOutL = (w.browOutL || 0) + bb * .34; w.browOutR = (w.browOutR || 0) + bb * .34; w.browInL = (w.browInL || 0) + bb * .22; w.browInR = (w.browInR || 0) + bb * .22; w.wideL = (w.wideL || 0) + bb * .12; w.wideR = (w.wideR || 0) + bb * .12;
     // blinks
-    this.bt -= dt; if (this.bt < 0 && this.bp < 0) { this.blink(M.random() < .12 ? .55 : 1); this.bt = (60 / (e.bl || 15) / (own.bl || 1)) * rnd(.45, 1.6) * (M.random() < .13 ? .08 : 1); } let bl = 0; if (this.bp >= 0) { this.bp += dt; const p = this.bp; bl = p < .075 ? ss(0, .075, p) : p < .105 ? 1 : 1 - ss(.105, .30, p); bl *= this.bk; if (p > .30) this.bp = -1; } this.bl = bl;
+    this.bt -= dt; if (this.bt < 0 && this.bp < 0) { this.blink(M.random() < .12 ? .55 : 1); this.bt = (60 / (e.bl || 15) / (own.bl || 1)) * rnd(.45, 1.6) * (M.random() < .13 ? .08 : 1); } let bl = 0; if (this.bp >= 0) { this.bp += dt; const p = this.bp; bl = p < .075 ? ss(0, .075, p) : p < .105 ? 1 : 1 - ss(.105, .30, p); bl *= this.bk; if (p > .30) this.bp = -1; } this.cl = damp(this.cl || 0, e.shut || 0, 7, dt); this.bl = M.max(bl, this.cl);
     // breath
     const [br, ba] = e.br || [1, 1]; this.brR = damp(this.brR, br, 1.2, dt); this.brA = damp(this.brA, ba, 1.2, dt); this.brPh += dt * this.brR * (L ? 1.15 : 1) * 1.55; const s = M.sin(this.brPh), up = s > 0 ? M.pow(s, .8) : -M.pow(-s, 1.2); this.breath = damp(this.breath, up * this.brA * (this.sp > .3 ? .4 : 1), 9, dt); w.flare = (w.flare || 0) + M.max(0, this.breath) * .10 * this.brA; if (this.brA > 1.4) w.part = (w.part || 0) + .12 * (this.brA - 1.2);
     // where the head goes with it, and the shoulders

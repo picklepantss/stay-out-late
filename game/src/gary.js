@@ -11,14 +11,14 @@ export async function makeGary(scene) {
   const mx = new THREE.AnimationMixer(g.scene), act = Object.fromEntries(g.animations.map(c => [c.name, mx.clipAction(c)])), up = new V3(0, 1, 0), side = new V3(), A = new V3(), B = new V3(), q = new Q4(), p = new Q4(), r = new Q4(); const neck = ['spine_4', 'spine_5', 'head'].map(n => [by[n], by[n].quaternion.clone()]); let cur = null, way = null, v = 0, hy = 0, ly = 0, lp = 0;
   const X = { root, coat: by.coat, hung, look: null, shine: 0, yaw: 0, at: [0, 0], get v() { return v; },
     play(n, ease = .25, sp = 1) { const a = act[n]; a.timeScale = sp; if (cur === a) return; a.reset().setEffectiveWeight(1).play(); if (cur) a.crossFadeFrom(cur, ease, false); cur = a; },
-    put(x, y, yaw) { way = null; X.to = null; v = 0; X.at = [x, y]; X.yaw = yaw; hy = ground(x, -y); root.visible = true; X.play('stand', 0); tilt.rotation.x = 0; X.update(0); },
+    put(x, y, yaw) { way = null; X.to = null; X.wait = false; v = 0; X.at = [x, y]; X.yaw = yaw; hy = ground(x, -y); root.visible = true; X.play('stand', 0); tilt.rotation.x = 0; X.update(0); },
     // along these points. he waddles, and he is in no hurry
     go(pts, { v = .5, near = .07 } = {}) { return new Promise(ok => { X.to = null; way = { pts, i: 0, v, near, ok }; }); },
-    stop() { way = null; X.to = null; },
+    stop() { way = null; X.to = null; X.wait = false; },
     // he turns round where he stands
     face(yaw) { way = null; X.to = yaw; },
     update(dt) {
-      if (!root.visible) return; if (way) { const t = way.pts[way.i], dx = t[0] - X.at[0], dy = t[1] - X.at[1]; if (Math.hypot(dx, dy) < way.near) { if (++way.i >= way.pts.length) { const f = way.ok; way = null; f(); } } else { const d = wrap(Math.atan2(dx, -dy) - X.yaw); X.yaw += cl(d * 6, -3, 3) * dt; v = damp(v, way.v * (.2 + .8 * Math.max(0, Math.cos(d))), 7, dt); } } else v = damp(v, 0, 9, dt); let turns = false; if (X.to != null && !way) { const d = wrap(X.to - X.yaw); X.yaw += cl(d * 5, -2.4, 2.4) * dt; turns = Math.abs(d) > .2; }
+      if (!root.visible) return; if (way && !X.wait) { const t = way.pts[way.i], dx = t[0] - X.at[0], dy = t[1] - X.at[1]; if (Math.hypot(dx, dy) < way.near) { if (++way.i >= way.pts.length) { const f = way.ok; way = null; f(); } } else { const d = wrap(Math.atan2(dx, -dy) - X.yaw); X.yaw += cl(d * 6, -3, 3) * dt; v = damp(v, way.v * (.2 + .8 * Math.max(0, Math.cos(d))), 7, dt); } } else v = damp(v, 0, 9, dt); let turns = false; if (X.to != null && (!way || X.wait)) { const d = wrap(X.to - X.yaw); X.yaw += cl(d * 5, -2.4, 2.4) * dt; turns = Math.abs(d) > .2; }
       const s = Math.sin(X.yaw), c = Math.cos(X.yaw); X.at[0] += s * v * dt; X.at[1] -= c * v * dt; const [x, y] = X.at, f = ground(x + s * .21, -y + c * .21), b = ground(x - s * .21, -y - c * .21); hy = dt ? damp(hy, (f + b) / 2, 14, dt) : (f + b) / 2; tilt.rotation.x = dt ? damp(tilt.rotation.x, cl(Math.atan2(b - f, .42), -.75, .75), 10, dt) : Math.atan2(b - f, .42); root.position.set(x, hy, -y); root.rotation.y = X.yaw;
       if (v > .04 || turns) X.play('sneak', .18, turns ? 2 : v / STEP); else if (cur === act.sneak) X.play('stand', .22); for (const [o, k] of neck) o.quaternion.copy(k); mx.update(dt); for (const [o, k] of neck) k.copy(o.quaternion);      // (the mixer leaves alone what stays as it was)
       let a = 0, e = 0; if (X.look) { by.head.getWorldPosition(A); B.copy(X.look).sub(A); a = cl(wrap(Math.atan2(B.x, B.z) - X.yaw), -1.35, 1.35); e = cl(Math.atan2(B.y, Math.hypot(B.x, B.z)), -.5, .6); } ly = damp(ly, a, 5, dt); lp = damp(lp, e, 5, dt);
