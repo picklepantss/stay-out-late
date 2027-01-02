@@ -5,7 +5,7 @@ O, a, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); os.makedirs(O, exist_
 Q = '''This is one line recorded for a film-like video game. Direction: %s. Reply only as JSON: {"words": exact words heard, "acting": 0-10 how believable as a real person and how well it follows the direction, "clean": 0-10 (10 = no glitches, extra sounds or cut-off words)}'''
 nm = lambda t: re.sub(r"[^a-z0-9 ]", '', t.lower().replace('nineteen eighty-two', '1982').replace('nineteen eighty two', '1982')).split()
 def one(i):
-    who, tx, how = L[i]; v, base = CAMP[who] if i >= 198 else WHO[who + '~' if 'ROAD' in how else who if 'LIVE' not in how and i < 54 or not who else who + '!']; how = how.replace('LIVE. ', '').replace('ROAD. ', '').replace('CAMP. ', ''); best = None
+    who, tx, how = L[i]; v, base = WHO[who + '~'] if i >= 198 and 'ROAD' in how and who else CAMP[who] if i >= 198 else WHO[who + '~' if 'ROAD' in how else who if 'LIVE' not in how and i < 54 or not who else who + '!']; how = how.replace('LIVE. ', '').replace('ROAD. ', '').replace('CAMP. ', ''); best = None
     for k in range(4):
         f = f'{O}/{i:02d}_{k}'; tts(tx, v, f'{base} This line: {how}.', f + '.pcm'); wav(f + '.pcm', f + '.wav')
         try: j = hear(f + '.wav', Q % how)
