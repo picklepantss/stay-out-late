@@ -1,6 +1,6 @@
 """paints over a head's photographs, so that it looks drawn by hand: calm skin, clean brows, a lash line, hair in ribbons. rocket.py calls it"""
-import numpy as np
-from scipy.ndimage import gaussian_filter as gf, map_coordinates, distance_transform_edt as edt, binary_opening, binary_dilation, label
+import math, numpy as np
+from scipy.ndimage import gaussian_filter as gf, map_coordinates, distance_transform_edt as edt, binary_opening, binary_dilation, binary_erosion, label
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 lum = lambda c: c @ [.3, .59, .11]
@@ -95,7 +95,7 @@ def scalp(who, h):
     if who == 'zach': m = (gf(L, 3) < .31) & (y < .50) & ~((np.abs(x - .5) < .135) & (y > .215)); lb, k = label(m); sz = np.bincount(lb.ravel()); sz[0] = 0; return gf((sz[lb] > .01 * n * n).astype(float), 2.)
     if who not in EDGE: return np.zeros((n, n))
     P = EDGE[who]; e = shape(n, [(0, -.01)] + P[::-1] + [(1 - a, b) for a, b in P] + [(1, -.01)]); f = flow(L, 24, 5); f = f - gf(f, 9); f = f / f.std(); return ss(.0045, -.0045, e - f * .0030 * np.exp(-(e / .02) ** 2))
-LOOK = {'josie': dict(young='Female_Child_01', skin='#e6b499', cheek='#d8745c', shade='#a3695a', lip='#c97f70', brow='#4a2c1f', blush=1.05, brow3=(-.6, 0, 1.)),
+LOOK = {'josie': dict(young='Female_Child_01', skin='#e6b499', cheek='#d8745c', shade='#a3695a', lip='#c97f70', brow='#4a2c1f', blush=1.05, brow3=(-.6, 0, 1.), root=1.22),
         'tess': dict(young='Female_Child_01', skin='#ecbfa2', cheek='#dc7f66', shade='#a8735c', lip='#cc8677', brow='#74553a', freckles=1.5, brows=.66, brow3=(-.6, .6, 1.)),
         'zach': dict(young='Female_Child_01', place=dict(mouth=(.0468, .4046, .3890, .4262, .4062)), sheet='m', skin='#e2b294', cheek='#d2735c', shade='#9a6650', lip='#c48578', brow='#2c1d17', blush=.9, lash=.55, brows=.74, brow3=(.8, -.6, 1.), spots=((.437, .252, .0032), (.568, .443, .0036))),
         'dell': dict(sheet='o', skin='#e6baa2', cheek='#cf7360', shade='#8f5846', lip='#b27365', brow='#8d8680', blush=.9, lash=.40, brows=.72, age=.85)}
@@ -108,25 +108,31 @@ def lower(X, i):
     """Josie's hair comes further down on her forehead than it was made. i: which points are hair"""
     q = X[i]; f = ss(-.005, -.060, q[:, 1]) * ss(.075, .120, q[:, 2]); X[i] = q + f[:, None] * [0, -.004, -.021]
 def wisps(z, fit, n):
-    """small hairs on the skin where a solid piece of hair begins -> how much hair, how much shade under it. z: the head; fit: its size and place on the body"""
-    from PIL import Image, ImageDraw; from scipy.interpolate import LinearNDInterpolator as LI
+    """small hairs on the skin where a solid piece of hair begins -> how much hair, how much shade under it, and where it knows. z: the head; fit: its size and place on the body"""
+    from PIL import Image, ImageDraw
     X = z['X'].astype(float) * fit[0] + fit[1]; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; lower(X, np.unique(T[kind >= 4])); import era; era.aside(X, T, kind, *era.ASIDE); R, G, Z0, Z1 = .078, 500, -.02, .20; A = 1.5; s = G / (2 * A * R)
     c = lambda p: np.stack([(np.arctan2(p[..., 0], -p[..., 1]) + A) * R * s, (Z1 - p[..., 2]) * s], -1); N_ = 28; ij = np.array([(i, j) for i in range(N_ + 1) for j in range(N_ + 1 - i)]) / N_; ba = np.c_[ij, 1 - ij.sum(1)]; H_ = int((Z1 - Z0) * s)
     def out(k_):      # how far out a thing reaches, seen from all round: hair that dips under the skin is not hair
         t = T[(kind == k_)]; t = t[X[t][..., 1].max(1) < .03]; p = np.einsum('bk,tkc->tbc', ba, X[t]).reshape(-1, 3); q = np.round(c(p)).astype(int); ok = (q >= 0).all(1) & (q[:, 0] < G) & (q[:, 1] < H_); g = np.zeros((H_, G)); np.maximum.at(g, (q[ok, 1], q[ok, 0]), np.hypot(p[ok, 0], p[ok, 1])); from scipy.ndimage import grey_closing; return grey_closing(g, 5)
-    m = out(4) > out(0) + .0004; m = binary_opening(gf(m.astype(float), 1.) > .5, iterations=2); d, (iy, ix) = edt(~m, return_indices=True); d = d / s - edt(m) / s
-    k = kind == 0; uv = UV[k].reshape(-1, 2); P = X[T[k].ravel()]; q = (np.abs(uv[:, 0] - .5) < .27) & (uv[:, 1] > .56) & (P[:, 1] < .02); f = LI(uv[q], c(P[q])); b = 4; yy, xx = np.mgrid[0:n // 2:b, 0:n:b]; g = f((xx + .5) / n, 1 - (yy + .5) / n); ok = np.isfinite(g[..., 0]); g = np.where(ok[..., None], g, -1); up = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((n, n // 2), Image.BILINEAR)); gx, gy, ok = up(g[..., 0]), up(g[..., 1]), up(ok.astype(float)) > .99
-    C = [np.clip(gy, 0, m.shape[0] - 1), np.clip(gx, 0, G - 1)]; L = lambda a: map_coordinates(a, C, order=1); e = np.where(ok, L(d), 1.); a = L(gf(ix.astype(float), 2) + gf(iy.astype(float), 2) * .8) + e * s * .5; a = a * 2.8; rnd = np.random.default_rng(8); N = lambda w: (lambda r: r[np.clip(a * 4, 0, 11999).astype(int)])((lambda r: (r - r.min()) / np.ptp(r))(gf(rnd.normal(size=12000), w)))
-    ln = .0010 + .0060 * N(16) ** 2.4 + .0030 * N(6) ** 2; o = np.zeros((2, n, n)); o[0, :n // 2] = ss(.0011, -.0009, e - ln); o[1, :n // 2] = np.exp(-np.maximum(e, 0) / .010) * ok; return o
+    m = out(4) > out(0) + .0004; m = binary_opening(gf(m.astype(float), 1.) > .5, iterations=2); m = gf(m.astype(float), 3.) > .5; d = gf(edt(~m) - edt(m), 1.) / s
+    import cloth; k = kind == 0; at, g = cloth.spread([type('P', (), dict(X=X, T=T[k], UV=UV[k]))], n); P = at[:n // 2, :, :3]; q = c(P); gx, gy = q[..., 0], q[..., 1]; ok = (np.abs(gx - G / 2) < G / 2 - 8) & (P[..., 1] < .03) & (gy > 0) & (gy < H_ - 1)
+    # every small hair is a line of its own: out of the edge, forward and down, bent, and thinner towards its end
+    Q = 4; im = Image.new('L', (G * Q, H_ * Q)); dr = ImageDraw.Draw(im); rnd = np.random.default_rng(8); ey, ex = np.nonzero(m & ~binary_erosion(m)); ny, nx = np.gradient(-gf(m.astype(float), 5.)); side = np.sign(G / 2 - ex)
+    for i in rnd.integers(len(ey), size=len(ey) * 9):
+        v = np.array([nx[ey[i], ex[i]], ny[ey[i], ex[i]]]); v = v / max(np.hypot(*v), 1e-6) + [side[i] * .25, .75]; t = math.atan2(v[1], v[0]) + rnd.normal(0, .30); L_ = (.0030 + .0095 * rnd.random() ** 2.6) * s * Q; bend = rnd.normal(0, .55); q = np.array([ex[i] + rnd.random(), ey[i] + rnd.random()]) * Q - np.array([math.cos(t), math.sin(t)]) * .0022 * s * Q; K = 9; dark = int(rnd.integers(120, 230))
+        for k_ in range(K): r = q + np.array([math.cos(t), math.sin(t)]) * L_ / K; dr.line([tuple(q), tuple(r)], fill=int(dark * (1 - .55 * k_ / K)), width=max(1, round(3.2 * (1 - .8 * k_ / K)))); q = r; t += bend / K
+    fine = gf(np.asarray(im).astype(float) / 255, .8)
+    C = [np.clip(gy, 0, m.shape[0] - 1), np.clip(gx, 0, G - 1)]; e = np.where(ok, map_coordinates(d, C, order=1), 1.); f_ = map_coordinates(fine, [C[0] * Q, C[1] * Q], order=1) * ok; o = np.zeros((3, n, n)); o[0, :n // 2] = np.maximum(ss(.0018, -.0022, e), f_ * ss(.014, .006, e)); o[1, :n // 2] = np.exp(-np.maximum(e, 0) / .010) * ok; o[2, :n // 2] = ok; lobe = ss(.033, .041, P[..., 2]); o[0, :n // 2] = np.maximum(o[0, :n // 2], ss(1.36, 1.42, np.abs(gx / G - .5) * 2 * A) * (g[:n // 2] >= 0)) * lobe; o[1, :n // 2] *= ss(.030, .056, P[..., 2]); return o      # where her ears would be there is hair, and below that there is none
 FIT = (1.02, (0, 0, -.014))      # Josie's, as in real.py
-def sheet(who, h, piece, line, under):
+def sheet(who, h, piece, line, under, sure=None):
     """the whole head sheet. piece: what of it is hair in one piece; line: 0 on skin .. 1 on the scalp, for a painted hairline; under: the shade below it"""
     top = scalp(who, h); own = who in EDGE or who == 'zach'; a = np.maximum(gf(piece.astype(float), 1.), top); L = lum(h); n = h.shape[0]; y, x = np.mgrid[0:n, 0:n] / n
     b, m = skin(h, LOOK[who], a if own else None); band = (gf(L, 4) < .14) & (a > .5) & (((np.abs(x - .5) > .39) & (y < .20)) | (y > .6)) if who == 'tess' else np.zeros((n, n), bool); hm = (a > .6) & ~band; t = hair(L, hm, RIBBON[who], fine=FINE.get(who, 0)); band = gf(band.astype(float), 2.)[..., None]; t = t * (1 - band) + (h * .8 + .012) * band
-    root = hx(RIBBON[who][2][1]) * .92; o = h.copy(); s = line[..., None]
+    root = hx(RIBBON[who][2][1]) * .92 * LOOK[who].get('root', 1); o = h.copy(); s = line[..., None]
     low = (np.abs(x - .5) < .20) & (y < .86) & ((x < .678 - (y - .722) * 1.24) | (who != 'tess'))      # the foot of the neck
     if own: sk = ((y < .70) | low) & ((y < .60) | (np.abs(x - .5) < .36)) & (gf(L, 3) > .16) | (top > .01)
     else: sk = np.clip((lum(gf(h, (3, 3, 0))) > .16) * (y > .11) + (line > 0), 0, 1).astype(bool) & ~piece
+    if sure is not None: sk |= (sure > .5) & ~piece      # nothing of the old hairline stays
     o = np.where(sk[..., None], b, o)
     o = o * (1 - (under * .38)[..., None]) + o * hx(LOOK[who]['shade']) * (under * .38)[..., None]
     if line.any(): st = flow(np.clip(np.random.default_rng(5).random((n, n)) * .4 + L * .6, 0, 1), 10, 5); o = o * (1 - s) + (root * (1 + (st - st.mean())[..., None] * .8)) * s

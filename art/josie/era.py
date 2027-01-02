@@ -50,14 +50,14 @@ def fortyfour(z, a, n):
     def hairs(turn, seed):      # single hairs, all one way, in the room the head is in: they do not care about seams
         c, s_ = math.cos(turn), math.sin(turn); st = .0011; lo = np.array([-.13, -.14, -.16]); f = gf(np.random.default_rng(seed).normal(size=(236, 246, 346)).astype(np.float32), (16, .75, .75)); f /= f.std(); p = [P[..., 0] * c + P[..., 1] * s_, -P[..., 0] * s_ + P[..., 1] * c, P[..., 2]]; return mc(f, [(p[i] - lo[i]) / st for i in range(3)], order=1, mode='nearest')
     e0 = np.interp(np.abs(az), [0, 14, 30, 46, 64, 84, 180], [65, 68, 78, 74, 55, 42, 34]); D = ss(e0 - 1, e0 + 7, el); crown = np.degrees(np.arccos(np.clip((v @ np.array([0, .42, .91])) / np.linalg.norm(v, axis=-1).clip(1e-6), -1, 1))); D = D * (.62 - .44 * np.exp(-(crown / 24) ** 2)); hs = hairs(math.pi / 2, 1); top = ss(-.30, .50, .50 * hs + (D - .5) * 1.7) * ss(0, .12, D) * (g >= 0)
-    full = ss(-5, 4, np.abs(az) - np.interp(el, [-40, -5, 8, 20, 38, 50, 62], [57, 57, 57, 55, 55, 66, 90]) + 2.5 * hs); bald = ss(0, 9, el - np.interp(np.abs(az), [0, 50, 75, 110, 150, 180], [40, 46, 48, 45, 42, 41]) + 2. * hs); a = np.maximum(a * full * (1 - bald), top * .95)
-    w = gf(rng.normal(size=(n, n)), (n / 190, n / 1500)); w /= w.std(); grey = np.exp(-((np.abs(az) - 74) / 27) ** 2) * np.exp(-((el - 8) / 24) ** 2) * ss(-1.0, .9, w) * .95
+    full = ss(-5, 4, np.abs(az) - np.interp(el, [-40, -5, 8, 20, 38, 50, 62], [57, 57, 57, 55, 55, 66, 90]) + 2.5 * hs); bald = ss(0, 9, el - np.interp(np.abs(az), [0, 50, 75, 110, 150, 180], [40, 46, 48, 45, 42, 41]) + 2. * hs); a = np.maximum(a * full * (1 - bald), np.maximum(top * .95, .66 * ss(1, 15, el - e0) * (1 + .24 * np.clip(hs, -1.5, 1.5)) * (g >= 0)))      # and the scalp under it is brown as well, or it shines through like a fault
+    w = gf(rng.normal(size=(n, n)), (n / 190, n / 1500)); w /= w.std(); grey = np.exp(-((np.abs(az) - 74) / 27) ** 2) * np.exp(-((el - 8) / 24) ** 2) * ss(-1.0, .9, w) * .60
     m = np.array([(0, .3672), (.014, .3640), (.030, .3685), (.046, .3795), (.060, .3950), (.0685, .4130), (.0590, .4165), (.050, .4050), (.032, .3985), (.012, .3965), (0, .3975)]); d = brush.shape(n, [(.5 + u, b) for u, b in m] + [(.5 - u, b) for u, b in m[::-1]]); r = np.hypot(x - .5, y - .338); th = np.arctan2(x - .5, y - .338); f = gf(rng.normal(size=(900, 60)), (.9, 1.6)); f /= f.std(); st = mc(f, [(th / 1.6 + 1) * 450, r / .10 * 60], order=1, mode='nearest'); k = ss(.0012, -.0026, d + .0011 * st); return a, grey, (k, np.clip(.30 + .13 * st + .10 * ss(.385, .41, y), .03, .9)), (bald, np.clip(.40 + .13 * hs, .05, .95))
 # ---- hair that is drawn for somebody (hair.py): which locks, how high the strip is below the sheet of loose hair (1: there is nothing else on it), a number
-GREY = [(0, '#332b25'), (.25, '#4d443c'), (.5, '#6d645a'), (.75, '#8f877c'), (1, '#b6afa4')]; TASH = [(0, '#2b1f17'), (.25, '#4b3829'), (.5, '#6d5643'), (.75, '#8f7962'), (1, '#b5a48f')]      # what the years do
+GREY = [(0, '#352c25'), (.25, '#51473e'), (.5, '#72685d'), (.75, '#958c80'), (1, '#b8b0a4')]; TASH = [(0, '#2b1f17'), (.25, '#4b3829'), (.5, '#6d5643'), (.75, '#8f7962'), (1, '#b5a48f')]      # what the years do
 LOCK = {'dex': (('fuzz',) * 8, 0, 12), 'mitch': (('spike', 'spike', 'spike', 'feather', 'feather', 'wave', 'wave', 'wisp'), 0, 13, .75), 'kim': (('curl', 'curl', 'curl', 'wave', 'feather', 'feather', 'feather', 'wisp'), .5, 14), 'paige': (('feather', 'feather', 'feather', 'feather', 'wave', 'wave', 'soft', 'wisp'), .5, 15, .55), 'amy': (('curl', 'curl', 'curl', 'curl', 'curl', 'wave', 'wave', 'wisp'), .5, 20), 'ray': (('feather', 'feather', 'feather', 'soft', 'soft', 'wave', 'spike', 'wisp'), 0, 17, .6), 'gus': (('curl', 'curl', 'curl', 'curl', 'wave', 'wave', 'curl', 'wisp'), 0, 18), 'luke': (('feather', 'feather', 'soft', 'soft', 'spike', 'wave', 'wisp', 'wisp'), 0, 19, .6), 'tess': (('feather', 'feather', 'soft', 'soft', 'wisp', 'wisp', 'wisp', 'spike'), .25, 16),
         'wren': (('feather', 'soft', 'feather', 'soft', 'feather', 'spike', 'wisp', 'wisp'), .5, 22, .55),
-        'dad': (('feather', 'soft', 'feather', 'fine', 'fine', ('soft', GREY, .50), ('spike', TASH, .75), ('spike', TASH, .75)), 0, 24, .7)}
+        'dad': (('feather', 'soft', 'feather', 'fine', 'fine', ('soft', GREY, .60), ('spike', TASH, .75), ('soft', GREY, .28)), 0, 24, .7)}
 TIE, BALD = {}, ('mitch', 'ray', 'gus', 'luke')      # whose loose hair is all drawn here
 DRAWN = (*LOCK, 'troy')      # whose hair is not (only) the artists'
 def tail(who, X, T, kind):
@@ -126,12 +126,13 @@ def more(who, X, T, UV, kind, hv):
         for i in range(15): az = -52 + 104 * (i + R(.2, .8)) / 15; o = (10 if az > -18 else -8) + R(-3, 3); e1 = 15 + 16 * math.exp(-((az + 18) / 13) ** 2) + R(-4, 5); s.lay([(az * .55 - 9, 70, .004), (az * .75 - 5, 56, .020), (az, 40, .019), (az + o * .6, (40 + e1) / 2, .014), (az + o, e1, R(.004, .010))], .034, rng.integers(0, 5), pt, m=8, tone=dark(), flip=rng.random() < .5, roll=R(-.3, .3))
     if who == 'dad':      # full at the sides and behind, over the tops of his ears. on top it is combed back and the light comes through
         ends = lambda a: around(a, 74, 6, -21)
-        for sd in (1, -1):      # the temples went first
-            for az, el in ((58, 34), (62, 25), (65, 38), (68, 30), (72, 21), (75, 35), (79, 27), (84, 33), (88, 24), (93, 30), (98, 22), (104, 28), (112, 24)): q = R(11, 16); s.lay([(sd * az, el, .001), (sd * (az + 5), el - q * .5, .0085), (sd * (az + 11), el - q, .0075)], .026, 5, pt, m=4, tone=(.66, R(.84, 1.)), flip=sd > 0, roll=R(-.15, .15), rnd=.16)
-        mop(s, rng, pt, (-12, -3, 7, 17, 27, 35), ends, 22, lambda a, e: .003 + .009 * ss(-20, 12, e) * ss(52, 30, e), .032, (0, 1, 2, 0, 1, 2, 5), n0=27, m=5, lean=9, roll=.16, rnd=.18)
+        for sd in (1, -1):      # the temples went first: single grey hairs among the brown ones, many over his ears, few further back, and none behind
+            for az, el in ((58, 34), (62, 25), (65, 38), (68, 30), (72, 21), (75, 35), (79, 27), (84, 33), (88, 24), (93, 30), (98, 22), (104, 28), (112, 24), (70, 42), (84, 41), (98, 38), (110, 34), (120, 30)):
+                q = R(11, 16); g = math.exp(-((az - 74) / 22) ** 2 - ((el - 26) / 13) ** 2); s.lay([(sd * az, el, .001), (sd * (az + 5), el - q * .5, .0085), (sd * (az + 11), el - q, .0075)], .026, 5 if g > R(.25, .75) else 7, pt, m=4, tone=(.66, R(.86, 1.)), flip=sd > 0, roll=R(-.15, .15), rnd=.16)
+        mop(s, rng, pt, (-12, -3, 7, 17, 27, 35), ends, 22, lambda a, e: .003 + .009 * ss(-20, 12, e) * ss(52, 30, e), .032, (0, 1, 2), n0=27, m=5, lean=9, roll=.16, rnd=.18)
         for i in range(84):      # it thins out towards the crown, there is no edge
             az = 62 + (i + R(0, 1)) / 84 * 236; az = az if az < 180 else az - 360; el = R(36, 68 - 12 * ss(120, 70, abs(az))); q = R(15, 24); k = ss(70, 40, el)
-            if el - q * .3 > 50 and abs(az) > 128 and rng.random() < .75: continue
+            if el - q * .3 > 50 and abs(az) > 128 and rng.random() < .85: continue
             s.lay([(az, el, .0006), (az + R(0, 5), el - q * .5, .0022 + .0050 * k), (az + R(2, 9), el - q, .0024 + .0075 * k)], .032, int(rng.choice((3, 4, 3, 4, 1))), pt, m=5, tone=(.78, R(.88, 1.04)), flip=rng.random() < .5, roll=R(-.1, .1), rnd=.12)
         def back(x0, y0, side, L, h, w, col, tone, n=7):
             P = []
@@ -140,9 +141,14 @@ def more(who, X, T, UV, kind, hv):
         for y0, n, xm, L, h, w, cols in ((.040, 8, .054, .048, .0016, .030, (3, 4)), (.014, 9, .058, .052, .0022, .032, (3, 4)), (-.012, 10, .062, .056, .0032, .032, (3, 4)), (-.034, 11, .058, .060, .0058, .030, (3, 4, 3, 1)), (-.050, 11, .045, .060, .0085, .026, (3, 4, 0)), (-.060, 10, .034, .054, .0090, .022, (3, 4))):
             for i in range(n):
                 x = -xm + 2 * xm * (i + R(.1, .9)) / n; y = y0 + 5.0 * x * x + R(-.007, .007)
-                if math.hypot(x, y + L * .5 - .046) < .030 and rng.random() < .72: continue      # there is not much left where his crown is
+                if math.hypot(x, y + L * .5 - .046) < .037 and rng.random() < .88: continue      # there is not much left where his crown is
                 back(x, y, -.012 - .008 * R(0, 1) + .10 * x, L * R(.8, 1.2), h * R(.7, 1.2), w, int(rng.choice(cols)), (.84, R(.92, 1.06)))
-        s.tash(X, T, UV, kind, (6, 7), pt, rng, (.66, .98))
+        top = unit_(np.array([.05, .42, .91])); e1 = unit_(np.cross([0, 1, 0], top)); e2 = np.cross(top, e1)
+        for i in range(21):      # round his crown they lie every way, and across each other
+            a0 = (i + R(0, .9)) / 21 * 2 * math.pi * 4; r0 = (-9 if i % 3 == 0 else 3) + R(0, 11); L = R(14, 23); w = R(.5, 1.1); P = []
+            for t in np.linspace(0, 1, 6): r = math.radians(r0 + L * t); a = a0 + w * t; u = top * math.cos(r) + (e1 * math.cos(a) + e2 * math.sin(a)) * math.sin(r); P.append(hair.C0 + u * (float((s.hit(u)[0] - hair.C0) @ u) + .0008 + .0034 * math.sin(math.pi * (.05 + .7 * t))))
+            s.ribbon(P, R(.015, .023), int(rng.choice((3, 4))), pt, (.84, R(.88, 1.04)), None, rng.random() < .5, (0, 0, 0), .05, R(-.08, .08), rnd=.10)
+        s.tash(X, T, UV, kind, (6, 6), pt, rng, (.66, .98))
     if who == 'amy':      # a perm, and nobody has dared to brush it
         hr = hair.Scalp(X, T, kind, (0, 4))
         for el, n, a0 in ((-16, 13, 84), (-2, 15, 80), (13, 16, 74), (28, 15, 66), (43, 13, 56), (57, 10, 40), (71, 7, 20)):
