@@ -11,6 +11,8 @@ export class UI {
   hush() { $('say').classList.remove('on'); this.until = 0; this.onhush?.(); }
   choose(opts) { return new Promise(ok => { const c = $('choice'); c.innerHTML = ''; opts.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<small>${this.I.mode === 'pad' ? ['X', 'B'][i] : i + 1}</small>`; b.append(o); b.addEventListener('click', e => { e.stopPropagation(); done(i); }); c.append(b); }); c.className = 'on'; $('shade').className = 'on'; this.I.unlock(); this.I.free = false; const done = i => { if (!this.pick) return; this.pick = null; c.className = ''; $('shade').className = ''; this.I.free = true; ok(i); }; this.pick = done; this.nopt = opts.length; }); }
   note(t) { $('note').textContent = t || ''; $('note').className = t ? 'on' : ''; if (t) { clearTimeout(this.nt); this.nt = setTimeout(() => $('note').classList.add('dim'), 7000); } }
+  // a sound that matters, for whoever plays without hearing it
+  cap(t, T = 2600) { const e = $('cap'); e.textContent = t ? `[ ${t} ]` : ''; e.className = t ? 'on' : ''; clearTimeout(this.ct); if (t) this.ct = setTimeout(() => e.className = '', T); }
   remember(t) { const e = $('mem'); e.querySelector('span').textContent = t; e.className = 'on'; setTimeout(() => e.className = '', 5200); }
 }
 export { $ };

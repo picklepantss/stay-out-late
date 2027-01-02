@@ -48,6 +48,7 @@ export class Solid {
   now(people = true, me) { const L = []; for (const m of this.movers) { if (m.who && !people) continue; const l = m(me); if (l) L.push(...l); } return L; }
   // who stands there, one by one, for arms that want to make room for them. her: only Josie, for a friend who is asking, and only while she goes where she wants to
   who(me, her) { const L = []; for (const m of this.movers) if (m.who) { const l = m(me, her); for (let i = 0; i < l.length; i += 5) L.push(l.slice(i, i + 5)); } return L; }
+  far(L, i, x, y, o) { return gap(L, i, x, y, o); }
   // how deep a place is in any of that, and which way is out
   inside(L, x, y, o) { const g = this.q ||= { x: 0, y: 0 }; let d = -9; for (let i = 0; i < L.length; i += 5) { const e = L[i + 4] - gap(L, i, x, y, g); if (e > d) { d = e; o.x = g.x; o.y = g.y; } } return d; }
   // how much room there is round a place, and which way is away from whatever is nearest. inside a wall it is less than nothing
@@ -122,7 +123,7 @@ export function moving(G) {
   };
   return [
     () => { const g = G.W.node.gate; if (!g) return; const a = g.rotation.y, x = g.position.x, y = -g.position.z; return [x, y, x + 1.16 * Math.cos(a), y + 1.16 * Math.sin(a), .045]; },
-    () => { const L = []; for (const b of [G.bike, G.tbike, G.zbike]) if (b?.root.visible) { const o = b.root, p = o.position, k = p.x + 7 * p.z + 31 * o.rotation.y + 97 * o.rotation.z; if (b.was === k) { L.push(...b.cut ||= slices(b)); continue; } b.was = k; b.cut = null; o.updateMatrixWorld(); L.push(...flat(o, 0, .3, -.76), ...flat(o, 0, .3, .84), .07, ...flat(o, -.29, .98, .30), ...flat(o, .29, .98, .30), .03); } return L; },
+    () => { const L = []; for (const b of [G.bike, G.tbike, G.zbike]) if (b?.root.visible && !b.held) { const o = b.root, p = o.position, k = p.x + 7 * p.z + 31 * o.rotation.y + 97 * o.rotation.z; if (b.was === k) { L.push(...b.cut ||= slices(b)); continue; } b.was = k; b.cut = null; o.updateMatrixWorld(); L.push(...flat(o, 0, .3, -.76), ...flat(o, 0, .3, .84), .07, ...flat(o, -.29, .98, .30), ...flat(o, .29, .98, .30), .03); } return L; },
     () => { if (!G.W.node.swingB || G.swing.on) return; const L = []; for (const [n, x] of [['swingA', SWING.A], ['swingB', SWING.B]]) { const y = SWING.y + SWING.L * Math.sin(G.W.node[n].rotation.x); L.push(x - .22, y, x + .22, y, .0); } return L; },
     Object.assign((me, her) => { const L = []; if (me && me !== G.J && !G.cine && !G.P.locked && G.J.root.visible) { const p = G.J.root.position; L.push(p.x, -p.z, p.x, -p.z, .17); } if (!her) for (const c of G.cast) if (c !== me && c.root.visible && c.P.hips) { const o = c.root; const up = o.position.y - G.W.level.ground(o.position.x, o.position.z); if (up > 1) continue; o.updateMatrixWorld(); const h = c.P.hips, a = c.P.toeL, b = c.P.toeR; L.push(...flat(o, h.x, 0, h.z), ...flat(o, (a.x + b.x) / 2, 0, (a.z + b.z) / 2 - .06), h.y + Math.min(0, up) < .7 ? .43 : c === G.D ? .26 : .20); } return L; }, { who: 1 })
   ];

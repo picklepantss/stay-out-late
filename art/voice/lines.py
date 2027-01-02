@@ -445,4 +445,17 @@ L = [
  ('Tess', "(lands)", 'CAMP. no words at all: a short grunt as she drops from the edge of a roof onto the grass, and then a small breathless laugh. very short'),
  ('Josie', "(climbs)", 'CAMP. no words at all: two or three short breaths of effort while she pulls herself up onto a roof. very short'),
  ('Josie', "(pants)", 'ROAD. no words at all: completely out of breath after a bike race, panting, with a laugh in it'),
+ # ---- the back yard: getting the bicycle past the glass door
+ ('', "When they cheer, he can't hear a thing.", 'works something out while she watches her father watch a ball game. quick, quiet, a little pleased with herself'),
+ ('Dad', "Jo? What are you doing out here?", 'CAMP. standing in an open glass door at ten at night, calling softly into a dark back yard. surprised, tired, fond. not angry at all'),
+ ('Josie', "Putting my bike away.", 'CAMP. caught in the dark by her father. tries to sound bored and normal, and answers a little too fast'),
+ ('Josie', "I couldn't sleep.", 'CAMP. caught in the dark by her father. quiet. it is only half a lie'),
+ ('Dad', "Huh. Good. …Get the gate while you're at it.", 'CAMP. pleasantly surprised, warm and dry, already half back at his ball game'),
+ ('Dad', "Yeah. Me neither. …Five minutes. And get the gate, would you?", 'CAMP. low and honest, one short moment between the two of them, then practical again'),
+ ('Josie', "Night, Dad.", 'CAMP. quiet and soft across a dark yard. she feels bad about it'),
+ ('', "He believed me. …That's worse.", 'alone again. the smile goes away. guilty, very quiet'),
+ ('', "Night, Dad.", 'looks back from the gate at one lit window. wistful, a little guilty, almost a whisper'),
+ # small stones at a window, if she throws badly
+ ('', "Too low.", 'a small stone has dropped short of a window. matter of fact, under her breath'),
+ ('', "…Softer. It's glass.", 'a small stone has hit the wall beside a window far too hard. winces'),
 ]

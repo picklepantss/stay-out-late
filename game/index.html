@@ -29,6 +29,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;pointe
 #say.kim #who{color:#ffb38a}
 #say.howard #who{color:#dcc98a}#say.whisper #line{font-style:italic;letter-spacing:.03em;color:#dfe6e8}#say.self #line{font-style:italic;color:#fbeedd}
 .film #say{bottom:11vh}
+#cap{position:absolute;left:0;right:0;bottom:2.6vh;text-align:center;font-size:15px;letter-spacing:.02em;color:#e9e2d2;text-shadow:0 0 8px #000,0 1px 2px #000;opacity:0;transition:opacity .4s}#cap.on{opacity:.85}
+body.film #note,body.film #help,body.film #tags{opacity:0!important}
 #choice{position:absolute;left:0;right:0;bottom:max(20vh,110px);display:none;justify-content:center;gap:4vw;flex-wrap:wrap}#choice.on{display:flex}#choice button{font-size:clamp(32px,4vw,44px);line-height:.95;text-shadow:0 0 12px #000c,0 1px 3px #000;max-width:min(420px,86vw);transition:transform .2s,color .2s;padding:12px 18px}#choice button:hover{color:#ffcf8a;transform:scale(1.05) rotate(-.6deg)}#choice small{font-size:.7em;color:#ffcf8a;margin-right:.45em}
 #shade{position:absolute;left:0;right:0;bottom:0;height:52vh;background:linear-gradient(0deg,#0a0d0cd0,#0a0d0c78 45%,#0a0d0c00);opacity:0;transition:opacity .5s}#shade.on{opacity:1}.film #shade{bottom:8.5vh}
 #note{position:absolute;left:max(24px,3vw);top:max(22px,3vh);font-size:32px;line-height:.95;max-width:min(520px,48vw);opacity:0;transition:opacity .8s;text-shadow:0 0 10px #000b,0 1px 2px #000;transform:rotate(-1.4deg)}#note.on{opacity:1}#note.on.dim{opacity:.8}
@@ -49,7 +51,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;pointe
 <canvas id="c" tabindex="0" aria-label="A small-town street corner at dusk"></canvas>
 <div id="ui"><div id="shade"></div><div id="tags"></div>
 <div id="note" role="status"></div><div id="mem" role="status"><svg viewBox="0 0 48 34"><path d="M24 9v18M24 10c-3-6-6-8-8-8M24 10c3-6 6-8 8-8M23 13C16 4 4 5 3 11c0 7 9 9 20 7M25 13C32 4 44 5 45 11c0 7-9 9-20 7M23 19c-8 1-13 5-11 9s9 2 11-5M25 19c8 1 13 5 11 9s-9 2-11-5"/></svg><span></span></div><div id="top"></div>
-<div id="vf" aria-hidden="true"><b>REC</b><i></i><s></s></div><div id="ring2">Tess is calling<i></i></div><div id="card"></div><div id="say" aria-live="polite"><span id="who"></span><span id="line"></span></div><div id="choice"></div><div id="help"></div><div id="hint"></div><button id="go" type="button" tabindex="-1"></button>
+<div id="vf" aria-hidden="true"><b>REC</b><i></i><s></s></div><div id="ring2">Tess is calling<i></i></div><div id="card"></div><div id="say" aria-live="polite"><span id="who"></span><span id="line"></span></div><div id="cap" aria-live="polite"></div><div id="choice"></div><div id="help"></div><div id="hint"></div><button id="go" type="button" tabindex="-1"></button>
 <div id="title"><h1>Stay<br>Out Late</h1><p>June 1989. You are Josie, sixteen, and you are supposed to be asleep.</p><div id="load"><u><span id="bar"></span></u></div><button id="on" type="button">Go on where you stopped</button><button id="begin" type="button">Sneak out</button><button id="skip" type="button">or start at the camp, where the new part begins</button></div>
 <div id="end"><h2>To be<br>continued</h2><p>That was Friday night at Camp Loon Lake. This is as far as the story goes for now.</p><button id="stay" type="button">Play the night again</button></div></div>
 <div id="ring"><div id="knob"></div></div>

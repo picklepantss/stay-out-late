@@ -62,7 +62,7 @@ export async function buildYard(world, q, night = false) {
   setLevel(YARD); const scene = new THREE.Group(); world.add(scene);
   const A = 'assets/', [G, near, far, street, gl, gm, gt, dt, at, ct, st, lamps] = await Promise.all([loadGLB(A + 'yard.glb'), tex(A + 'near_light.webp', true, false), tex(A + 'far_light.webp', true, false), tex(A + 'street_light.webp', true, false), tex(A + 'ground_light.webp', true, false), tex(A + 'ground_mask.webp', false, false), tex(A + 'tex/grass.webp'), tex(A + 'tex/dirt.webp'), tex(A + 'tex/asphalt.webp'), tex(A + 'tex/concrete.webp'), skies(night ? 'night' : 'dusk'), fetch(A + 'lamps.json').then(r => r.json())]);
   for (const t of [near, far, street, gl]) { t.channel = 1; } const first = Object.values(st)[0]; SKYT.value = first;
-  const W = { node: {}, lamps, gl, level: YARD, group: scene, skies: st }, root = G.scene; scene.add(root); const jobs = [];
+  const W = { node: {}, lamps, gl, level: YARD, group: scene, skies: st, spill: { p: [0, 0, -50], e: 0, c: [1, .86, .60], live: true } }, root = G.scene; lamps.push(W.spill); scene.add(root); const jobs = [];
   root.traverse(o => { if (o.name && !o.isBone) W.node[o.name] = o; });
   dress(root, W, { near, far, street }, { gl, gm, gt, dt, at, ct }, jobs);
   await Promise.all(jobs); W.sky = sky(first); scene.add(W.sky); W.sampler = lightSampler(gl); const mask = lightSampler(gm, true);

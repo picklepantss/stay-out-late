@@ -11,7 +11,7 @@ export function hold(on) { if (on === still) return; still = on; for (const w of
 export function makeStory(G) {
   const { P, J, ui, I, S, W } = G, st = G.st = { step: 'title', called: false, looked: null, seen: {}, dad: 0, beam: 0 };
   // p: where the words float (x, y, height). r: how close. at: where she turns to
-  const T = {
+  const V3 = (x, h, z) => new THREE.Vector3(x, h, z), T = {
     pool: { p: [2.3, 7.2, .55], r: 1.7, name: 'paddling pool', verb: 'Look', lines: [['', 'Dad still fills it up every June.', 'smile'], ['', "Nobody in this family has fit in it since 1982."]] },
     tree: { p: [6.75, 10.4, 2.1], r: 2.6, name: 'treehouse', verb: 'Look', lines: [['', 'Tess and I swore a blood oath up there.', 'wistful'], ['', 'It was ketchup. But we meant it.', 'smile']] },
     zap: { p: [-2.62, 3.35, 1.75], r: 1.6, name: 'bug zapper', verb: 'Look', lines: [['', 'Bzzt. The sound of summer.', 'curious']] },
@@ -28,7 +28,7 @@ export function makeStory(G) {
     neon: { p: [10.6, -30.9, 1.6], r: 2.3, name: "Dell's", verb: 'Look', lines: [['', 'The sign says OPEN. The door says closed Sundays. Dell says ask him tomorrow.', 'smile']] },
     mail: { p: [-5.75, -28.3, 1.45], r: 1.5, name: 'mailbox', verb: 'Look', lines: [['', 'I mailed one letter in this. I tried to fish it back out for an hour.', 'smile'], ['', 'Never got an answer, so. It worked, I guess.', 'wistful']] },
     corner: { p: [5.05, -28.2, 1.8], r: 1.6, name: 'Maple and 3rd', verb: 'Look', lines: [['', 'Left is school. Right is everywhere else.', 'curious']] },
-    bike: { p: [-7.0, -1.55, 1.25], r: 1.7, name: 'my bike', verb: 'Take', act: leave },
+    bike: { p: [1.0, 3.45, 1.15], s: [.75, 3.9], r: 1.5, name: 'my bike', verb: 'Take', act: leave },
   };
   // she lifts the latch and gives the gate a push: as long as her hand is on it it gets faster, then it goes on by itself and comes to rest. her side of it was fitted to this (art/moves/t_yard.py)
   const swung = t => { const u = Math.min(1, Math.max(0, (t - .98) / .72)), w = .68 / .72, T = 2.16 / w, v = Math.min(T, Math.max(0, t - 1.70)); return .34 * u * u + w * v - w * v * v / (2 * T); };
@@ -38,7 +38,7 @@ export function makeStory(G) {
     await G.play(J, 'josie_gate', [-8.33, -2.08, undefined, 0], { to: 2.95, look: 0, free: true }, t => { if (t > 1.9) P.st.look = null; }); J.mood = 'rest'; P.st.busy = false; P.locked = false; G.busy--; delete T.gate; ui.untag?.('gate'); await turn;
   }
   const over = (T, f = () => { }) => new Promise(ok => { let t = 0; const h = dt => { t += dt; f(Math.min(1, t / T), dt); if (t >= T) { G.tasks.delete(h); ok(); } }; G.tasks.add(h); });
-  G.things = T; G.wait = wait;
+  G.things = T; G.wait = wait; G.over = over;
   // puts a line on the screen and lets it be heard. the words stay up for as long as the voice does
   const say = (who, tx, dur) => { const d = S.speak(who, tx); ui.say(who, tx, d ? Math.max(1.4, d + .5) : dur); act(who, tx, d); return d; };
   // everybody plays their part in it: the one who says it, and the ones who hear it
@@ -57,26 +57,39 @@ export function makeStory(G) {
   G.interact = look;
   // ---- the beginning
   G.begin = async () => {
-    st.step = 'intro'; $('title').classList.add('gone'); G.fade = 0; await wait(1.3); G.cine = null; P.pos.x = 2.92; P.pos.y = .62; P.yaw = Math.PI; P.cy = Math.PI + .36; P.cp = .06; P.camera(.1, true); $('card').innerHTML = 'Friday, June 23, 1989<br><small>9:52 at night</small>'; $('card').className = 'on'; S.music(.0, false); await wait(3.0); $('card').className = ''; await wait(1.0); S.latch && S.hitN(900, 4, .2, .08); G.fade = 1; P.locked = true; await wait(.5);
+    st.step = 'intro'; $('title').classList.add('gone'); G.fade = 0; S.music(.0, false); await wait(.7); $('card').innerHTML = 'Friday, June 23, 1989<br><small>9:52 at night</small>'; $('card').className = 'on'; await wait(.5); G.cine = null; P.pos.x = 2.92; P.pos.y = .62; P.yaw = Math.PI; P.cy = Math.PI + .36; P.cp = .06; P.camera(.1, true); await wait(1.7); S.hitN(900, 4, .2, .08); $('card').className = ''; await wait(.35); G.fade = 1; P.locked = true; await wait(.5);
     P.auto = { x: 2.85, y: 2.3, t: 3 }; await wait(1.6);
     // and round to where the boards end and the yard begins: whoever simply goes forward goes down into it
-    const side = P.cy; over(3.2, u => { P.cy = side + (3.5 - side) * (u * u * (3 - 2 * u)); P.cyv = 0; }); P.face(1.9, 6); await lines([['', 'Okay. Nobody heard that.', 'wary']]); P.locked = false; st.step = 'walk'; S.music(.13, false); help(true); await wait(5.5); call();
+    const side = P.cy; over(3.2, u => { P.cy = side + (3.5 - side) * (u * u * (3 - 2 * u)); P.cyv = 0; }); P.face(1.9, 6); await lines([['', 'Okay. Nobody heard that.', 'wary']]); P.locked = false; st.step = 'walk'; S.music(.13, false); help(true); soon(24);
   };
-  G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : s.at === 'camp' ? G.toCamp(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = OPEN; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) wait(4).then(call); addEventListener('pointerdown', () => S.start(), { once: true }); };
+  G.resume = s => { if (s.at) { $('title').classList.add('gone'); addEventListener('pointerdown', () => S.start(), { once: true }); return s.at === 'dell' ? G.toDell(s) : s.at === 'road' ? G.toRoad(s) : s.at === 'camp' ? G.toCamp(s) : G.toBirch(s); } $('title').classList.add('gone'); G.cine = null; Object.assign(P, { yaw: s.yaw ?? 0, cy: s.cy ?? s.yaw ?? 0 }); P.pos = { x: s.x, y: s.y }; if (s.gate) { G.gate = OPEN; gate.open = true; delete T.gate; } st.called = s.called; st.looked = s.looked; Object.assign(st, { shut: s.shut, saw: s.saw, asked: s.asked, night: s.night }); st.step = s.called ? 'bike' : 'walk'; T.bike.guide = s.called; G.fade = 1; P.locked = false; I.free = true; P.camera(.1, true); if (!s.called) soon(6); if (s.wheel) G.again(s); addEventListener('pointerdown', () => S.start(), { once: true }); };
   const help = on => { $('help').textContent = I.mode === 'touch' ? 'left thumb to walk · right thumb to look' : I.mode === 'pad' ? 'left stick to walk · right stick to look' : 'W A S D to walk · mouse to look · Shift to run'; $('help').className = on ? 'on' : ''; if (on) setTimeout(() => $('help').className = '', 7500); };
+  // first the yard is hers. Tess calls when she has been about for a while, or has had a look at a few things, or wants to be off
+  let left = 0; const soon = s => { left = s; const n = Object.keys(st.seen).length, h = dt => { left -= dt * (1 + 1.2 * (Object.keys(st.seen).length - n)); if (left < 0) { G.tasks.delete(h); call(); } }; G.tasks.add(h); };
+  // ---- Tess. Josie takes the radio as far away from that open door as she gets
+  const SPOT = { x: .3, y: 9.9 }, by = (a, b, f, c, d, fp, dr = [0, 0, 0], T = 10) => (t, dt, port) => { const u = Math.min(1, t / T), e = u * u * (3 - 2 * u), p = port ? c : a, q = port ? d : b; G.cam.position.set(SPOT.x + p[0] + dr[0] * e, p[2] + dr[2] * e, -(SPOT.y + p[1] + dr[1] * e)); G.cam.lookAt(SPOT.x + q[0], q[2], -(SPOT.y + q[1])); return port ? fp : f; };
+  Object.assign(G.views, {
+    fence1: (t, dt, port) => { const u = Math.min(1, t / 3.2), e = u * u * (3 - 2 * u); G.cam.position.set(-.98 - .22 * e, 1.66, -15.55 - .35 * e); G.cam.lookAt(-2.75, 1.44, -17.35); return port ? 56 : 40; },
+    fence2: (t, dt, port) => { const s = (a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, y = 16.90 + .09 * s(0, 1.3) + .62 * s(1.0, 3.3), a = s(1.9, 4.2), z = s(3.5, 12); G.cam.position.set(GAP + Math.sin(t * .7) * .008, 1.50 + Math.sin(t * .9) * .006, -y - .5 * z); G.cam.lookAt(-3.4 - (port ? 18 : 16.5) * a, 1.55 + (port ? .9 : .45 + .3 * z) * a, -23 + (port ? 4.1 : 3.0) * a + (port ? 0 : .7 * z)); return port ? 60 - 16 * z : 50 - 6 * a - 13 * z; },
+    fence3: (t, dt, port) => { const u = Math.min(1, t / 3); G.cam.position.set(-2.32, 1.50, -18.35 + .10 * u); G.cam.lookAt(GAP, 1.505, -16.9); return port ? 30 : 21; },
+    callW: by([1.35, 2.5, 1.30], [-.45, -1.2, 1.35], 40, [.75, 2.9, 1.35], [-.10, -1.2, 1.42], 54, [-.22, -.12, .02]), callC: by([-.45, 1.18, 1.52], [.05, -.05, 1.475], 31, [-.36, 1.5, 1.54], [.04, -.05, 1.40], 40, [.03, -.10, 0]), callP: by([-.30, 1.12, 1.37], [.03, -.05, 1.485], 28, [-.24, 1.38, 1.38], [.03, -.05, 1.43], 38, [.05, -.24, .01], 7),
+    callD: by([.60, 1.02, 1.50], [-.62, -4, 1.33], 25, [.30, 1.05, 1.52], [-.28, -4, 1.28], 42, [-.03, .02, 0]), callB: by([-.95, -1.7, 1.38], [.06, .3, 1.22], 34, [-.75, -1.9, 1.45], [.02, .3, 1.20], 46, [.10, .14, 0]), callL: by([-.8, 1.5, .98], [.08, -.2, 1.47], 35, [-.6, 1.9, 1.05], [.02, -.2, 1.45], 46, [.04, -.05, 0])
+  });
+  const shot = n => { if (G.cine !== n) { G.cine = n; G.cineT = 0; } }, film = on => document.body.classList.toggle('film', on);
   async function call() {
-    while (G.busy || P.auto || G.swing.on) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else wait(1).then(f); }; wait(1).then(f); });
-    $('ring2').classList.remove('on'); st.ring = false; while (G.busy) await wait(.1); P.locked = true; P.closeUp = true; P.want = null; P.st.look = null; P.st.busy = true; G.swingCam(P.yaw - 2.45); 
+    while (G.busy || P.auto || P.locked || G.swing.on) await wait(.3); st.ring = true; const hail = () => { S.squelch(true); if (!S.speak('Tess', 'Josie? Come in. Over.', true)) S.garble('Josie come in over'); }; hail(); ui.note(''); $('ring2').classList.add('on'); let t = 0; await new Promise(ok => { G.answer = () => { G.answer = null; ok(); }; const f = () => { if (!G.answer) return; t++; if (t % 5 === 0) hail(); if (t > 16) G.answer(); else wait(1).then(f); }; wait(1).then(f); });
+    $('ring2').classList.remove('on'); st.ring = false; while (G.busy) await wait(.1); P.locked = true; P.want = null; P.st.look = null; G.busy++; SPOT.x = .3; SPOT.y = P.pos.y > 13.2 ? 14.1 : 9.9; J.mood = 'awkward';
+    if (Math.hypot(P.pos.x - SPOT.x, P.pos.y - SPOT.y) > .5) await new Promise(ok => { P.auto = { x: SPOT.x, y: SPOT.y, t: 6, v: 2.5, done: ok }; }); P.want = Math.PI; await wait(.55); G.busy--; P.st.busy = true;
     // she may have been running, or have one foot on a step
     const still = async () => { for (let i = 0; i < 60 && (P.auto || P.v > .2); i++) await wait(.03); }; await still(); { const f = P.flat(); if (f) { P.auto = { x: f[0], y: f[1], t: 1.5 }; await wait(.1); await still(); await wait(.2); } }
     // out of her back pocket, a look at it, and up to her mouth ; and it stays there as long as they talk
-    const at = [P.pos.x, P.pos.y, undefined, P.yaw], o = { look: 0, home: true }; G.play(J, 'josie_call', at, o, t => { J.walkie.visible = t > .42; }).then(() => G.stay(J, 'josie_talk', at, { ...o, ease: .3 })); await wait(1.05);
-    await lines([['Tess', 'Josie. Josie, come in. Over.']], { keep: 1 }); let k = await ui.choose(["I'm here. Over.", 'Who is this? This is a secure line.']); 
+    const at = [P.pos.x, P.pos.y, undefined, P.yaw], o = { look: 0, home: true }; SPOT.x = at[0]; SPOT.y = at[1]; film(true); shot('callW'); G.spill(SPOT.x - .5, SPOT.y + 1.0, 1.9, .30, [1, .82, .62]); G.play(J, 'josie_call', at, o, t => { J.walkie.visible = t > .42; }).then(() => G.stay(J, 'josie_talk', at, { ...o, ease: .3 })); await wait(1.05);
+    await lines([['Tess', 'Josie. Josie, come in. Over.']], { keep: 1 }); J.mood = 'smile'; shot('callC'); let k = await ui.choose(["I'm here. Over.", 'Who is this? This is a secure line.']); 
     if (k === 0) await lines([['Josie', "I'm here. Over.", 'smile'], ['Tess', 'You took forever. Are you out?']], { keep: 1 }); else await lines([['Josie', 'Who is this? This is a secure line.', 'smile'], ['Tess', "It's the only other person on earth with one of these, dummy."], ['Tess', 'Are you out?']], { keep: 1 });
-    await lines([['Josie', "I'm in the yard. Dad's watching the game.", 'rest'], ['Tess', 'Okay. Did you bring it?'], ['Josie', "It's in my backpack.", 'curious'], ['Tess', '…Did you look at it?']], { keep: 1 }); J.mood = 'wary'; k = await ui.choose(['No. You told me not to.', 'Maybe a little.']); st.looked = k;
+    shot('callD'); P.st.look = V3(-.72, 1.3, 2.55); await lines([['Josie', "I'm in the yard. Dad's watching the game.", 'rest']], { keep: 1 }); P.st.look = null; await wait(.3); await lines([['Tess', 'Okay. Did you bring it?']], { keep: 1 }); shot('callB'); await wait(.35); await lines([['Josie', "It's in my backpack.", 'curious']], { keep: 1 }); await wait(.5); shot('callP'); await lines([['Tess', '…Did you look at it?']], { keep: 1 }); J.mood = 'wary'; await wait(.7); k = await ui.choose(['No. You told me not to.', 'Maybe a little.']); st.looked = k;
     if (k === 0) await lines([['Josie', 'No. You told me not to.', 'rest'], ['Tess', 'Good. …Thanks, Jo.']], { keep: 1 }); else await lines([['Josie', 'Maybe a little.', 'wary'], ['Tess', '…'], ['Tess', "Then you know why I couldn't say it on the phone."]], { keep: 1 });
-    ui.remember(k ? 'Tess knows you looked.' : 'Tess trusts you.'); await wait(.6); await lines([['Tess', "My house. Ten minutes. Don't knock. And don't let your dad hear the bike."], ['Josie', 'Over and out.', 'smile']]);
-    await G.play(J, 'josie_away', at, { ...o, to: 2.15, free: true }, t => { J.walkie.visible = t < 1.6; }); P.st.busy = false; P.closeUp = false; P.locked = false; st.called = true; st.step = 'bike'; T.bike.guide = true; prefetch(); ui.note('Get my bike, by the side gate. No rush.'); S.music(.17, false);
+    ui.remember(k ? 'Tess knows you looked.' : 'Tess trusts you.'); await wait(.8); shot('callL'); await lines([['Tess', "My house. Ten minutes. Don't knock. And don't let your dad hear the bike."], ['Josie', 'Over and out.', 'smile']]);
+    await G.play(J, 'josie_away', at, { ...o, to: 2.15, free: true }, t => { J.walkie.visible = t < 1.6; }); G.spill(0, 50, 0, 0); film(false); G.cine = null; P.cy = .25; P.cp = .05; P.yaw = Math.PI; P.camera(.1, true); P.face(.6, 3.5); P.st.busy = false; P.locked = false; st.called = true; st.step = 'bike'; T.bike.guide = true; prefetch(); ui.note('Get my bike. It would be right outside Dad\'s door.'); S.music(.17, false);
   }
   // ---- the swing. she takes hold of the chains, sits down, pushes herself back with her feet and lets go. how it hangs while her hands or feet have it: the same as in art/moves/t_swing.py
   const SX = -3.45, SY = 9.6, AT = [SX, SY, 0, Math.PI], W0 = Math.sqrt(9.81 / 2.05), s3 = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, OFF = 3.45, LETS = 1.28;
@@ -97,15 +110,20 @@ export function makeStory(G) {
     G.cine = null; P.cy = Math.PI + .5; P.cp = .08; P.camera(.1, true); P.noclip = false; P.auto = { x: SX, y: 10.75, t: 2 }; document.body.classList.remove('film'); S.music(st.called ? .17 : .13, false); await wait(.9); P.st.busy = false; P.locked = false; G.busy--;
   };
   // ---- the hole in the fence
+  // she goes right up to it, a hand on the board on either side, and looks; we go through with her. far out at the foot of the screen there is a light. then there isn't
+  const GAP = -2.172, palms = k => { const q = P.st, at = (n, x, h) => { const s = V3(x, h, -17.13).sub(V3(P.pos.x, P.y, -P.pos.y)); return { p: [-s.x, s.y - .07, -s.z - .035], q: J.palm(n, [n === 'L' ? .10 : -.10, 1, .12], [0, -.08, 1]), pole: [n === 'L' ? .7 : -.7, -.9, -.2], grip: .25, k: 3 }; }; q.hands = k ? { L: at('L', GAP - .19, 1.40), R: at('R', GAP + .20, 1.34) } : null; };
   async function peek() {
-    P.locked = true; G.busy++; await new Promise(ok => { P.auto = { x: -2.25, y: 15.95, t: 3, done: ok }; }); P.want = Math.PI; await wait(.6); G.fade = 0; await wait(.45); G.cine = 'peek'; G.cineT = 0; document.body.classList.add('film'); G.fade = 1; await wait(1.2); G.busy--; await lines(st.beamDone ? [['', 'The alley goes all the way out to the old drive-in.', 'curious'], ['', "Whoever it was, that's where they were headed."]] : [['', 'The alley goes all the way out to the old drive-in.', 'curious'], ['', 'It closed when I was ten. Nobody goes there.']]); G.busy++; G.fade = 0; await wait(.45); G.cine = null; document.body.classList.remove('film'); P.cy = Math.PI; P.camera(.1, true); G.fade = 1; P.locked = false; G.busy--;
+    P.locked = true; G.busy++; await new Promise(ok => { P.auto = { x: GAP, y: 16.35, t: 4, done: ok }; }); P.want = Math.PI; await wait(.45); film(true); shot('fence1'); P.noclip = true; G.spill(-1.2, 15.6, 2.1, .34, [.84, .90, 1]); await over(.25); palms(1); const y0 = P.pos.y, hold = dt => { palms(1); }; G.tasks.add(hold); P.st.look = V3(-9, 1.6, -24); await over(1.0, u => { P.pos.y = y0 + (16.72 - y0) * u * u * (3 - 2 * u); P.st.lean = .16 * u; }); await over(.7);
+    const far = (t => dt => { t += dt; const x = -86 + 5 * Math.sin(t * .42) + 1.2 * Math.sin(t * 1.9), on = Math.min(1, t / .8) * (t > 7.2 ? 0 : 1) * (.75 + .25 * Math.sin(t * 7) * Math.sin(t * 3.1)); G.beam.visible = on > .02; G.beam.position.set(x, 1.5 + .25 * Math.sin(t * 2.3), -16.5); G.beam.scale.set(1.5, 1.5, 1); G.beam.material.opacity = on * .8; })(0); 
+    J.body.visible = J.root.visible = false; shot('fence2'); await wait(1.0); G.busy--; await lines([['', 'The alley goes all the way out to the old drive-in.', 'curious']], { keep: 1 }); if (!st.beam) G.tasks.add(far); await wait(.9); await lines([['', st.beamDone ? "Whoever it was, that's where they were headed." : 'It closed when I was ten. Nobody goes there.']], { keep: 1 }); await wait(1.5); G.busy++; J.root.visible = J.body.visible = true; J.mood = 'wary'; shot('fence3'); await over(2.3); G.tasks.delete(far); G.tasks.delete(hold); if (!st.beam) G.beam.visible = false; G.beam.scale.set(.62, .62, 1);
+    P.st.look = null; palms(0); film(false); G.cine = null; P.cy = Math.PI - .35; P.camera(.1, true); await over(.8, u => { P.pos.y = 16.72 + (16.05 - 16.72) * u * u * (3 - 2 * u); P.st.lean = .16 * (1 - u); }); P.st.lean = 0; G.spill(0, 50, 0, 0); P.noclip = false; J.mood = 'rest'; P.locked = false; G.busy--; st.seen.peek = 1;
   }
   // ---- if she runs past the glass door
   G.dadHears = async () => { if (st.dad > 1 || st.dadBusy || G.busy) return; st.dad++; st.dadBusy = true; P.locked = true; G.dadTurn = 1; await lines([['Dad', st.dad === 1 ? 'Jo? That you?' : 'Hello?', 'wary']], { keep: 1 }); await wait(1.1); G.dadTurn = 0; await lines([['', st.dad === 1 ? '…Walk. Walk like a normal person.' : "Raccoon, Dad. It's a raccoon.", 'wary']]); P.locked = false; await wait(5); st.dadBusy = false; };
   // ---- and away
   async function leave() {
-    if (!st.called) { P.locked = true; P.face(-7.0, -1.55); await lines([['', "Not yet. Tess said she'd call first."]]); P.locked = false; return; }
-    P.locked = true; P.face(-7.0, -1.55); ui.note(''); await lines([['', 'Okay. Quietly.', 'smile']]); G.busy++; G.fade = 0; S.latch(); await wait(2.6); G.busy--; G.toBirch({ part: 'ride' });
+    if (!st.called) { P.locked = true; P.face(.9, 3.5); await lines([['', "Not yet. Tess said she'd call first."]]); P.locked = false; return; }
+    return G.quiet();
   }
   $('stay').addEventListener('click', e => { e.stopPropagation(); $('end').classList.remove('on'); I.free = true; G.toCamp({}); });
   return G;
