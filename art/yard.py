@@ -54,7 +54,7 @@ window(LW, (1, 1), SHUT); window(KW, (1, 1)); window(JW, (1, 1), SHUT, .45); win
 x0, x1, z0, z1 = SL
 for x in (x0, x1, -.1): K.box('near', (x, -.03, (z0 + z1) / 2), (.07, .12, z1 - z0), 'metal', STEEL * .9)
 for z in (z0, z1): K.box('near', ((x0 + x1) / 2, -.03, z), (x1 - x0, .14, .07), 'metal', STEEL * .9)
-K.quad('glass', [(x1, -.03, z0), (x0, -.03, z0), (x0, -.03, z1), (x1, -.03, z1)], 'glass', (1, 1, 1)); K.box('near', (-.17, .05, 1.35), (.03, .04, .24), 'metal', h_('#3a3836'))
+K.quad('glass', [(-.1, -.03, z0), (x0, -.03, z0), (x0, -.03, z1), (-.1, -.03, z1)], 'glass', (1, 1, 1)); K.box('near', (-.17, .05, 1.35), (.03, .04, .24), 'metal', h_('#3a3836'))
 for i in range(7): x = x1 - .06 - i * .055; K.quad('near', [(x, -.16 - .05 * (i % 2), z0 + .05), (x - .055, -.16 - .05 * ((i + 1) % 2), z0 + .05), (x - .055, -.16 - .05 * ((i + 1) % 2), z1 - .04), (x, -.16 - .05 * (i % 2), z1 - .04)], 'canvas', h_('#c9874e'), 1, (1, 3))
 for i in range(6): x = x0 + .36 - i * .055; K.quad('near', [(x, -.16 - .05 * (i % 2), z0 + .05), (x - .055, -.16 - .05 * ((i + 1) % 2), z0 + .05), (x - .055, -.16 - .05 * ((i + 1) % 2), z1 - .04), (x, -.16 - .05 * (i % 2), z1 - .04)], 'canvas', h_('#c9874e'), 1, (1, 3))
 # kitchen door: she has left it on the latch. glass above, a panel below, a mat, the porch light and its moths
@@ -78,7 +78,7 @@ room(-6.3, 1.75, -5.0, .30, 2.70, 'plaster', h_('#d8b98a'), 'shag', h_('#b8683a'
 room(1.9, 6.35, -4.2, .30, 2.70, 'wallpaper', h_('#f2cf7a'), 'slabs', h_('#e8dcc0'), inner=(KD, KW), sc=1.6)
 room(-5.9, -1.9, -3.6, 3.0, 5.35, 'plaster', h_('#c79ac0'), 'shag', h_('#6f8fb8'), inner=(JW,)); room(-.8, .6, -1.5, 3.0, 5.35, 'plaster', h_('#9cc8bc'), 'slabs', TRIM, inner=(BW,)); room(2.2, 5.6, -2.5, 3.0, 5.35, 'plaster', h_('#7d86a0'), 'shag', h_('#8a8078'), inner=(PW,))
 # living room: Dad, the couch with its back to us, and the ball game
-SOF = h_('#b08040'); K.box('near', (-.35, -2.25, .62), (2.1, .24, .62), 'plaid', SOF, sc=2.2); K.box('near', (-.35, -2.7, .50), (2.1, .8, .36), 'plaid', SOF, sc=2.2); [K.box('near', (-.35 + s * 1.1, -2.62, .58), (.22, .95, .54), 'plaid', SOF * .9, sc=2.2) for s in (1, -1)]
+SOF = h_('#b08040'); K.box('near', (-.35, -2.25, .705), (2.1, .24, .79), 'plaid', SOF, sc=2.2); K.box('near', (-.35, -2.64, .50), (2.1, .68, .36), 'plaid', SOF, sc=2.2); [K.box('near', (-.35 + s * 1.1, -2.5625, .58), (.22, .835, .54), 'plaid', SOF * .9, sc=2.2) for s in (1, -1)]
 tv = A([-.35, -4.55, .30]); K.box('near', tv + [0, 0, .42], (1.25, .55, .84), 'wood', h_('#7a4a2a')); K.box('near', tv + [-.12, .285, .46], (.86, .03, .66), 'plaster', h_('#2a2624')); K.quad('tv', [tv + [.26, .305, .19], tv + [-.50, .305, .19], tv + [-.50, .305, .73], tv + [.26, .305, .73]], 'tv', (1, 1, 1))
 for z in (.62, .50): K.add('near', turned(tv + [.46, .28, z], (0, 1, 0), [(0, .045), (.03, .04), (.03, 0)], 10, [STEEL] * 3), 'metal')
 for s in (1, -1): K.tube('near', [tv + [0, -.05, .86], tv + [s * .32, -.05, 1.45]], .006, 'metal', STEEL, 5)
@@ -368,5 +368,6 @@ if LOOK:
     sys.exit()
 for n in ('near', 'far', 'street'): unwrap(OB[n]); log('unwrapped', n)
 bpy.ops.wm.save_as_mainfile(filepath='/tmp/yard.blend')
-import pickle; json.dump([dict(p=[float(x) for x in p], e=e, c=[float(x) for x in c]) for p, e, c, r in K.lamps], open(ASSETS + '/lamps.json', 'w')); pickle.dump(dict(cards=[(p, s, c, n) for p, s, c, n, g in K.cards], anchor=K.anchor, piv=PIV), open('/tmp/yard.pkl', 'wb'))
+# k: how much of it falls on people. the bug zapper must not dye anybody's hair
+import pickle; json.dump([dict(p=[float(x) for x in p], e=e, c=[float(x) for x in c], **({'k': .28} if c[2] == 1 and e == 20 else {})) for p, e, c, r in K.lamps], open(ASSETS + '/lamps.json', 'w')); pickle.dump(dict(cards=[(p, s, c, n) for p, s, c, n, g in K.cards], anchor=K.anchor, piv=PIV), open('/tmp/yard.pkl', 'wb'))
 log('saved for baking'); [print(n, float(np.prod([1]))) for n in ()]

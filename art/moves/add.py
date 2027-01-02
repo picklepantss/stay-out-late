@@ -1,4 +1,5 @@
 """add.py [out.bin] : puts more recordings into game/assets/moves.bin without making the rest again. more.py says which, and what they are called.
+add.py out.bin t_home:up=dad_up ... : the same for whole movements that have been fitted to a place (takes.py)
 what is there already stays exactly as it is, bit for bit; a clip with the same name is replaced"""
 import os, sys, json, zlib, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import pack
@@ -32,5 +33,15 @@ def without(P, names):
             for c in P.kg.values(): c[0] = sh(c[0])
     for n in names: P.c.pop(n)        # (beats in t stay where they are: a few hundred bytes)
     P.nb, P.nf = sum(a.size for a in P.b), sum(a.size for a in P.f); return P
-if __name__ == '__main__':
+def drop(P, names):
+    """the same for whole movements"""
+    cut = sorted(x for n in names if n in P.k for x in [P.k[n][0], *P.k[n][3:5]] if x is not None); at, keep, mv = 0, [], []
+    for a in P.b: (mv.append((at, a.size)) if at in cut else keep.append(a)); at += a.size
+    P.b[:] = keep; sh = lambda x: x - sum(s for p, s in mv if p < x); [P.k.pop(n, None) for n in names]
+    for c in [*P.c.values(), *P.w.values()]: c[0] = sh(c[0])
+    for c in P.k.values(): c[0], c[3:] = sh(c[0]), [x if x is None else sh(x) for x in c[3:]]
+    P.nb = sum(a.size for a in P.b); return P
+if __name__ == '__main__' and len(sys.argv) > 2:
+    import takes; L = sys.argv[2:]; V = [takes.made(*takes.split(s)[:2]) for s in L]; P = drop(old(), [takes.split(s)[2] for s in L]); [P.take(takes.split(s)[2], *v[0], it=v[1]) for s, v in zip(L, V)]; P.write(sys.argv[1]); takes.jumps(L, V)
+elif __name__ == '__main__':
     import more; P = old(); more.fill(without(P, more.names())); P.write(sys.argv[1] if len(sys.argv) > 1 else pack.OUT)

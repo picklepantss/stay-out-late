@@ -6,7 +6,8 @@ ALL = '''t_mask:hold=josie_mask t_mask:give=josie_give t_mask:take=tess_mask t_m
 t_stone:gather=josie_gather t_stone:throw=josie_throw
 t_yard:gate=josie_gate t_yard:call=josie_call t_yard:talk=josie_talk t_yard:away=josie_away
 t_swing:sit=josie_sit t_swing:swing=josie_swing t_swing:up=josie_up
-t_dell:sit=zach_sit t_dell:down=zach_down t_dell:wave=tess_wave t_dell:lock=dell_lock t_dell:turn=dell_turn t_dell:knock=dell_knock t_dell:cells=dell_cells t_dell:offer=dell_offer t_dell:gives=dell_gives t_dell:takes=josie_takes'''.split()
+t_dell:sit=zach_sit t_dell:down=zach_down t_dell:wave=tess_wave t_dell:lock=dell_lock t_dell:turn=dell_turn t_dell:knock=dell_knock t_dell:cells=dell_cells t_dell:offer=dell_offer t_dell:gives=dell_gives t_dell:takes=josie_takes
+t_home:sit=dad_sit t_home:up=dad_up t_home:down=dad_down'''.split()
 def made(m, f):
     import rig; k = hashlib.md5(b''.join(open(os.path.join(HERE, x + '.py'), 'rb').read() for x in ('cut', 'fit', 'rig', m)) + f.encode()).hexdigest()[:16]; p = os.path.join(rig.NP, f'fit_{m}_{f}.pkl')
     if os.path.exists(p):
@@ -21,7 +22,7 @@ def jumps(L, V):
     """does anything jump from one frame to the next in what was fitted? (landings and knocks do)"""
     import numpy as np, rig as RG
     for s, (w, prop, T) in zip(L, V):
-        q, g, go, fps = w; a = split(s)[2]; R = RG.rig(next(x for x in ('tess', 'josie', 'zach', 'dell') if a.startswith(x))); P = R.fk(RG.acc(q), np.asarray(go)); e = np.linalg.norm(P[2:] - 2 * P[1:-1] + P[:-2], axis=-1)
+        q, g, go, fps = w; a = split(s)[2]; R = RG.rig(next(x for x in ('tess', 'josie', 'zach', 'dell', 'dad') if a.startswith(x))); P = R.fk(RG.acc(q), np.asarray(go)); e = np.linalg.norm(P[2:] - 2 * P[1:-1] + P[:-2], axis=-1)
         o = [(round((i + 1) / fps, 2), n, round(e[i, RG.IX[n]] * 100, 1)) for n in ('head', 'chest', 'hips', 'handL', 'handR', 'farmL', 'farmR', 'footL', 'footR') for i in np.where(e[:, RG.IX[n]] > .055 * 30 / fps)[0]]; print(f'{a:13s} {T:5.2f} s ', '  '.join(f'{t} s {n} {x} cm' for t, n, x in sorted(o)[:6]) or 'smooth')
 def main():
     L = sys.argv[2:] or ALL; V = every(L); import pack, choice; P = pack.Pack(); [P.take(split(s)[2], *v[0], it=v[1]) for s, v in zip(L, V)]

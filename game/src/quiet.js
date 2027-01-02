@@ -9,11 +9,7 @@ export const LEAN = [.75, 3.50, Math.PI / 2, .18];        // where she left her 
 export function makeQuiet(G) {
   const { P, J, ui, I, S, scene } = G, st = G.st, w = G.wheel, T = G.things, over = G.over, wait = G.wait, yard = () => G.W.level.name === 'yard';
   // ---- the game on TV. every now and then the crowd goes wild, and then nobody in that room hears anything else
-  const C = { next: 7, on: 0, k: 0, n: 0 }; G.crowd = 0; const roar = (T = rnd(4.0, 5.0)) => { C.on = T; C.next = T + rnd(8.5, 13); C.n++; S.roar(T); };
-  // ---- Dad. he has the couch to himself
-  const COUCH = [-.72, -2.72, .30, 0], SEES = { tv: V(-.47, .76, 4.25), door: V(.10, 1.45, -.9) }; let man = null;
-  G.atHome = () => { man = G.dad; if (!man) return; man.root.visible = true; man.mood = 'rest'; man.gy = .30; man.st.look = SEES.tv; G.stay(man, 'm_seat1', COUCH, { home: true, ease: 0 }); };
-  G.leaveHome = () => { const d = G.dad; if (!d) return; d.root.visible = false; d.root.removeFromParent(); const i = G.cast.indexOf(d); if (i >= 0) G.cast.splice(i, 1); G.dad = man = null; };
+  const C = { next: 7, on: 0, k: 0, n: 0 }; G.crowd = 0; const roar = (T = rnd(4.0, 5.0)) => { C.on = T; C.lead = 1.1; C.next = T + 1.1 + rnd(8.5, 13); C.n++; S.roar(T, 1.1); };        // first the organ, then the crowd
   // ---- what he hears
   const N = { on: false, k: 0, up: 0, calm: 0, still: 0, t: 0, n: 0 }; G.ears = N; const near = () => ss(9.2, 2.4, Math.hypot(P.pos.x - DOOR[0], P.pos.y - DOOR[1])), noise = (k, v = 0) => { if (N.on && N.up < 3) N.k += k * near() * (1 - .95 * ss(.1, .6, G.crowd)) * (N.up ? 1.25 : 1); };
   const tv = k => { S.tvk = k; G.dadTurn = k < 1 ? 1 : 0; };
@@ -25,7 +21,7 @@ export function makeQuiet(G) {
   }
   const say = (...a) => G.say(...a);
   G.tasks.add(dt => {
-    if (!yard()) return; C.next -= dt; if (C.next < 0 && !C.hold && N.up < 2) roar(); C.on -= dt; C.k = damp(C.k, C.on > 0 ? 1 : 0, C.on > 0 ? 4.5 : 1.5, dt); G.crowd = C.k; S.crowd = C.k; if (!N.on) return;
+    if (!yard()) return; C.next -= dt; if (C.next < 0 && !C.hold && N.up < 2) roar(); if (C.lead > 0) C.lead -= dt; else C.on -= dt; const loud = C.on > 0 && !(C.lead > 0); C.k = damp(C.k, loud ? 1 : 0, loud ? 4.5 : 1.5, dt); G.crowd = C.k; S.crowd = C.k; if (!N.on) return;
     N.k = Math.max(0, N.k - (N.up ? .12 : .17) * dt); if (N.up === 0 && N.k > .55) { N.up = 1; N.calm = N.t = 0; N.k = Math.min(N.k, .75); J.mood = 'wary'; tv(.25); ui.cap?.('the TV goes quiet'); } else if (N.up === 1) { N.t += dt; N.calm = N.k < .32 ? N.calm + dt : 0; if (N.calm > 1.6) relax(); else if (N.k > 1 && N.t > 1.3) { if (N.n) { N.up = 3; caught(); } else calls(); } }
     else if (N.up === 2) { N.t += dt; if (Math.abs(w.v) > .12) { N.still = 0; if (N.t > 1.5) { N.moved = (N.moved || 0) + dt; if (N.moved > .30) { N.up = 3; caught(); } } } else { N.moved = 0; N.still += dt; } }
   });
@@ -33,10 +29,12 @@ export function makeQuiet(G) {
   // ---- the bicycle by itself, standing there
   const here = (x, y, yaw, lean) => { G.bike.root.visible = true; G.bike.park(x, y, yaw, lean); }; G.leanBike = () => here(...LEAN);
   async function kick() { const r = G.bike.root, l = w.lean, s0 = w.steer; P.locked = true; w.v = w.va = 0; await over(.55, u => { w.tip = -.115 * ss(0, 1, u); }); S.stand(); w.hands = { L: w.hands.L }; await over(.15); const [x, y, a] = [w.x, w.y, w.yaw]; w.drop(); G.bike.park(x, y, a, -.16); G.bike.pose(w.roll, w.crank, s0); w.tip = 0; await over(.35); }
+  // the camera comes round by itself, unless somebody else wants to look somewhere
+  const turn = (to, T) => { let t = 0; const a = P.cy, d = wrap(to - a), h = dt => { if (!w.on || Math.hypot(I.look.x, I.look.y) > 2 || (t += dt) > T) return G.tasks.delete(h); P.cy = a + d * ss(0, 1, t / T); P.cyv = 0; }; G.tasks.add(h); }, film = on => document.body.classList.toggle('film', on), shot = n => { G.cine = n; G.cineT = 0; };
   // ---- she takes it
   const only = o => { for (const k in G.things) ui.untag(k); G.things = o; };
   G.quiet = async () => {
-    P.locked = true; G.busy++; ui.note(''); P.st.look = V(1.0, .9, -3.5); const first = (async () => { await over(.5); await G.lines([['', 'Okay. Quietly.', 'smile']], { keep: 1 }); })(); await w.take(); await first; G.busy--; st.step = 'wheel'; hold(); P.locked = false; N.on = true; C.on = 0; C.next = 5.2; ui.note('Out through the side gate. He can hear that wheel tick.'); S.music(.10, false);
+    P.locked = true; G.busy++; ui.note(''); P.st.look = V(1.0, .9, -3.5); const first = (async () => { await over(.5); await G.lines([['', 'Okay. Quietly.', 'smile']], { keep: 1 }); })(); await w.take(); await first; G.busy--; st.step = 'wheel'; hold(); P.locked = false; turn(-Math.PI / 2 - .15, 1.5); N.on = true; C.on = 0; C.next = 5.2; ui.note('Out through the side gate. He can hear that wheel tick.'); S.music(.10, false);
     // the first time the crowd goes wild she notices
     const n = C.n, h = () => { if (!N.on || st.step !== 'wheel') G.tasks.delete(h); else if (C.n > n && C.k > .5 && !N.up && !G.busy) { G.tasks.delete(h); const d = say('', "When they cheer, he can't hear a thing."); wait(Math.max(2.2, d + .4)).then(() => ui.hush()); } }; G.tasks.add(h);
   };
@@ -61,13 +59,15 @@ export function makeQuiet(G) {
   // she walks along a curve. at: where she is and which way she looks, u of the way
   const walk = (T, at) => over(T, (u, dt) => { const [x, y, yaw] = at(u), vx = (x - P.pos.x) / Math.max(dt, 1e-4), vy = (y - P.pos.y) / Math.max(dt, 1e-4), v = Math.hypot(vx, vy), yr = wrap(yaw - P.yaw) / Math.max(dt, 1e-4); P.pos.x = x; P.pos.y = y; P.yaw = yaw; P.yr = yr; P.v = damp(P.v, v, 14, dt); P.y = damp(P.y, ground(x, -y), 14, dt); Object.assign(P.st, { speed: P.v, to: u < .86 ? Math.max(.2, v) : 0, yawRate: yr, accel: 0, rem: u < .86 ? 0 : .2 * P.v }); if (P.v > .15) { const a = Math.floor(J.prev * 2 + .02), b = Math.floor(J.phase * 2 + .02); if (a !== b) P.onstep?.(P.v, false); } P.body(dt); });
   async function close() {
-    G.busy++; P.locked = true; const had = w.on; if (had) { P.st.look = null; await kick(); } const A = -OPEN, stand = a => [GX + Math.cos(a) * .92 - Math.sin(a) * .46, GY - Math.sin(a) * .92 - Math.cos(a) * .46, Math.PI - a];
+    G.busy++; P.locked = true; const had = w.on; film(true); shot('gateW'); if (had) { P.st.look = null; await kick(); } const A = -OPEN, stand = a => [GX + Math.cos(a) * .92 - Math.sin(a) * .46, GY - Math.sin(a) * .92 - Math.cos(a) * .46, Math.PI - a];
     G.spill(-8.2, -4.6, 2.2, .55, [.80, .88, 1]); P.st.look = end(1, 0, 1.2); { const [x, y, yaw] = stand(A); await new Promise(ok => { P.auto = { x, y, t: 5, done: ok }; }); P.want = yaw; } await over(.75);
     // both hands on it, and round with it until it clicks
-    const hand = n => on(n, () => end(n === 'L' ? .80 : 1.05, .035, n === 'L' ? 1.16 : 1.10), [n === 'L' ? .12 : -.12, .92, .30], [0, -.25, 1], { len: .10, grip: .25, k: 3.4 }); const touch = () => { P.st.hands = { L: hand('L'), R: hand('R') }; }; G.tasks.add(touch); await over(.62); S.creak(1, .5); let c = 0; G.sim = () => { }; let a0 = A; J.mood = 'focus'; G.swingCam?.(P.yaw + 1.2);
+    const hand = n => on(n, () => end(n === 'L' ? .80 : 1.05, .035, n === 'L' ? 1.16 : 1.10), [n === 'L' ? .12 : -.12, .92, .30], [0, -.25, 1], { len: .10, grip: .25, k: 3.4 }); const touch = () => { P.st.hands = { L: hand('L'), R: hand('R') }; }; G.tasks.add(touch); await over(.62); S.creak(1, .5); let c = 0; G.sim = () => { }; let a0 = A; J.mood = 'focus';
     await walk(2.9, u => { const e = ss(0, 1, u) * .55 + u * .45, a = A * (1 - e); G.gate = leaf().rotation.y = -a; if (Math.abs(a - a0) > .45) { a0 = a; S.creak(c++ % 2 ? 1 : -1, .30); } return stand(a); }); G.sim = null; P.v = 0; gate.open = false; G.gate = 0; S.latch(); st.shut = true; J.mood = 'soft'; await over(.5);
     // and for a moment she leaves her hands where they are
-    if (!st.asked && !st.night) { st.night = 1; G.cine = 'night'; G.cineT = 0; document.body.classList.add('film'); G.spill(-7.9, -1.5, 1.9, .42, [1, .86, .66]); P.st.look = V(-7.0, 1.55, .2); await over(1.0); await G.lines([['', 'Night, Dad.', 'wistful']], { keep: 1 }); await over(.7); document.body.classList.remove('film'); G.cine = null; P.cy = P.yaw - 2.6; P.camera(.1, true); } await over(.45); G.tasks.delete(touch); P.st.hands = null; P.st.look = null; J.mood = 'rest'; G.spill(0, 50, 0, 0); await over(.35); ui.remember('You closed the gate.'); if (had) { await w.take(); w.hands = { L: 1, R: 1 }; } outside(); P.locked = false; G.busy--;
+    if (!st.asked && !st.night) { st.night = 1; shot('night'); G.spill(-7.9, -1.5, 1.9, .42, [1, .86, .66]); P.st.look = V(-7.0, 1.55, .2); await over(1.0); await G.lines([['', 'Night, Dad.', 'wistful']], { keep: 1 }); await over(.7); } else await over(.45);
+    // and back to her bicycle
+    shot('gateB'); G.spill(-8.0, -5.3, 2.2, .40, [.80, .88, 1]); await over(.30); G.tasks.delete(touch); P.st.hands = null; P.st.look = null; J.mood = 'soft'; await over(.45); ui.remember('You closed the gate.'); if (had) { await w.take(); w.hands = { L: 1, R: 1 }; } J.mood = 'rest'; G.spill(0, 50, 0, 0); film(false); G.cine = null; P.cy = w.yaw; P.cp = .06; P.camera(.1, true); outside(); P.locked = false; G.busy--;
   }
   // ---- and off. seen from inside the yard, over the gate, the way she left it
   async function ride() { G.busy++; P.locked = true; only({}); ui.note(''); G.fade = 0; await over(.5); w.drop(); await G.rideOff(); G.busy--; }
@@ -82,9 +82,10 @@ export function makeQuiet(G) {
     };
     P.y = ground(-10.45, 5.7); G.cine = 'away'; G.cineT = 0; document.body.classList.add('film'); G.fade = 1; S.music(.24, false); await over(6.4); G.fade = 0; S.music(.10, false); await over(1.1); G.sim = null; S.wheel = 0; P.st.ride = null; P.st.busy = false; document.body.classList.remove('film'); G.toBirch({ part: 'ride' });
   };
-  Object.assign(G.views, { night: (t, dt, port) => { const u = ss(0, 4, t); G.cam.position.set(-8.05 - .04 * u, 1.56, 1.42 + .10 * u); G.cam.lookAt(-8.52, 1.50, 3.05); return port ? 42 : 31; }, away: (t, dt, port) => { const u = ss(0, 7, t); G.cam.position.set(-7.25, mix(1.66, 1.78, u), -1.7 - .25 * u); G.cam.lookAt(mix(-9.3, -10.0, u), .95, 11); return port ? 46 : 36; } });
-  G.atDoor ||= async () => { await G.lines([['Dad', 'Jo? What are you doing out here?', 'curious']], { keep: 1 }); };
+  Object.assign(G.views, {
+    gateW: (t, dt, port) => { const u = ss(0, 10, t); G.cam.position.set(-8.02 - .12 * u, 1.60, .62 + .18 * u); G.cam.lookAt(-9.00 + .28 * u, 1.10, 3.55); return port ? 56 : 41; }, gateB: (t, dt, port) => { const u = ss(0, 6, t); G.cam.position.set(-7.35, 1.50 + .05 * u, 5.95); G.cam.lookAt(-8.78, 1.10, 3.85); return port ? 56 : 42; },
+    night: (t, dt, port) => { const u = ss(0, 4, t); G.cam.position.set(-8.05 - .04 * u, 1.56, 1.42 + .10 * u); G.cam.lookAt(-8.52, 1.50, 3.05); return port ? 42 : 31; }, away: (t, dt, port) => { const u = ss(0, 7, t); G.cam.position.set(-7.25, mix(1.66, 1.78, u), -1.7 - .25 * u); G.cam.lookAt(mix(-9.3, -10.0, u), .95, 11); return port ? 46 : 36; } });
   // ---- he heard her. he gets up and comes to the door, and she has to say something
-  async function caught() { G.busy++; P.locked = true; ui.hush(); S.hushed = false; w.v *= .5; st.saw = true; st.asked = true; await G.atDoor(); N.on = false; N.up = 0; tv(1); P.locked = false; G.busy--; }
+  async function caught() { G.busy++; P.locked = true; ui.hush(); S.hushed = false; w.v *= .5; st.saw = true; st.asked = true; await G.atDoor(tv); N.on = false; N.up = 0; tv(1); P.locked = false; G.busy--; ui.note('He said to get the gate.'); }
   return G;
 }

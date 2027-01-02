@@ -1,5 +1,5 @@
 """cut.py: puts pieces of recordings one after the other: when, where, which way, and softly from one into the next"""
-import numpy as np, functools; from scipy.interpolate import PchipInterpolator as PC; from scipy.ndimage import gaussian_filter1d; import rig as RG; from rig import *; from fit import Fit, log, exp
+import os, numpy as np, functools; from scipy.interpolate import PchipInterpolator as PC; from scipy.ndimage import gaussian_filter1d; import rig as RG; from rig import *; from fit import Fit, log, exp
 ss = lambda x: (lambda x: x * x * x * (x * (x * 6 - 15) + 10))(np.clip(x, 0, 1)); HZ = 60
 def keys(K, t):
     """a smooth line through [(t, value...)], that never swings past a value"""
@@ -52,7 +52,7 @@ def straight(R, S, old, new, k, q, bow=.10):
     D2 = qm(fromto(e - s, E_ - s), D2); D3 = qm(fromto(w - e, to - E_), D3); q[1] = qm(inv(D1), D2); q[2] = qm(inv(D2), D3); return q
 def own(who):
     """forearms and hands, and what they must not go into: body, hips and thighs, as thick as they are in the clothes this one wears (measured on the skin: skin.py)"""
-    w, r = dict(josie=(.045, .112), tess=(.045, .102), zach=(.05, .112), dell=(.06, .125))[who]
+    w, r = dict(josie=(.045, .112), tess=(.045, .102), zach=(.05, .112), dell=(.06, .125), dad=(.064, .135))[who]
     return [(b + S, o, k) for S in 'LR' for b, o, k in (('farm', (0, 0, 0), .035), ('farm', (0, -.07, 0), .035), ('farm', (0, -.14, 0), .032), ('farm', (0, -.20, 0), .028), ('hand', (0, -.03, 0), .022), ('hand', (0, -.09, 0), .022))], \
         [(b, (k * w, y, z), r * q) for k in (-1, 1) for b, y, z, q in (('hips', .0, 0, 1), ('hips', .09, 0, 1), ('spine', .05, 0, 1), ('mid', .04, 0, 1), ('mid', .12, 0, .95), ('chest', .08, 0, .9))] + [('thigh' + S, (0, y, 0), k) for S in 'LR' for y, k in ((-.06, .08), (-.16, .075), (-.26, .07))]
 class Reel:

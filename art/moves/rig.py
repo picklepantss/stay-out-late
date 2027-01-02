@@ -32,7 +32,7 @@ class Rig:
             o = J['nodes'][i]; m = np.eye(4); m[:3, :3] = q2m(np.array(o.get('rotation', [0, 0, 0, 1.]))) * np.array(o.get('scale', [1, 1, 1])); m[:3, 3] = o.get('translation', [0, 0, 0]); m = A @ m; nm = o.get('name', str(i)); W[nm] = m[:3, 3]; Q[nm] = m[:3, :3]
             for c in o.get('children', []): go(c, m)
         for i in J['scenes'][0]['nodes']: go(i, np.eye(4))
-        s.who = who; s.W = W; s.Q = Q; s.P0 = np.array([W[n] for n in BODY]); s.off = np.array([s.P0[i] - (s.P0[UP[i]] if UP[i] >= 0 else 0) for i in range(NB)]); s.H = s.P0[0, 1]; L = lambda a, b: np.linalg.norm(W[a] - W[b]); s.leg = L('thighL', 'shinL') + L('shinL', 'footL'); s.arm = L('uarmL', 'farmL') + L('farmL', 'handL'); s.sex = 'm' if who in ('zach', 'dell') else 'f'
+        s.who = who; s.W = W; s.Q = Q; s.P0 = np.array([W[n] for n in BODY]); s.off = np.array([s.P0[i] - (s.P0[UP[i]] if UP[i] >= 0 else 0) for i in range(NB)]); s.H = s.P0[0, 1]; L = lambda a, b: np.linalg.norm(W[a] - W[b]); s.leg = L('thighL', 'shinL') + L('shinL', 'footL'); s.arm = L('uarmL', 'farmL') + L('farmL', 'handL'); s.sex = 'm' if who in ('zach', 'dell', 'dad') else 'f'
         s.fist = {}; s.mid1 = {S: W['middle1' + S] - W['hand' + S] for S in 'LR'}; s.tip = {S: W['middle3' + S] - W['hand' + S] for S in 'LR'}
         for S, k in (('L', 1), ('R', -1)): kk = un(W['pinky1' + S] - W['index1' + S]); fd = un(W['middle2' + S] - W['middle1' + S]); palm = un(np.cross(kk, fd) * k); s.fist[S] = W['middle1' + S] - W['hand' + S] + palm * .026 + fd * .012
     def fk(s, D, hip):
