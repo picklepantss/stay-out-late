@@ -43,10 +43,64 @@ def hairdo(who, X, T, UV, kind, hv):
     if who == 'paige': tease(X, T, kind, hv, top=.026, side=.030, back=.016, hang=.030, soft=.060)
     if who == 'wren': tease(X, T, kind, hv, top=.036, side=.026, back=.024, hang=.022, mess=.045, soft=.050)
     if who == 'amy': tease(X, T, kind, hv, top=.010, side=.012, back=.006, mess=.006)
-    if who == 'luke': tease(X, T, kind, hv, top=.016, side=.004, back=.006, mess=.004)
-    if who == 'troy': flat(X, T, kind, hv)
-    if who == 'mitch': f = long_behind(X, T, kind, hv); tease(X, T, kind, hv, top=.022, side=-.004, back=.004, mess=.004, soft=.035); return f
+    if who == 'mitch': tease(X, T, kind, hv, top=.006, side=.002, back=.004, soft=.035)
     if who == 'fitz': press(X, T, kind, hv, *plane(BAND), SKULL)
+# ---- hair that is drawn for somebody (hair.py): which locks, how high the strip is below the sheet of loose hair (1: there is nothing else on it), a number
+LOCK = {'troy': (('bristle',) * 4 + ('fuzz', 'fuzz', 'spike', 'spike'), 0, 11), 'dex': (('fuzz',) * 8, 0, 12), 'mitch': (('spike', 'spike', 'spike', 'feather', 'feather', 'wave', 'wave', 'wisp'), 0, 13), 'kim': (('curl', 'curl', 'curl', 'wave', 'feather', 'feather', 'feather', 'wisp'), .5, 14), 'paige': (('feather', 'feather', 'feather', 'feather', 'soft', 'soft', 'soft', 'wisp'), .5, 15), 'ray': (('feather', 'feather', 'feather', 'soft', 'soft', 'wave', 'spike', 'wisp'), 0, 17), 'gus': (('curl', 'curl', 'curl', 'curl', 'wave', 'wave', 'curl', 'wisp'), 0, 18), 'luke': (('feather', 'feather', 'soft', 'soft', 'spike', 'wave', 'wisp', 'wisp'), 0, 19), 'tess': (('feather', 'feather', 'soft', 'soft', 'wisp', 'wisp', 'wisp', 'spike'), .25, 16)}
+TIE, BALD = {}, ('mitch', 'ray', 'gus', 'luke')      # whose loose hair is all drawn here
+def tail(who, X, T, kind):
+    """a ponytail goes up: it is tied higher, stands off the head, and falls from there. X is changed in place"""
+    if who not in ('tess', 'kim'): return
+    q = np.unique(T[kind >= 4]); P = X[q]; up, soft, fat, long, push = dict(tess=(26, .12, 1.30, .95, -.006), kim=(16, .16, 1.15, 1.25, .016))[who]; hi = P[P[:, 2] > P[:, 2].max() - (.030 if who == 'tess' else .055)]; tie = np.array([0, hi[:, 1].min() + .010, hi[:, 2].mean()]); c = np.array([0, .018, .080]); rot = lambda v, a: np.stack([v[..., 0], v[..., 1] * np.cos(a) - v[..., 2] * np.sin(a), v[..., 1] * np.sin(a) + v[..., 2] * np.cos(a)], -1); a = math.radians(up); u = unit_(rot(tie - c, a)); new = c + u * (np.linalg.norm(tie - c) + push); v = P - tie; d = np.linalg.norm(v, axis=1); v = rot(v, a * (1 - ss(0, soft, d))); v[:, 0] *= 1 + (fat - 1) * ss(0, .05, d); v[:, 2] = np.where(v[:, 2] < 0, v[:, 2] * long, v[:, 2]); X[q] = new + v; TIE[who] = (new + u * (.012 if who == 'tess' else -.012), u); print('tie', tie.round(3), '->', new.round(3))
+unit_ = lambda v: v / np.linalg.norm(v)
+def mop(s, rng, pt, rows, end, L, h, w, cols, n0=20, m=6, curl=None, whirl=(0, 84), lean=0., fall=None, roll=.3, sw=None):
+    """a whole head of hair, from the crown down, row over row. end(az): where it is cut off; h(az, el): how far off the head it lies; whirl: where the crown is"""
+    R = lambda a, b: a + (b - a) * rng.random()
+    for el in rows:      # from below to the top: what is higher lies over it
+        n = max(5, round(n0 * math.cos(math.radians(el)) ** .8))
+        for i in range(n):
+            az = -180 + 360 * (i + R(.15, .85)) / n; e_ = end(az)
+            if el < e_ + 7: continue
+            q = L * R(.85, 1.15); e1 = max(el - q, e_ + R(-3, 3)); last = e1 <= e_ + 5; az1 = az + lean * (el - e1) / 30 + R(-5, 5); H = lambda e: h(az, e) * R(.85, 1.2); k = R(.84, 1.08); f = fall(az) * R(.8, 1.2) if fall and last else 0.
+            s.lay([(az, el, .002), (az + (az1 - az) * .3, el - (el - e1) * .30, H(el) * .9), (az + (az1 - az) * .7, el - (el - e1) * .70, H(e1)), (az1, e1, H(e1) * (.55 if not f else 1.))], w, int(rng.choice(cols)), pt, m=m + (3 if f > .03 else 0), tone=(.60 * k, k), flip=rng.random() < .5, roll=R(-roll, roll), curl=(curl[0], R(*curl[1]), R(0, 6)) if curl else (0, 0, 0), fall=f, out=(.18, .05), sw=sw if f > .03 else None)
+def more(who, X, T, UV, kind, hv):
+    """-> hair to add, or nothing. laid lock by lock: (az, el, height over the head), az 0 in front, 90 over her left ear; el 90 on top"""
+    if who not in LOCK: return None
+    import hair; s = hair.Scalp(X, T, kind); rng = np.random.default_rng(LOCK[who][2]); pt = LOCK[who][1]; pt = pt / (1 + pt) if pt else 1.; R = lambda a, b: a + (b - a) * rng.random(); dark = lambda: (lambda k: (.60 * k, k))(R(.84, 1.08))
+    if who == 'troy':      # an inch long, and a level was held to it
+        def cut(P, h): c = np.array([0, .000, .118]); v = P - c; H_ = np.array([.0800, .0950, .0985]); e_ = 8.; n = ((np.abs(v[:, 0]) / H_[0]) ** e_ + (np.abs(v[:, 1]) / H_[1]) ** e_ + (np.clip(v[:, 2], 0, 9) / H_[2]) ** e_) ** (1 / e_); e = c + v / np.maximum(n, 1e-6)[:, None]; e[:, 2] -= .08 * np.clip(e[:, 1] + .03, 0, 1); L = np.linalg.norm(v, axis=1); m = np.maximum(.0008, np.linalg.norm(e - c, axis=1) - L); k = ss(.35, .95, h) * ss(.118, .168, P[:, 2] - .30 * np.clip(P[:, 1] - .02, 0, .1)); return P + v / L[:, None] * (m * k + .0011 * rng.normal(size=len(P)) * k * .5)[:, None]
+        s.shell(X, T, UV, kind, hv, cut, .12, 2)
+    if who == 'dex': s.box(lambda a: .146 + .012 * (math.cos(a) < 0) * math.cos(a) ** 2, .229, pt, (0, 4), flare=.0, edge=.016, lean=-.03, fuzz=.0012, dome=.003, square=0, back=.06, bump=.0011, cap=(4, 8), times=2, tone=(1.15, 1.5))
+    if who == 'mitch':      # short and choppy in front, and the rest of it behind
+        for el, n, a0, a1, L, f_ in ((-16, 8, 128, 232, 8, .060), (2, 10, 118, 242, 24, .066), (18, 11, 112, 248, 38, .070), (34, 11, 112, 248, 50, .066), (50, 10, 110, 250, 60, .056), (66, 8, 112, 248, 70, .040)):
+            for i in range(n): az = a0 + (a1 - a0) * (i + R(.2, .8)) / n; e1 = max(el - L, -24 + R(-3, 3)); az2 = 180 + (az - 180) * .80; s.lay([(az, el, .002), ((az + az2) / 2, el * .6 + e1 * .4, .010 + R(0, .006)), (az2 + R(-4, 4), e1, .010 + R(0, .005))], .040, rng.integers(3, 7), pt, m=8, tone=dark(), sw=.7, flip=rng.random() < .5, roll=R(-.3, .3), fall=f_ * R(.8, 1.25), out=(.25, .10))
+        for el, n in ((36, 4), (26, 4)):
+            for sd in (1, -1):
+                for i in range(n): az = 62 + 17 * i + R(-4, 4); s.lay([(sd * az, el + 6, .001), (sd * (az + 14), el, .006), (sd * (az + 30), el - 10 + R(-3, 3), .006), (sd * (az + 42), el - 22, .004)], .034, rng.integers(3, 5), pt, m=5, tone=dark(), flip=sd > 0, roll=R(-.2, .2))
+        for el, n, a1, L, h in ((84, 9, 170, 26, .012), (74, 11, 130, 26, .015), (64, 12, 105, 25, .016), (55, 12, 86, 23, .015), (47, 12, 66, 19, .012)):
+            for i in range(n): az = -a1 + 2 * a1 * (i + R(.2, .8)) / n; q = L * R(.85, 1.2); s.lay([(az, el, .002), (az * .96, el - q * .30, h * R(.9, 1.5)), (az * .93 + R(-6, 6), el - q * .72, h * R(.9, 1.3)), (az * .90 + R(-9, 9), el - q, h * R(.35, .9))], .030, rng.integers(0, 5), pt, m=5, tone=dark(), flip=rng.random() < .5, roll=R(-.35, .35))
+    if who == 'kim':      # bangs, teased and sprayed; the rest high up in a ring of cloth, and all curls
+        for el, n, a1, h, e1 in ((74, 8, 62, .026, 33), (66, 10, 58, .030, 27), (58, 10, 54, .024, 22)):
+            for i in range(n): az = -a1 + 2 * a1 * (i + R(.25, .75)) / n; j = R(.85, 1.15); s.lay([(az * .8, el, .001), (az * .9, el - 9, h * .95 * j), (az, el - 22, h * 1.1 * j), (az * 1.06 + R(-4, 4), e1 + 9 + R(-2, 4), h * .72 * j), (az * 1.08 + R(-7, 7), e1 + R(-4, 7), h * R(.25, .6))], .036, rng.integers(4, 7), pt, m=7, tone=dark(), flip=rng.random() < .5, roll=R(-.25, .25))
+        t0, u = TIE[who]
+        for i in range(14): a = -70 + 140 * (i + R(.1, .9)) / 14; P = [t0 + np.array([.046 * math.sin(math.radians(a)), .052 + .020 * math.cos(math.radians(a)), -.020])]; d = np.array([.35 * math.sin(math.radians(a)), .30, -.7]); L = R(.11, .16); n = 7; P += [P[0] + unit_(d) * 0 + np.cumsum(np.repeat(unit_(np.array([.25 * math.sin(math.radians(a)), .12 - .05 * k, -1.]))[None], k + 1, 0), 0)[-1] * L / n for k in range(n)]; s.ribbon(P, .044, rng.integers(0, 4), pt, dark(), .75, i % 2 == 0, (.007, R(1.3, 2.0), R(0, 6)), .2, R(-.5, .5), t0 + np.array([0, .02, -.05]), R(-.8, .8), clear=.008)
+    if who == 'paige':      # in front of the band it goes up, over, and off to the sides; and long waves over what there is behind it
+        hr = hair.Scalp(X, T, kind, (0, 4))      # lies on the hair she has
+        for el, n, a0, h in ((16, 9, 96, .006), (36, 11, 92, .007), (54, 10, 98, .007)):
+            for i in range(n): az = a0 + (360 - 2 * a0) * (i + R(.15, .85)) / n; az = az if az < 180 else az - 360; hr.lay([(az, el, -.004), (az * .99, el - 14, h), (az * .97, el - 30, h * 1.5)], .078, rng.integers(4, 7), pt, m=10, tone=(.94, 1.03), sw=.75, flip=rng.random() < .5, fall=(.21 if el > 30 else .15) * R(.85, 1.2), out=(.07, .02), curl=(.006, R(.8, 1.3), R(0, 6)), roll=R(-.15, .15), arch=.10)
+        for k in ('X', 'UV', 'tone', 'sw', 'k', 'N'): getattr(s, k).extend(getattr(hr, k))
+        s.T += hr.T; s.n += hr.n
+        for el, n, a1, h, e1 in ((57, 10, 64, .027, 32), (52, 12, 62, .028, 27), (46, 12, 58, .022, 23)):
+            for i in range(n): az = -a1 + 2 * a1 * (i + R(.25, .75)) / n; j = R(.88, 1.12); o = np.sign(az) * (3 + 20 * ss(14, 60, abs(az))); k = 1 - .35 * ss(35, 62, abs(az)); s.lay([(az * .92, el, .001), (az * .96, el + 1, h * .62 * j * k), (az, el - 6, h * 1.0 * j * k), (az + o * .6, e1 + 9 + R(-2, 4), h * .95 * j * k), (az + o + R(-5, 5), e1 + R(-3, 7), h * R(.35, .8) * k)], .036, rng.integers(0, 4), pt, m=7, tone=dark(), flip=rng.random() < .5, roll=R(-.25, .25))
+    around = lambda az, front, side, back: float(np.interp(abs(az), [0, 38, 62, 88, 112, 140, 180], [front, front, (front + side) / 2, side, (side + back) / 2, back, back]))
+    if who == 'ray': mop(s, rng, pt, (2, 14, 26, 38, 50, 61, 72, 83), lambda a: around(a, 29, 6, -12), 36, lambda a, e: .006 + .007 * ss(-10, 45, e), .046, (0, 1, 2, 3, 4), n0=31, lean=6, roll=.18)      # a mop, last cut by his mother
+    if who == 'gus': mop(s, rng, pt, (0, 11, 22, 32, 42, 52, 62, 72, 82), lambda a: around(a, 36, 14, -10), 19, lambda a, e: .010 + .018 * ss(0, 60, e), .034, (0, 1, 2, 3, 6), n0=26, m=7, curl=(.0065, (1.0, 1.9)), roll=.7)      # curls that do what they like
+    if who == 'luke':      # it falls into his eyes, and over his collar
+        mop(s, rng, pt, (-4, 8, 20, 32, 44, 55, 66, 78), lambda a: around(a, 30, -14, -20), 34, lambda a, e: .006 + .008 * ss(-10, 50, e), .042, (0, 1, 2, 3, 2), n0=27, roll=.2, fall=lambda a: .035 * ss(70, 120, abs(a)), lean=3)
+        for i in range(15): az = -52 + 104 * (i + R(.2, .8)) / 15; o = (10 if az > -18 else -8) + R(-3, 3); e1 = 15 + 16 * math.exp(-((az + 18) / 13) ** 2) + R(-4, 5); s.lay([(az * .55 - 9, 70, .004), (az * .75 - 5, 56, .020), (az, 40, .019), (az + o * .6, (40 + e1) / 2, .014), (az + o, e1, R(.004, .010))], .034, rng.integers(0, 5), pt, m=8, tone=dark(), flip=rng.random() < .5, roll=R(-.3, .3))
+    if who == 'tess':      # what never stays in the band
+        for az, el, e1, h in ((-50, 42, -12, .006), (-43, 46, 10, .010), (48, 43, -6, .006), (40, 47, 16, .012), (54, 40, 8, .004)): s.lay([(az * .9, el, .001), (az * .95, el - 8, h), (az * 1.02, (el + e1) / 2, h * .8), (az * 1.06, e1, h * .8)], .015, rng.integers(2, 4), pt, m=7, tone=(.9, 1.05), flip=az > 0)
+    return s.all()
 # ---- what is worn on top
 def extras(who, add, obs, H, body, hexc):
     """add: how people.py puts a piece on somebody. obs: what there is already. body: the clothes (a Part), for things to lie on"""
@@ -69,6 +123,12 @@ def extras(who, add, obs, H, body, hexc):
     def worn(X): from tailor import BONES; return BONES, near(X)
     if who == 'paige':      # a wide band, and her hair stands up behind it
         t = tree(('skin', 'mane')); tl = -.52; c = H + [0, .036, .030]; a = np.radians(np.linspace(-104, 104, 45)); e = np.array([0, math.sin(tl), math.cos(tl)]); D = np.outer(np.sin(a), [1, 0, 0]) + np.outer(np.cos(a), e); r = g1(seen(t, c, D), 2.); P = c + D * (r + .0015 - .022 * ss(1.35, 1.80, np.abs(a)))[:, None]; w = np.interp(np.abs(a), [0, 1.2, 1.95], [.0200, .0170, .0080]); put('band', tube(P, np.c_[w, np.full(len(w), .0055)], 10, hexc('#c98592'), (5, 5), ex=np.array([0, math.cos(tl), -math.sin(tl)])))
+    if who in TIE:      # a ring of gathered cloth
+        c, d = TIE[who]; c = H + c; e1 = np.array([1., 0, 0]); e2 = np.cross(d, e1); r, t, k, col = dict(tess=(.0215, .0120, 9, '#9c4a35'), kim=(.0290, .0150, 9, '#d9b84a'))[who]; na, nb = 54, 9; V, F_, U_, K_ = [], [], [], []
+        for i in range(na):
+            a = i / na * TAU; q = .5 + .5 * math.sin(a * k + .7 * math.sin(a * 3)); rr = t * (.80 + .42 * q); o = e1 * math.cos(a) + e2 * math.sin(a)
+            for j in range(nb): b = j / nb * TAU; V.append(c + o * (r + t * .55 + rr * math.cos(b)) + d * (rr * .95 * math.sin(b) + .0022 * math.sin(a * k * 2 + 1))); K_.append(hexc(col) * (.62 + .46 * q))
+        idx = lambda i, j: (i % na) * nb + j % nb; F_ = [(idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)) for i in range(na) for j in range(nb)]; U_ = np.array([[(i * .25, j * .2), ((i + 1) * .25, j * .2), ((i + 1) * .25, (j + 1) * .2), (i * .25, (j + 1) * .2)] for i in range(na) for j in range(nb)]); put('band', (np.array(V), np.array(F_), U_, np.array(K_)))
     if who == 'fitz':      # a faded red bandana, tied behind his left ear
         c, n = plane(BAND); a = np.linspace(-math.pi, math.pi, 61)[:-1]; D = ring(BAND, a); t = tree(('skin',)); r = seen(t, H + c, D); r = np.minimum(np.where(np.abs(a) < 1.0, r, SKULL(a) + .006), SKULL(a) + .012); r = g1(r, 1.6, mode='wrap'); P = H + c + D * (r + .0030)[:, None]; P = np.vstack([P, P[:2]]); red = hexc('#9a4036'); k = np.arange(len(P)); put('band', tube(P, np.tile((.0165, .0032), (len(P), 1)), 10, np.array([red * (.94 + .07 * math.sin(i * 1.9) + .05 * math.sin(i * .7)) for i in k]), (5, 5), ex=n, capA=False, capB=False))
         i = int(np.abs(a - 2.25).argmin()); q, d = P[i], D[i]; put('band', tube([q + d * .002 + n * .011, q + d * .010, q + d * .002 - n * .011], [(.009, .007), (.012, .009), (.009, .007)], 8, red * .92, (5, 5)))

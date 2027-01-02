@@ -75,9 +75,12 @@ def pictures(who, path):
     # hair runs on a little past the edge of its pieces, or the skin next to them shines through every seam
     from PIL import ImageDraw; from scipy.ndimage import distance_transform_edt as edt, binary_erosion, binary_dilation; z = np.load(f'{HERE}/src/{who}_head.npz'); m = [Image.new('L', (n, n)) for _ in range(2)]; [ImageDraw.Draw(m[int(q != 4)]).polygon([(u * n, (1 - v) * n) for u, v in t], fill=255, outline=255) for t, q in zip(z['UV'], z['kind']) if q in (0, 1, 2, 4)]; hr, ot = [np.asarray(i) > 0 for i in m]; hr = hr & ~ot
     if hr.any(): e = binary_erosion(hr, iterations=2); d_e, i_e = edt(~e, return_indices=True); go = (d_e > 0) & (d_e < 30) & ~binary_dilation(ot, iterations=3); h = np.where(go[..., None], h[i_e[0], i_e[1]], h)
-    P = who[0] + '_'; sv = lambda a, nm, q=88: Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(TX + P + nm + '.webp', quality=q, method=6, exact=True); sv(h, 'face'); Image.open(g('head_normal')).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(TX + P + 'face_n.webp', quality=90, method=6)
+    P = who[0] + '_'; sv = lambda a, nm, q=88: Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(TX + P + nm + '.webp', quality=q, method=6, exact=True); sv(h, 'face'); nm = np.asarray(Image.open(g('head_normal')).convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); yg = brush.LOOK.get(who, {}).get('young')
+    if yg: c = np.asarray(Image.open([f'{AV}/Children/{yg}/Textures/' + f for f in os.listdir(f'{AV}/Children/{yg}/Textures') if f.endswith('head_normal.tga')][0]).convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); Y_, X_ = np.mgrid[0:1024, 0:1024] / 1024; m_ = ss(1.15, .9, np.hypot((X_ - .5) / .175, (Y_ - .34) / .165))[..., None]; nm = nm * (1 - m_) + c * m_      # no folds in it
+    Image.fromarray(nm.astype(np.uint8)).save(TX + P + 'face_n.webp', quality=90, method=6)
+    import era, hair
     if op is not None:
-        sv(op, 'strand')
+        sv(hair.under(op, brush.RIBBON[who], *era.LOCK[who]) if who in era.LOCK else op, 'strand')
         if who == 'zach': im = Image.open(TX + P + 'strand.webp'); im.resize((1024, 1024), Image.LANCZOS).save(TX + P + 'strand.webp', quality=90, method=6, exact=True)
     print(who, [(f, os.path.getsize(TX + P + f + '.webp') // 1000) for f in ('face', 'face_n', 'strand') if os.path.exists(TX + P + f + '.webp')])
 if __name__ == '__main__':

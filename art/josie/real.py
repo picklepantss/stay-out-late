@@ -14,25 +14,31 @@ def shade(o, bake, H, *a):
     at = me.color_attributes['Col']; c = np.empty(len(at.data) * 4, 'f4'); at.data.foreach_get('color', c); c = c.reshape(-1, 4); z = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', z); z = z.reshape(-1, 3)[:, 2] - H[2]; k = sm(-.055, -.10, z)
     if at.domain == 'CORNER': v = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', v); k = k[v]
     c[:, :3] = b0 * (1 + (c[:, :3] / np.maximum(b0, 1e-3) - 1) * k[:, None]); at.data.foreach_set('color', c.ravel())
-# how much bigger the eyes, how much smaller the nose, how much narrower the jaw
-STYLE = {'josie': (.13, .10, .08), 'tess': (.12, .08, .06), 'zach': (.10, .07, .05), 'dell': (.05, .0, .0)}
+_Z = {}
+def sized(who):
+    """somebody's head with the face it has here (young.py), as big as it is on this body. -> X, S, eye, r and the rest of what is in src/"""
+    if who in _Z: return _Z[who]
+    import young; k, mv = FIT[who]; mv = np.array(mv)
+    if who in young.FACES: z = young.face(who); k = k * z['big']; z['X'] = z['X'] * k + mv; z['S'] = {a: b * k for a, b in z['S'].items()}; z['eye'] = {a: b * k + mv for a, b in z['eye'].items()}; z['r'] = z['r'] * k
+    else:      # an old man stays as he was made; only his eyes are drawn a little larger
+        z = np.load(f'{HERE}/src/{who}_head.npz'); z = {a: z[a] for a in z.files}; X = z['X'].astype(float) * k + mv; S = dict(zip(z['names'].tolist(), z['S'].astype(float) * k)); e = {a: z['eye' + a] * k + mv for a in 'LR'}
+        for a in 'LR':
+            f = .05 * sm(.046, .0185, np.linalg.norm((X - e[a]) * (1, .7, 1), axis=1))[:, None]; X[:] = X + (X - e[a]) * f
+            for q in S: S[q] = S[q] * (1 + f)
+        z |= dict(X=X, S=S, eye=e, r=float(z['r']) * k * 1.05)
+    _Z[who] = z; return z
 def normals(v, T): n = np.zeros_like(v); q = np.cross(v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]]); [np.add.at(n, T[:, i], q) for i in range(3)]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 class Head:
     def __init__(s, B, who, add, over, rim=None):
         """over: [(corners, faces)...] of what is worn: the neck goes inside it. rim: the upper edge of a collar, if it has one that lies close"""
-        s.B, s.who, s.P_, s.add = B, who, (who[0] if who in ('josie', 'tess', 'zach', 'dell') else who) + '_', add; H = s.H = B.J['head']; z = np.load(f'{HERE}/src/{who}_head.npz'); k, mv = FIT[who]; X = z['X'].astype(float) * k + mv; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; on = (who != 'paige') | (kind != 4) | (UV[:, :, 0].max(1) > .078); T, UV, kind = T[on], UV[on], kind[on]; S = dict(zip(z['names'].tolist(), z['S'].astype(float) * k)); s.eye = {S_: z['eye' + S_] * k + mv for S_ in 'LR'}; s.R = s.eye['r'] = float(z['r']) * k; s.X = S; s.parts = {}
-        # drawn, not measured: larger eyes, a smaller nose. what is near moves along, and so does everything it does
-        g, ns, jw = STYLE.get(who, (0, 0, 0))
-        def grow(c, k, a, b, sq=(1, .7, 1)):
-            f = k * sm(b, a, np.linalg.norm((X - c) * sq, axis=1))[:, None]; X[:] = X + (X - c) * f
-            for q in S: S[q] = S[q] * (1 + f)
-        for S_ in 'LR': grow(s.eye[S_], g, .0185, .046)
-        s.R = s.eye['r'] = s.R * (1 + g); m = (kind == 0); tip = X[np.unique(T[m])]; tip = tip[(np.abs(tip[:, 0]) < .004) & (tip[:, 2] > .03) & (tip[:, 2] < .08)]; tip = tip[tip[:, 1].argmin()]; grow(tip + [0, .016, 0], -ns, .013, .034); f = 1 - jw * sm(.045, .0, X[:, 2]) * sm(-.065, -.02, X[:, 2]) * sm(.02, -.04, X[:, 1]); X[:, 0] *= f
-        if who in STYLE:      # a shorter chin for the young ones; and no lower lashes hair by hair: those are painted
-            c = sm(.012, -.030, X[:, 2]) * sm(-.055, -.040, X[:, 2]) * sm(-.02, -.06, X[:, 1]); X[:, 2] += c * (0 if who == 'dell' else .0035); l = kind == 3; lo = np.array([X[t].mean(0)[2] < s.eye['L'][2] - .002 for t in T]); ok = ~(l & lo); T, UV, kind = T[ok], UV[ok], kind[ok]
+        s.B, s.who, s.P_, s.add = B, who, (who[0] if who in ('josie', 'tess', 'zach', 'dell') else who) + '_', add; H = s.H = B.J['head']; z = sized(who); X = z['X'].copy(); T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; on = (who != 'paige') | (kind != 4) | (UV[:, :, 0].max(1) > .078); import era; on &= (kind < 4) | (who not in era.BALD); T, UV, kind = T[on], UV[on], kind[on]; S = {a: b.copy() for a, b in z['S'].items()}; s.eye = dict(z['eye']); s.R = s.eye['r'] = z['r']; s.X = S; s.parts = {}
+        l = kind == 3; lo = np.array([X[t].mean(0)[2] < s.eye['L'][2] - .002 for t in T]); ok = ~(l & lo); T, UV, kind = T[ok], UV[ok], kind[ok]      # no lower lashes hair by hair: those are painted
         if who == 'josie':    # her hair comes further down on her forehead
             brush.lower(X, np.unique(T[kind >= 4]))
-        import era; hv = z['hv'].astype(float) if 'hv' in z.files else np.zeros(len(X)); fr = era.hairdo(who, X, T, UV, kind, hv) if 'hv' in z.files else None; fr = np.zeros(len(X), bool) if fr is None else fr      # it is 1989. fr: hair that hangs over a collar, not in it
+        hv = z['hv'].astype(float) if 'hv' in z else np.zeros(len(X)); fr = era.hairdo(who, X, T, UV, kind, hv) if 'hv' in z else None; fr = np.zeros(len(X), bool) if fr is None else fr      # it is 1989. fr: hair that hangs over a collar, not in it
+        era.tail(who, X, T, kind); s.tone, s.sw, s.nr = np.ones((len(X), 3)), np.full(len(X), np.nan), np.full((len(X), 3), np.nan); g = era.more(who, X, T, UV, kind, hv)
+        if who in era.LOCK and np.isin(kind, (3, 5)).any(): q = np.isin(kind, (3, 5)); pt = era.LOCK[who][1]; UV[q, :, 1] = (UV[q, :, 1] + pt) / (1 + pt)
+        if g: ok = ~np.isin(np.arange(len(T)), g['gone']); T, UV, kind = T[ok], UV[ok], kind[ok]; n0, n1 = len(X), len(g['X']); z0 = lambda a: np.concatenate([a, np.zeros((n1,) + a.shape[1:], a.dtype)]); X, T, UV, kind = np.vstack([X, g['X']]), np.vstack([T, g['T'] + n0]), np.vstack([UV, g['UV']]), np.r_[kind, g['kind']]; S = s.X = {a: z0(b) for a, b in S.items()}; hv, fr = z0(hv), z0(fr); s.tone, s.sw, s.nr = np.vstack([s.tone, g['tone']]), np.r_[s.sw, g['sw']], np.vstack([s.nr, g['nrm']]); z = dict(z, W=z0(z['W'])); z['W'][n0:, 0] = 1      # hair of its own
         # under a collar, inside a shirt
         cl = [BVHTree.FromPolygons([Vector(x) for x in v - H], [list(map(int, q)) for q in f]) for v, f in over]; far = np.zeros(len(X), bool); dp = .006 if rim is None else .018      # when he turns his head his neck turns inside the collar: there has to be room
         for i in np.setdiff1d(np.unique(T[kind == 0]), np.nonzero(fr)[0]):
@@ -66,11 +72,17 @@ class Head:
             if not q.any(): continue
             t, uv = T[q], UV[q]; us, inv = np.unique(t, return_inverse=True); t = inv.reshape(-1, 3); v = X[us]; w = W[us]; F = [list(map(int, f)) for f in t]; FT = np.arange(len(t) * 3).reshape(-1, 3); nrm = normals(v, t); col = np.ones((len(v), 3)); bones = (nm, w)
             if n == 'mane': g_ = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].ravel(); a_ = np.zeros((g_.max() + 1, 3)); np.add.at(a_, g_, nrm); nrm = (a_ / (np.linalg.norm(a_, axis=1, keepdims=True) + 1e-9))[g_]      # one light over all its pieces
+            if n == 'skin' and who in era.LOCK:
+                g_ = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].ravel(); g_ = np.where(v[:, 1] > -.02, g_, np.arange(len(v)) + g_.max() + 1) if who != 'troy' else np.where((v[:, 1] > -.02) | (v[:, 2] > .115), g_, np.arange(len(v)) + g_.max() + 1)
+                def weld(n_): a_ = np.zeros((g_.max() + 1, 3)); np.add.at(a_, g_, n_); return (a_ / (np.linalg.norm(a_, axis=1, keepdims=True) + 1e-9))[g_]
+                nrm = weld(nrm)
+            else: weld = lambda n_: n_
             if n == 'skin' and who in UNDER: col = col * (1 - UNDER[who] * (1 - .85 * hv[us]) * sm(-.02, .045, v[:, 1]) * sm(.05, -.03, v[:, 2]))[:, None]      # it is dark under all that hair
             if n == 'eyes': l = v[:, 0] > 0; bones = (['eyeL', 'eyeR'], np.c_[l, ~l].astype(float))
             if n == 'mouth': col = np.repeat(np.clip(sm(.036, .005, v[:, 1] - v[:, 1].min()) ** 1.7, .010, 1)[:, None], 3, 1)     # it gets dark further in
             if n in ('mane', 'hair'):      # hair hangs from the head and trails a little behind it
-                a = np.arctan2(v[:, 0], v[:, 1]); b = np.exp(-(a / .8) ** 2); h = np.clip((.045 - v[:, 2]) / .16, 0, 1) * (.80 if who in LONG else .0); l = a > 0; bones = (['head', 'hairB', 'hairL', 'hairR'], np.c_[1 - h, h * b, h * (1 - b) * l, h * (1 - b) * ~l]); 
+                a = np.arctan2(v[:, 0], v[:, 1]); b = np.exp(-(a / .8) ** 2); h = np.clip((.045 - v[:, 2]) / .16, 0, 1) * (.80 if who in LONG else .0); l = a > 0; h = np.where(np.isnan(s.sw[us]), h, s.sw[us]); col = col * s.tone[us]; bones = (['head', 'hairB', 'hairL', 'hairR'], np.c_[1 - h, h * b, h * (1 - b) * l, h * (1 - b) * ~l]); 
+                v0 = v.copy()
                 for i in range(len(v)):       # and lies on her coat, not in it
                     if v[i, 2] > -.05: continue
                     for b_ in cl:
@@ -78,9 +90,12 @@ class Head:
                         if g[0] is None: continue
                         c, m = np.array(g[0]), np.array(g[1]); m = m * np.sign(m @ (c - [0, .0, c[2]]) + 1e-9); e = (v[i] - c) @ m
                         if e < .006: v[i] += m * (.006 - e)
-            s.mesh( n, v + H, F, uv.reshape(-1, 2), FT, bones, s.P_ + mat, col, nrm if n != 'hair' else None)
+                dv = v - v0
+                if np.abs(dv).max() > .004 and who in LONG:      # what is next to it gives way too, so that nothing tears
+                    from scipy.spatial import cKDTree; dl = np.linalg.norm(dv, axis=1); i_ = np.nonzero(dl > .002)[0]; d_, j_ = cKDTree(v0[i_]).query(v0, k=min(12, len(i_))); w_ = np.exp(-(d_ / .022) ** 2); sf = (dv[i_][j_] * w_[..., None]).sum(1) / np.maximum(w_.sum(1, keepdims=True), 1e-6) * np.minimum(1, w_.max(1, keepdims=True)); k_ = np.linalg.norm(sf, axis=1) > dl; v[k_] = v0[k_] + sf[k_]
+            s.mesh( n, v + H, F, uv.reshape(-1, 2), FT, bones, s.P_ + mat, col, np.where(np.isnan(s.nr[us]), nrm, s.nr[us]) if n == 'hair' and not np.isnan(s.nr[us]).all() else nrm if n != 'hair' else None)
             if n in ('skin', 'mouth', 'lash'):
-                d = {a: b[us] for a, b in S.items() if np.abs(b[us]).max() > 1e-4}; s.parts[n] = (len(v), d, {a: normals(v + b, t) - nrm for a, b in d.items()})
+                d = {a: b[us] for a, b in S.items() if np.abs(b[us]).max() > 1e-4}; s.parts[n] = (len(v), d, {a: weld(normals(v + b, t)) - nrm for a, b in d.items()})
     def mesh(s, n, v, F, uv, FT, W, mat, col, nrm=None):
         """like add(), for any faces, and with every corner numbered"""
         used = np.unique(np.concatenate([np.asarray(f) for f in F])); inv = np.full(len(v), -1); inv[used] = np.arange(len(used)); me = bpy.data.meshes.new(n); me.from_pydata(v[used].tolist(), [], [[int(inv[i]) for i in f] for f in F]); o = bpy.data.objects.new(n, me); bpy.context.collection.objects.link(o); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv[np.concatenate([np.asarray(t) for t in FT])].astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
