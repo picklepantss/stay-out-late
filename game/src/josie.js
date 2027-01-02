@@ -8,7 +8,7 @@ const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)); const sn = 
 // a shirt lies over the skin, not in it: when she leans forward her chest came through
 const loose = (g, d) => { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + n.getZ(i) * d); p.needsUpdate = true; };
 // how high their hips count for whoever puts them on a log or a chair: by the length of their legs, and by how well they are padded
-const SIT = { troy: .961, mitch: .929, dex: 1.009, ray: .941, gus: .876, luke: .950, howard: .977, fitz: .953, paige: .973, kim: .959, wren: .953, amy: .888 };
+const SIT = { troy: .961, mitch: .929, dex: 1.009, ray: .941, gus: .876, luke: .950, howard: .977, fitz: .953, dad: .956, paige: .973, kim: .959, wren: .953, amy: .888 };
 // host: the one whose lamps these are. anybody else shares them
 export async function makeGirl(scene, W, who = 'josie', host = null) {
   const g = await glb(`assets/${who}.glb`), root = new THREE.Group(), body = g.scene; root.add(body); scene.add(root); const J = { root, body, b: {}, phase: 0, speed: 0, w: 0, yawRate: 0, t: Math.random() * 9, mood: 'rest', look: null, pose: 'stand', poseT: 0, swing: 0, talk: 0 };

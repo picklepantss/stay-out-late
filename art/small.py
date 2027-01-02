@@ -4,7 +4,7 @@ import os, sys; from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../game/assets/')
 SIZE = {'tex/j_face': 1024, 'tex/t_face': 1024, 'tex/z_face': 1024, 'tex/d_face': 1024, 'tex/t_strand': 1024, 'tex/j_strand': 1536, 'tex/t_coat': 1536, 'tex/z_coat': 1536, 'tex/d_coat': 1536,
         'tex/dex_face': 512, 'tex/ray_face': 512, 'tex/gus_face': 512, 'tex/amy_strand': 512, 'tex/kim_strand': 512, 'tex/mitch_strand': 768,
-        'tex/mitch_face': 768, 'tex/amy_face': 768, 'tex/luke_face': 768, 'tex/kim_face': 768, 'tex/howard_face': 768, 'tex/fitz_face': 768, 'tex/wren_face': 512, 'tex/wren_coat': 512, 'tex/wren_strand': 512,
+        'tex/mitch_face': 768, 'tex/amy_face': 768, 'tex/luke_face': 768, 'tex/kim_face': 768, 'tex/howard_face': 768, 'tex/fitz_face': 768, 'tex/dad_face': 768, 'tex/dad_coat': 768, 'tex/dad_strand': 512, 'tex/wren_face': 512, 'tex/wren_coat': 512, 'tex/wren_strand': 512,
         'camp_out': 1024, 'camp_rooms': 1024, 'camp_ground': 1536}
 was = now = 0
 for n, s in SIZE.items():

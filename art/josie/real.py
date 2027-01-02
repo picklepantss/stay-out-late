@@ -35,10 +35,13 @@ class Head:
         l = kind == 3; lo = np.array([X[t].mean(0)[2] < s.eye['L'][2] - .002 for t in T]); ok = ~(l & lo); T, UV, kind = T[ok], UV[ok], kind[ok]      # no lower lashes hair by hair: those are painted
         if who == 'josie':    # her hair comes further down on her forehead
             brush.lower(X, np.unique(T[kind >= 4]))
-        hv = z['hv'].astype(float) if 'hv' in z else np.zeros(len(X)); fr = era.hairdo(who, X, T, UV, kind, hv) if 'hv' in z else None; fr = np.zeros(len(X), bool) if fr is None else fr      # it is 1989. fr: hair that hangs over a collar, not in it
+        hv = z['hv'].astype(float) if 'hv' in z else np.zeros(len(X)); fr = era.hairdo(who, X, T, UV, kind, hv) if 'hv' in z or who == 'josie' else None; fr = np.zeros(len(X), bool) if fr is None else fr      # it is 1989. fr: hair that hangs over a collar, not in it
         era.tail(who, X, T, kind); s.tone, s.sw, s.nr = np.ones((len(X), 3)), np.full(len(X), np.nan), np.full((len(X), 3), np.nan); g = era.more(who, X, T, UV, kind, hv)
         if who in era.LOCK and np.isin(kind, (3, 5)).any(): q = np.isin(kind, (3, 5)); pt = era.LOCK[who][1]; UV[q, :, 1] = (UV[q, :, 1] + pt) / (1 + pt)
         if g: ok = ~np.isin(np.arange(len(T)), g['gone']); T, UV, kind = T[ok], UV[ok], kind[ok]; n0, n1 = len(X), len(g['X']); z0 = lambda a: np.concatenate([a, np.zeros((n1,) + a.shape[1:], a.dtype)]); X, T, UV, kind = np.vstack([X, g['X']]), np.vstack([T, g['T'] + n0]), np.vstack([UV, g['UV']]), np.r_[kind, g['kind']]; S = s.X = {a: z0(b) for a, b in S.items()}; hv, fr = z0(hv), z0(fr); s.tone, s.sw, s.nr = np.vstack([s.tone, g['tone']]), np.r_[s.sw, g['sw']], np.vstack([s.nr, g['nrm']]); z = dict(z, W=z0(z['W'])); z['W'][n0:, 0] = 1      # hair of its own
+        if g and (kind == 6).any():      # what grows on a lip goes where the lip goes: the upper one
+            from scipy.spatial import cKDTree; u_ = np.full((len(X), 2), 9.); k_ = kind == 0; u_[T[k_].ravel()] = UV[k_].reshape(-1, 2); up = np.nonzero((np.abs(u_[:, 0] - .5) < .11) & (1 - u_[:, 1] > .345) & (1 - u_[:, 1] < .4035))[0]; q = np.unique(T[kind == 6]); d_, j_ = cKDTree(X[up]).query(X[q], k=6); w_ = np.exp(-(d_ ** 2 - d_[:, :1] ** 2) / .006 ** 2); w_ /= w_.sum(1, keepdims=True)
+            for a in S: S[a][q] = (S[a][up][j_] * w_[..., None]).sum(1)
         # under a collar, inside a shirt
         cl = [BVHTree.FromPolygons([Vector(x) for x in v - H], [list(map(int, q)) for q in f]) for v, f in over]; far = np.zeros(len(X), bool); dp = .006 if rim is None else .018      # when he turns his head his neck turns inside the collar: there has to be room
         for i in np.setdiff1d(np.unique(T[kind == 0]), np.nonzero(fr)[0]):
@@ -66,7 +69,7 @@ class Head:
                 if e < .009: X[i] += m * (.009 - e)
         W = z['W']; nm = ['head', 'neck', 'chest', 'clavL', 'clavR', 'uarmL', 'uarmR']; W = np.c_[W[:, :3], W[:, 3:].sum(1) * 0]; W[:, 2] += z['W'][:, 3:].sum(1); W = W[:, :3]; nm = nm[:3]
         s.P = X[np.unique(T[kind == 0])]; fu = UV[kind == 0].reshape(-1, 2); fi = T[kind == 0].ravel(); q = np.hypot(fu[:, 0] - .243, fu[:, 1] - .690) < .022; e = X[fi[q]]; s.ear = np.array([np.abs(e[:, 0]).max(), np.median(e[:, 1]), e[:, 2].max()]); print('ear', s.ear.round(3))       # where glasses hang
-        for n, ks, mat in (('skin', (0,), 'face'), ('mouth', (2,), 'mouth'), ('lash', (3,), 'lash'), ('mane', (4,), 'mane'), ('hair', (5,), 'strand'), ('eyes', (1,), 'ball')):
+        for n, ks, mat in (('skin', (0,), 'face'), ('mouth', (2,), 'mouth'), ('lash', (3,), 'lash'), ('mane', (4,), 'mane'), ('hair', (5,), 'strand'), ('tash', (6,), 'strand'), ('eyes', (1,), 'ball')):
             q = np.isin(kind, ks)
             if n == 'skin': q &= ~far[T].all(1)
             if not q.any(): continue
@@ -78,6 +81,7 @@ class Head:
                 nrm = weld(nrm)
             else: weld = lambda n_: n_
             if n == 'skin' and who in UNDER: col = col * (1 - UNDER[who] * (1 - .85 * hv[us]) * sm(-.02, .045, v[:, 1]) * sm(.05, -.03, v[:, 2]))[:, None]      # it is dark under all that hair
+            if n == 'tash': col = col * s.tone[us]
             if n == 'eyes': l = v[:, 0] > 0; bones = (['eyeL', 'eyeR'], np.c_[l, ~l].astype(float))
             if n == 'mouth': col = np.repeat(np.clip(sm(.036, .005, v[:, 1] - v[:, 1].min()) ** 1.7, .010, 1)[:, None], 3, 1)     # it gets dark further in
             if n in ('mane', 'hair'):      # hair hangs from the head and trails a little behind it
@@ -93,7 +97,8 @@ class Head:
                 dv = v - v0
                 if np.abs(dv).max() > .004 and who in LONG:      # what is next to it gives way too, so that nothing tears
                     from scipy.spatial import cKDTree; dl = np.linalg.norm(dv, axis=1); i_ = np.nonzero(dl > .002)[0]; d_, j_ = cKDTree(v0[i_]).query(v0, k=min(12, len(i_))); w_ = np.exp(-(d_ / .022) ** 2); sf = (dv[i_][j_] * w_[..., None]).sum(1) / np.maximum(w_.sum(1, keepdims=True), 1e-6) * np.minimum(1, w_.max(1, keepdims=True)); k_ = np.linalg.norm(sf, axis=1) > dl; v[k_] = v0[k_] + sf[k_]
-            s.mesh( n, v + H, F, uv.reshape(-1, 2), FT, bones, s.P_ + mat, col, np.where(np.isnan(s.nr[us]), nrm, s.nr[us]) if n == 'hair' and not np.isnan(s.nr[us]).all() else nrm if n != 'hair' else None)
+            s.mesh( n, v + H, F, uv.reshape(-1, 2), FT, bones, s.P_ + mat, col, np.where(np.isnan(s.nr[us]), nrm, s.nr[us]) if n in ('hair', 'tash') and not np.isnan(s.nr[us]).all() else nrm if n != 'hair' else None)
+            if n == 'tash': s.parts[n] = (len(v), {a: b[us] for a, b in S.items() if np.abs(b[us]).max() > 1e-4}, {a: 0 * b[us] for a, b in S.items()})
             if n in ('skin', 'mouth', 'lash'):
                 d = {a: b[us] for a, b in S.items() if np.abs(b[us]).max() > 1e-4}; s.parts[n] = (len(v), d, {a: weld(normals(v + b, t)) - nrm for a, b in d.items()})
     def mesh(s, n, v, F, uv, FT, W, mat, col, nrm=None):

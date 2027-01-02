@@ -52,11 +52,11 @@ def skin(h, look, hair_=None):
     feat = np.clip(ss(.012, .008, d) + brow_ * 3 + nos * 3 + ss(.006, .002, lipd), 0, 1); body = ((y > .10) & (L > .20)); w = (body * (1 - feat)).astype(float) * (1 if hair_ is None else ss(.25, .02, gf(hair_, 3)))
     # calm skin: the big tones stay, the pores go
     big = blur(h, w, .020 * n); mid = blur(h, w, .0070 * n); tone = hx(look['skin'])
-    if yg:      # where the sheet has nothing but hair, the skin is like the skin further away; and no shade of a beard on jaw or neck
-        k_ = ss(.30, .04, gf(w, .020 * n))[..., None]; big = big * (1 - k_) + blur(h, w, .070 * n) * k_; k_ = ss(.30, .04, gf(w, .0070 * n))[..., None]; mid = mid * (1 - k_) + big * k_; big = np.maximum(big, big[(at(.5, .33, .15, .10) < 1)].mean(0) * (.90 * np.maximum(ss(.20, .27, mir), ss(.425, .465, y)))[..., None])
+    if yg or 'lines' in look:      # where the sheet has nothing but hair, the skin is like the skin further away; and no shade of a beard on jaw or neck
+        k_ = ss(.30, .04, gf(w, .020 * n))[..., None]; big = big * (1 - k_) + blur(h, w, .070 * n) * k_; k_ = ss(.30, .04, gf(w, .0070 * n))[..., None]; mid = mid * (1 - k_) + big * k_; big = np.maximum(big, big[(at(.5, .33, .15, .10) < 1)].mean(0) * ((.90 if yg else .84) * np.maximum(ss(.20, .27, mir), ss(.425, .465, y)))[..., None])
     ev = (np.maximum(.85 * ss(.262, .215, y) * ss(.245, .20, mir), .70 * ss(.425, .465, y)) if yg else 0 * y)[..., None]; big = big * (1 - ev) + big[(at(.5, .33, .15, .10) < 1)].mean(0) * ev; base = tone * (lum(big) / lum(big)[(at(.5, .33, .15, .10) < 1)].mean())[..., None] ** (.34 if yg else .42); base = base * .70 + tone * .30; base = base * (1 + (lum(mid) / np.maximum(lum(big), .05) - 1) * (.30 if yg else .50))[..., None]
     if yg and hair_ is not None: a_ = hair_.astype(float); base = base * (1 - .30 * gf(a_, .012 * n) * (1 - a_) * ss(.42, .36, y))[..., None]      # a little shade under the hair
-    if 'age' in look: fine = blur(h, w, .0020 * n); base = base * (1 + np.clip(lum(fine) / np.maximum(lum(mid), .05) - 1, -.30, .12) * look['age'])[..., None]      # the folds of an older face stay
+    if 'age' in look: fine = blur(h, w, .0020 * n); base = base * (1 + np.clip(lum(fine) / np.maximum(lum(mid), .05) - 1, -.30, .12) * look['age'] * (ss(.3, .9, gf(w, .0020 * n)) if 'lines' in look else 1))[..., None]      # the folds of an older face stay
     rnd = np.random.default_rng(3); q = lambda s: (lambda g: g / g.std())(gf(rnd.normal(size=(n, n)), s)); base = dabs(base * (1 + q(8) * .011 + q(30) * .010)[..., None], 9)
     wash = lambda c, a: base * (1 - a[..., None]) + hx(c) * a[..., None]; g = lambda *a: np.exp(-at(*a) ** 2); bl = look.get('blush', 1.)
     base = wash(look['cheek'], bl * (.30 * np.exp(-(np.hypot((mir - .112) / .062, (y - ny + .018) / .034)) ** 2) + .32 * g(.5, tip, .030, .018) + .08 * g(.5, mb + .034, .040, .018)))
@@ -76,6 +76,14 @@ def skin(h, look, hair_=None):
         for i in range(int(170 * look['freckles'])):
             sd = -1 if i % 2 else 1; fx, fy, r, k = .5 + sd * abs(rnd.normal(.060, .040)), .320 + rnd.normal(0, .020), rnd.uniform(.0007, .0015) * n, rnd.uniform(.14, .42); cx, cy = fx * n, fy * n; b0, b1 = int(cx - 8), int(cy - 8); yy, xx = np.mgrid[b1:b1 + 17, b0:b0 + 17]; fr[b1:b1 + 17, b0:b0 + 17] = np.maximum(fr[b1:b1 + 17, b0:b0 + 17], k * np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)) ** 1.5))
         base = wash('#a8623f', fr * ss(.008, .016, d) * ss(.85, 1.05, at(.5, ny, .030, .014)))
+    if 'lines' in look:      # forty-four years: under the eyes, from the nose down, where he laughs and where he worries
+        from scipy.interpolate import PchipInterpolator as PI
+        def crease(P, w, a, under=.5):
+            nonlocal base; P = np.array(P, float); t = np.linspace(0, 1, 60); i = np.linspace(0, 1, len(P)); q = np.c_[PI(i, P[:, 0])(t), PI(i, P[:, 1])(t)]; lo, hi = q.min(0) - w * 5, q.max(0) + w * 5; m = (mir > lo[0]) & (mir < hi[0]) & (y > lo[1]) & (y < hi[1]); D = np.hypot(mir[m][:, None] - q[:, 0], y[m][:, None] - q[:, 1]); j = D.argmin(1); k = np.zeros((n, n)); k[m] = np.exp(-(D.min(1) / w) ** 2) * np.sin(np.pi * np.clip(t[j], .06, .94)) ** .6 * a * look['lines']; base = wash(look['shade'], k); k2 = np.zeros((n, n)); k2[m] = np.exp(-(np.hypot(mir[m] - q[j, 0], y[m] - q[j, 1] - w * 2.1) / (w * 1.3)) ** 2) * np.sin(np.pi * np.clip(t[j], .06, .94)) * a * .10 * under; base = base * (1 + k2)[..., None]
+        crease([(.044, .2985), (.058, .3080), (.076, .3085), (.094, .2995)], .0032, .42); crease([(.050, .3130), (.066, .3205), (.088, .3165)], .0040, .16); crease([(.031, .3480), (.046, .3640), (.060, .3880), (.068, .4150), (.066, .4300)], .0042, .46); crease([(.060, .4210), (.0655, .4330), (.064, .4440)], .0032, .22)
+        for a0, b0, c0, d0 in ((.1005, .2810, .1180, .2700), (.1015, .2855, .1215, .2830), (.1005, .2900, .1185, .2965)): crease([(a0, b0), ((a0 + c0) / 2, (b0 + d0) / 2 + .0008), (c0, d0)], .0013, .34)
+        for y0, w0 in ((.2120, .090), (.1940, .100), (.1765, .088)): crease([(.0, y0 + .0015), (w0 * .35, y0 - .0015), (w0 * .7, y0 + .0005), (w0, y0 + .0045)], .0017, .24)
+        crease([(.0125, .2330), (.0100, .2440), (.0118, .2560)], .0018, .30)
     for sx, sy, sr in look.get('spots', ()): q_ = np.hypot(x - sx, y - sy) / sr; base = wash('#b4453a', .42 * np.exp(-q_ ** 2)); base = base + .05 * np.exp(-(np.hypot(x - sx + sr * .25, y - sy + sr * .3) / (sr * .4)) ** 2)[..., None]      # sixteen years old
     return base, dict(eye=d, lip=lip, brow=b, body=body)
 # where hair ends and skin begins on a sheet that has both, one half of it: over the forehead, down before the ear, up and round behind it
@@ -102,7 +110,7 @@ def lower(X, i):
 def wisps(z, fit, n):
     """small hairs on the skin where a solid piece of hair begins -> how much hair, how much shade under it. z: the head; fit: its size and place on the body"""
     from PIL import Image, ImageDraw; from scipy.interpolate import LinearNDInterpolator as LI
-    X = z['X'].astype(float) * fit[0] + fit[1]; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; lower(X, np.unique(T[kind >= 4])); R, G, Z0, Z1 = .078, 500, -.02, .20; A = 1.5; s = G / (2 * A * R)
+    X = z['X'].astype(float) * fit[0] + fit[1]; T, UV, kind = z['T'], z['UV'].astype(float), z['kind']; lower(X, np.unique(T[kind >= 4])); import era; era.aside(X, T, kind, *era.ASIDE); R, G, Z0, Z1 = .078, 500, -.02, .20; A = 1.5; s = G / (2 * A * R)
     c = lambda p: np.stack([(np.arctan2(p[..., 0], -p[..., 1]) + A) * R * s, (Z1 - p[..., 2]) * s], -1); N_ = 28; ij = np.array([(i, j) for i in range(N_ + 1) for j in range(N_ + 1 - i)]) / N_; ba = np.c_[ij, 1 - ij.sum(1)]; H_ = int((Z1 - Z0) * s)
     def out(k_):      # how far out a thing reaches, seen from all round: hair that dips under the skin is not hair
         t = T[(kind == k_)]; t = t[X[t][..., 1].max(1) < .03]; p = np.einsum('bk,tkc->tbc', ba, X[t]).reshape(-1, 3); q = np.round(c(p)).astype(int); ok = (q >= 0).all(1) & (q[:, 0] < G) & (q[:, 1] < H_); g = np.zeros((H_, G)); np.maximum.at(g, (q[ok, 1], q[ok, 0]), np.hypot(p[ok, 0], p[ok, 1])); from scipy.ndimage import grey_closing; return grey_closing(g, 5)

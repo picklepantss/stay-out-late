@@ -21,6 +21,10 @@ def tease(X, T, kind, hv, top=0., side=0., back=0., hang=0., mess=0., soft=.05, 
 def press(X, T, kind, hv, c, n, rad, wide=.030, by=1.):
     """a band pulls the hair in where it goes round. c, n: its plane. rad(angle): how far out it lies"""
     r = roots(X, T, kind, hv, .02); d = (X - c) @ n; a = np.arctan2(X[:, 0], -(X[:, 1] - c[1])); q = X - c - np.outer(d, n); L = np.linalg.norm(q, axis=1); k = np.exp(-(d / wide) ** 2 * 1.2) * r * by; X += q / np.maximum(L, 1e-6)[:, None] * (np.minimum(0, rad(a) - .002 - L) * k)[:, None]
+ASIDE = (20, 7)      # how far Josie's hair swings back on her left, on her right
+def aside(X, T, kind, left, right):
+    """out of her face: the hair beside it swings back round the head, so many degrees, and falls forward again below the jaw. the parting stays where it is"""
+    q = np.unique(T[kind >= 4]); v = X[q] - [0, .018, 0]; a = np.degrees(np.arctan2(v[:, 0], -v[:, 1])); z = v[:, 2]; d = np.radians(np.where(a > 0, left, -right) * ss(150, 45, np.abs(a)) * ss(.158, .092, z) * (.45 + .55 * ss(-.085, .0, z))); c, s = np.cos(d), np.sin(d); X[q] = np.c_[v[:, 0] * c - v[:, 1] * s, v[:, 0] * s + v[:, 1] * c, z] + [0, .018, 0]
 BAND = dict(c=np.array([0, .018, .128]), tilt=.25)      # his bandana: high in front, low behind
 def plane(b): t = b['tilt']; return b['c'], np.array([0, math.sin(t), math.cos(t)])
 def ring(b, a): t = b['tilt']; e = np.array([0, math.cos(t), -math.sin(t)]); return np.outer(np.sin(a), [1, 0, 0]) - np.outer(np.cos(a), e)      # a: 0 in front, round by her left
@@ -34,14 +38,26 @@ def SKULL(a):
     return np.interp(a, _SK['g'], _SK['r']) + .002
 def hairdo(who, X, T, UV, kind, hv):
     """called while a head is put on a body: X, in metres from the joint the head turns on, is changed in place"""
+    if who == 'josie': aside(X, T, kind, *ASIDE)
     if who == 'paige': tease(X, T, kind, hv, top=.026, side=.030, back=.016, hang=.030, soft=.060)
     if who == 'wren': tease(X, T, kind, hv, top=.036, side=.026, back=.024, hang=.022, mess=.045, soft=.050)
     if who == 'amy': tease(X, T, kind, hv, top=.010, side=.012, back=.006, mess=.006)
     if who == 'mitch': tease(X, T, kind, hv, top=.006, side=.002, back=.004, soft=.035)
     if who == 'fitz': press(X, T, kind, hv, *plane(BAND), SKULL)
+def fortyfour(z, a, n):
+    """what the years do to a head, painted. a: what of the sheet is hair -> the same with what is left on top, what of it is grey, and his moustache (where, how light), and what of it is so thin that nothing of the old picture is left of it (the same)"""
+    import brush, cloth as C; from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc; q = z['kind'] == 0; at, g = C.spread([type('P', (), dict(X=z['X'].astype(float), T=z['T'][q], UV=z['UV'][q].astype(float)))], n); P = at[..., :3]; v = P - [0, .018, .080]; az = np.degrees(np.arctan2(v[..., 0], -v[..., 1])); el = np.degrees(np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1]))); rng = np.random.default_rng(44); y, x = np.mgrid[0:n, 0:n] / n
+    def hairs(turn, seed):      # single hairs, all one way, in the room the head is in: they do not care about seams
+        c, s_ = math.cos(turn), math.sin(turn); st = .0011; lo = np.array([-.13, -.14, -.16]); f = gf(np.random.default_rng(seed).normal(size=(236, 246, 346)).astype(np.float32), (16, .75, .75)); f /= f.std(); p = [P[..., 0] * c + P[..., 1] * s_, -P[..., 0] * s_ + P[..., 1] * c, P[..., 2]]; return mc(f, [(p[i] - lo[i]) / st for i in range(3)], order=1, mode='nearest')
+    e0 = np.interp(np.abs(az), [0, 14, 30, 46, 64, 84, 180], [65, 68, 78, 74, 55, 42, 34]); D = ss(e0 - 1, e0 + 7, el); crown = np.degrees(np.arccos(np.clip((v @ np.array([0, .42, .91])) / np.linalg.norm(v, axis=-1).clip(1e-6), -1, 1))); D = D * (.62 - .44 * np.exp(-(crown / 24) ** 2)); hs = hairs(math.pi / 2, 1); top = ss(-.30, .50, .50 * hs + (D - .5) * 1.7) * ss(0, .12, D) * (g >= 0)
+    full = ss(-5, 4, np.abs(az) - np.interp(el, [-40, -5, 8, 20, 38, 50, 62], [57, 57, 57, 55, 55, 66, 90]) + 2.5 * hs); bald = ss(0, 9, el - np.interp(np.abs(az), [0, 50, 75, 110, 150, 180], [40, 46, 48, 45, 42, 41]) + 2. * hs); a = np.maximum(a * full * (1 - bald), top * .95)
+    w = gf(rng.normal(size=(n, n)), (n / 190, n / 1500)); w /= w.std(); grey = np.exp(-((np.abs(az) - 74) / 27) ** 2) * np.exp(-((el - 8) / 24) ** 2) * ss(-1.0, .9, w) * .95
+    m = np.array([(0, .3672), (.014, .3640), (.030, .3685), (.046, .3795), (.060, .3950), (.0685, .4130), (.0590, .4165), (.050, .4050), (.032, .3985), (.012, .3965), (0, .3975)]); d = brush.shape(n, [(.5 + u, b) for u, b in m] + [(.5 - u, b) for u, b in m[::-1]]); r = np.hypot(x - .5, y - .338); th = np.arctan2(x - .5, y - .338); f = gf(rng.normal(size=(900, 60)), (.9, 1.6)); f /= f.std(); st = mc(f, [(th / 1.6 + 1) * 450, r / .10 * 60], order=1, mode='nearest'); k = ss(.0012, -.0026, d + .0011 * st); return a, grey, (k, np.clip(.30 + .13 * st + .10 * ss(.385, .41, y), .03, .9)), (bald, np.clip(.40 + .13 * hs, .05, .95))
 # ---- hair that is drawn for somebody (hair.py): which locks, how high the strip is below the sheet of loose hair (1: there is nothing else on it), a number
+GREY = [(0, '#332b25'), (.25, '#4d443c'), (.5, '#6d645a'), (.75, '#8f877c'), (1, '#b6afa4')]; TASH = [(0, '#2b1f17'), (.25, '#4b3829'), (.5, '#6d5643'), (.75, '#8f7962'), (1, '#b5a48f')]      # what the years do
 LOCK = {'dex': (('fuzz',) * 8, 0, 12), 'mitch': (('spike', 'spike', 'spike', 'feather', 'feather', 'wave', 'wave', 'wisp'), 0, 13, .75), 'kim': (('curl', 'curl', 'curl', 'wave', 'feather', 'feather', 'feather', 'wisp'), .5, 14), 'paige': (('feather', 'feather', 'feather', 'feather', 'wave', 'wave', 'soft', 'wisp'), .5, 15, .55), 'amy': (('curl', 'curl', 'curl', 'curl', 'curl', 'wave', 'wave', 'wisp'), .5, 20), 'ray': (('feather', 'feather', 'feather', 'soft', 'soft', 'wave', 'spike', 'wisp'), 0, 17, .6), 'gus': (('curl', 'curl', 'curl', 'curl', 'wave', 'wave', 'curl', 'wisp'), 0, 18), 'luke': (('feather', 'feather', 'soft', 'soft', 'spike', 'wave', 'wisp', 'wisp'), 0, 19, .6), 'tess': (('feather', 'feather', 'soft', 'soft', 'wisp', 'wisp', 'wisp', 'spike'), .25, 16),
-        'wren': (('feather', 'soft', 'feather', 'soft', 'feather', 'spike', 'wisp', 'wisp'), .5, 22, .55)}
+        'wren': (('feather', 'soft', 'feather', 'soft', 'feather', 'spike', 'wisp', 'wisp'), .5, 22, .55),
+        'dad': (('feather', 'soft', 'feather', 'fine', 'fine', ('soft', GREY, .50), ('spike', TASH, .75), ('spike', TASH, .75)), 0, 24, .7)}
 TIE, BALD = {}, ('mitch', 'ray', 'gus', 'luke')      # whose loose hair is all drawn here
 DRAWN = (*LOCK, 'troy')      # whose hair is not (only) the artists'
 def tail(who, X, T, kind):
@@ -68,15 +84,15 @@ def more(who, X, T, UV, kind, hv):
         s.shell(X, T, UV, kind, hv, cut, .12, 2)
     if who == 'dex': s.box(lambda a: .146 - .030 * ss(.95, 1.25, abs(a)) - .008 * ss(1.9, 2.7, abs(a)), .229, pt, (0, 4), edge=.014, lean=-.03, fuzz=.0011, dome=.003, back=.06, bump=.0014, cap=(4, 8), times=2, tone=(1., 1.25), v0=lambda a: .145 * ss(1.15, .9, abs(a)), rim=90)
     if who == 'mitch':      # short and choppy in front, and the rest of it behind
-        for el, n, a0, a1, L, f_ in ((-16, 8, 128, 232, 8, .060), (2, 10, 118, 242, 24, .066), (18, 11, 112, 248, 38, .070), (34, 11, 112, 248, 50, .066), (50, 10, 110, 250, 60, .056), (66, 8, 112, 248, 70, .040)):
-            for i in range(n): az = a0 + (a1 - a0) * (i + R(.2, .8)) / n; e1 = max(el - L, -24 + R(-3, 3)); az2 = 180 + (az - 180) * .80; s.lay([(az, el, .002), ((az + az2) / 2, el * .6 + e1 * .4, .010 + R(0, .006)), (az2 + R(-4, 4), e1, .010 + R(0, .005))], .040, rng.integers(3, 7), pt, m=8, tone=dark(), sw=.7, flip=rng.random() < .5, roll=R(-.3, .3), fall=f_ * R(.8, 1.25), out=(.25, .10))
+        for el, n, a0, a1, L, f_ in ((-16, 9, 128, 232, 8, .060), (2, 12, 118, 242, 24, .066), (18, 14, 112, 248, 38, .070), (34, 14, 112, 248, 50, .066), (50, 13, 110, 250, 60, .056), (66, 10, 112, 248, 70, .040)):
+            for i in range(n): az = a0 + (a1 - a0) * (i + R(.2, .8)) / n; e1 = max(el - L, -24 + R(-3, 3)); az2 = 180 + (az - 180) * .80; s.lay([(az, el, .002), ((az + az2) / 2, el * .6 + e1 * .4, .010 + R(0, .006)), (az2 + R(-4, 4), e1, .010 + R(0, .005))], .032, rng.integers(2, 7), pt, m=7, tone=dark(), sw=.7, flip=rng.random() < .5, roll=R(-.3, .3), fall=f_ * R(.8, 1.25), out=(.25, .10))
         for el, n in ((36, 4), (26, 4)):
             for sd in (1, -1):
                 for i in range(n): az = 62 + 17 * i + R(-4, 4); s.lay([(sd * az, el + 6, .001), (sd * (az + 14), el, .006), (sd * (az + 30), el - 10 + R(-3, 3), .006), (sd * (az + 42), el - 22, .004)], .034, rng.integers(3, 5), pt, m=5, tone=dark(), flip=sd > 0, roll=R(-.2, .2))
         for sd in (1, -1):      # tucked behind his ears, over the top of them
             for e0 in (24, 20, 16): s.lay([(sd * 57, e0 + 4, .001), (sd * 76, e0, .006), (sd * 94, e0 - 6, .005), (sd * 110, e0 - 16, .007), (sd * 124, e0 - 28, .006)], .030, rng.integers(3, 5), pt, m=8, tone=dark(), flip=sd > 0, roll=R(-.1, .1), rnd=.2)
-        for el, n, a1, L, h in ((84, 9, 170, 26, .012), (74, 11, 130, 26, .015), (64, 12, 105, 25, .016), (55, 12, 86, 23, .015), (47, 12, 66, 19, .012)):
-            for i in range(n): az = -a1 + 2 * a1 * (i + R(.2, .8)) / n; q = L * R(.85, 1.2); s.lay([(az, el, .002), (az * .96, el - q * .30, h * R(.9, 1.5)), (az * .93 + R(-6, 6), el - q * .72, h * R(.9, 1.3)), (az * .90 + R(-9, 9), el - q, h * R(.35, .9))], .030, rng.integers(0, 5), pt, m=5, tone=dark(), flip=rng.random() < .5, roll=R(-.35, .35))
+        for el, n, a1, L, h in ((84, 11, 170, 25, .011), (75, 14, 130, 25, .014), (66, 15, 108, 24, .015), (58, 15, 90, 22, .015), (51, 15, 74, 19, .013), (45, 13, 60, 16, .010)):
+            for i in range(n): az = -a1 + 2 * a1 * (i + R(.2, .8)) / n; q = L * R(.85, 1.2); s.lay([(az, el, .002), (az * .96, el - q * .30, h * R(.9, 1.5)), (az * .93 + R(-6, 6), el - q * .72, h * R(.9, 1.3)), (az * .90 + R(-9, 9), el - q, h * R(.35, .9))], .024, rng.integers(0, 6), pt, m=5, tone=dark(), flip=rng.random() < .5, roll=R(-.35, .35))
     if who == 'kim':      # bangs, teased and sprayed; the rest high up in a ring of cloth, and all curls
         for el, n, a1, h, e1 in ((62, 9, 58, .018, 33), (55, 11, 56, .021, 27), (48, 11, 52, .017, 22)):
             for i in range(n): az = -a1 + 2 * a1 * (i + R(.25, .75)) / n; j = R(.85, 1.15); s.lay([(az * .9, el, .001), (az * .94, el - 2, h * .9 * j), (az, el - 12, h * 1.1 * j), (az * 1.06 + R(-4, 4), e1 + 7 + R(-2, 4), h * .72 * j), (az * 1.08 + R(-7, 7), e1 + R(-4, 7), h * R(.25, .6))], .034, rng.integers(4, 7), pt, m=7, tone=dark(), flip=rng.random() < .5, roll=R(-.25, .25), rnd=.2)
@@ -88,11 +104,11 @@ def more(who, X, T, UV, kind, hv):
             for az, el, f_ in ((66, 27, .040), (72, 22, .052), (61, 31, .022)): s.lay([(sd * az, el, .001), (sd * (az + 1), el - 9, .007), (sd * (az + 3), 4, .008)], .020, rng.integers(0, 3), pt, m=8, tone=dark(), flip=sd > 0, fall=f_ * R(.9, 1.1), out=(.02, .05), curl=(.004, R(1.4, 2.), R(0, 6)), sw=.25)
     if who == 'paige':      # in front of the band it goes up, over, and off to the sides; and long waves over what there is behind it
         hr = hair.Scalp(X, T, kind, (0, 4))      # lies on the hair she has, and every lock goes all the way down
-        for el, n, a0, h, f_ in ((28, 9, 92, .004, .165), (46, 12, 90, .007, .200), (62, 12, 96, .009, .185)):
-            for i in range(n): az = a0 + (360 - 2 * a0) * (i + R(.2, .8)) / n; az = az if az < 180 else az - 360; g = R(.86, 1.10); hr.lay([(az, el, -.003), (az * .995, el - 12, h * .7), (az * .98, el * .45, h), (az * .965, -6, h * 1.5)], .058, rng.integers(4, 7), pt, m=13, tone=(.90, 1.02), sw=.75, flip=rng.random() < .5, fall=f_ * g, out=(.05, .02), curl=(.0085, R(1.2, 1.8), R(0, 6)), roll=R(-.12, .12), arch=.09, rnd=.12)
+        for el, n, a0, h, f_ in ((24, 11, 94, .003, .165), (40, 13, 92, .006, .195), (54, 14, 92, .009, .190), (66, 12, 98, .010, .165)):
+            for i in range(n): az = a0 + (360 - 2 * a0) * (i + R(.2, .8)) / n; b = 180 - az; k = .70 + .30 * ss(84, 130, 180 - abs(b)); g = R(.84, 1.14) * k; a_ = lambda m: 180 - b * m; hr.lay([(a_(1), el, -.003), (a_(.995), el - 12, h * .7), (a_(.97), el * .45, h * 1.1), (a_(.92), -6, h * 1.4)], .044, rng.integers(0, 7), pt, m=11, tone=(.90, R(.96, 1.05)), sw=.75, flip=rng.random() < .5, fall=f_ * g, out=(-.05, .03), curl=(.0075, R(1.1, 1.8), R(0, 6)), roll=R(-.16, .16), arch=.10, rnd=.14)
         s.join(hr)
-        for el, n, a1, h, e1 in ((58, 13, 66, .026, 33), (53, 14, 64, .029, 28), (47, 15, 60, .024, 23)):
-            for i in range(n): az = -a1 + 2 * a1 * (i + R(.25, .75)) / n; j = R(.9, 1.1); o = np.sign(az) * (3 + 20 * ss(14, 60, abs(az))); k = 1 - .35 * ss(35, 62, abs(az)); s.lay([(az * .92, el, .001), (az * .96, el + 1, h * .62 * j * k), (az, el - 6, h * 1.0 * j * k), (az + o * .6, e1 + 9 + R(-2, 4), h * .95 * j * k), (az + o + R(-5, 5), e1 + R(-3, 7), h * R(.35, .8) * k)], .030, rng.integers(0, 4), pt, m=7, tone=(.74, R(.95, 1.05)), flip=rng.random() < .5, roll=R(-.2, .2), rnd=.16)
+        for el, n, a1, h, e1 in ((59, 15, 68, .025, 34), (54, 17, 66, .030, 29), (49, 17, 63, .026, 25), (45, 15, 58, .020, 21)):
+            for i in range(n): az = -a1 + 2 * a1 * (i + R(.25, .75)) / n; j = R(.9, 1.1); o = np.sign(az) * (3 + 20 * ss(14, 60, abs(az))); k = 1 - .35 * ss(35, 62, abs(az)); s.lay([(az * .92, el, .001), (az * .96, el + 1, h * .62 * j * k), (az, el - 6, h * 1.0 * j * k), (az + o * .6, e1 + 9 + R(-2, 4), h * .95 * j * k), (az + o + R(-5, 5), e1 + R(-3, 7), h * R(.35, .8) * k)], .025, rng.integers(0, 7), pt, m=6, tone=(.78, R(.95, 1.06)), flip=rng.random() < .5, roll=R(-.2, .2), rnd=.16)
         for sd in (1, -1):      # and the sides are brushed back over the band, like wings
             for i in range(6): a = 50 + 5 * i + R(-2, 2); e0 = 40 - 5.5 * i; s.lay([(sd * a, e0, .004), (sd * (a + 9), e0 + 1, .011), (sd * (a + 20), e0 - 5, .013), (sd * (a + 31), e0 - 15, .010), (sd * (a + 38), e0 - 25, .008)], .038, rng.integers(0, 4), pt, m=7, tone=(.80, R(.96, 1.05)), flip=sd > 0, roll=R(-.15, .15), rnd=.16)
     if who == 'wren':      # long and straight, from the crown over her shoulders. what the artists had tied behind her neck is gone
@@ -108,6 +124,25 @@ def more(who, X, T, UV, kind, hv):
     if who == 'luke':      # it falls into his eyes, and over his collar
         mop(s, rng, pt, (-4, 8, 20, 32, 44, 55, 66, 78), lambda a: around(a, 30, -14, -20), 34, lambda a, e: .006 + .008 * ss(-10, 50, e), .042, (0, 1, 2, 3, 2), n0=27, roll=.2, rnd=.18, fall=lambda a: .035 * ss(70, 120, abs(a)), lean=3)
         for i in range(15): az = -52 + 104 * (i + R(.2, .8)) / 15; o = (10 if az > -18 else -8) + R(-3, 3); e1 = 15 + 16 * math.exp(-((az + 18) / 13) ** 2) + R(-4, 5); s.lay([(az * .55 - 9, 70, .004), (az * .75 - 5, 56, .020), (az, 40, .019), (az + o * .6, (40 + e1) / 2, .014), (az + o, e1, R(.004, .010))], .034, rng.integers(0, 5), pt, m=8, tone=dark(), flip=rng.random() < .5, roll=R(-.3, .3))
+    if who == 'dad':      # full at the sides and behind, over the tops of his ears. on top it is combed back and the light comes through
+        ends = lambda a: around(a, 74, 6, -21)
+        for sd in (1, -1):      # the temples went first
+            for az, el in ((58, 34), (62, 25), (65, 38), (68, 30), (72, 21), (75, 35), (79, 27), (84, 33), (88, 24), (93, 30), (98, 22), (104, 28), (112, 24)): q = R(11, 16); s.lay([(sd * az, el, .001), (sd * (az + 5), el - q * .5, .0085), (sd * (az + 11), el - q, .0075)], .026, 5, pt, m=4, tone=(.66, R(.84, 1.)), flip=sd > 0, roll=R(-.15, .15), rnd=.16)
+        mop(s, rng, pt, (-12, -3, 7, 17, 27, 35), ends, 22, lambda a, e: .003 + .009 * ss(-20, 12, e) * ss(52, 30, e), .032, (0, 1, 2, 0, 1, 2, 5), n0=27, m=5, lean=9, roll=.16, rnd=.18)
+        for i in range(84):      # it thins out towards the crown, there is no edge
+            az = 62 + (i + R(0, 1)) / 84 * 236; az = az if az < 180 else az - 360; el = R(36, 68 - 12 * ss(120, 70, abs(az))); q = R(15, 24); k = ss(70, 40, el)
+            if el - q * .3 > 50 and abs(az) > 128 and rng.random() < .75: continue
+            s.lay([(az, el, .0006), (az + R(0, 5), el - q * .5, .0022 + .0050 * k), (az + R(2, 9), el - q, .0024 + .0075 * k)], .032, int(rng.choice((3, 4, 3, 4, 1))), pt, m=5, tone=(.78, R(.88, 1.04)), flip=rng.random() < .5, roll=R(-.1, .1), rnd=.12)
+        def back(x0, y0, side, L, h, w, col, tone, n=7):
+            P = []
+            for t in np.linspace(0, 1, n): x, y = x0 + side * t, y0 + L * t; u = unit_(np.array([x, y, math.sqrt(max(.0009, .102 ** 2 - x * x - y * y))])); P.append(hair.C0 + u * (float((s.hit(u)[0] - hair.C0) @ u) + h * math.sin(math.pi * (.03 + .80 * t)) ** .8 + .0004))
+            s.ribbon(P, w, col, pt, tone, None, rng.random() < .5, (0, 0, 0), .05, R(-.10, .10), rnd=.12)
+        for y0, n, xm, L, h, w, cols in ((.040, 8, .054, .048, .0016, .030, (3, 4)), (.014, 9, .058, .052, .0022, .032, (3, 4)), (-.012, 10, .062, .056, .0032, .032, (3, 4)), (-.034, 11, .058, .060, .0058, .030, (3, 4, 3, 1)), (-.050, 11, .045, .060, .0085, .026, (3, 4, 0)), (-.060, 10, .034, .054, .0090, .022, (3, 4))):
+            for i in range(n):
+                x = -xm + 2 * xm * (i + R(.1, .9)) / n; y = y0 + 5.0 * x * x + R(-.007, .007)
+                if math.hypot(x, y + L * .5 - .046) < .030 and rng.random() < .72: continue      # there is not much left where his crown is
+                back(x, y, -.012 - .008 * R(0, 1) + .10 * x, L * R(.8, 1.2), h * R(.7, 1.2), w, int(rng.choice(cols)), (.84, R(.92, 1.06)))
+        s.tash(X, T, UV, kind, (6, 7), pt, rng, (.66, .98))
     if who == 'amy':      # a perm, and nobody has dared to brush it
         hr = hair.Scalp(X, T, kind, (0, 4))
         for el, n, a0 in ((-16, 13, 84), (-2, 15, 80), (13, 16, 74), (28, 15, 66), (43, 13, 56), (57, 10, 40), (71, 7, 20)):
@@ -260,7 +295,17 @@ def ripped(e, *a):      # black, washed to death, open at the knees
     for cx, cz, rx, rz in ((.098, .485, .040, .016), (.088, .535, .030, .009), (-.100, .500, .042, .018), (-.092, .610, .028, .010), (.104, .690, .026, .009)):
         d = np.hypot((X - cx) / rx, (Z - cz) / rz) + .10 * e.w2 + .05 * e.w1; q = e.m & (Y < .02) & (e.Nr[..., 1] < .1); h = ss(1.05, .85, d) * q; ed = ss(1.5, 1.05, d) * q; th = (np.sin((Z - cz) * 2 * np.pi / .0042 + e.w1 * .7) > .25) * ss(.2, .6, np.abs(d)) ; o = o * (1 - .55 * ed[..., None]) + e.hx('#8b8d94') * (.55 * ed[..., None]); sk = skin * (.80 - .25 * ss(.5, 1., d))[..., None]; fl = sk * (1 - .75 * th[..., None]) + e.hx('#a9abb0') * (.75 * th[..., None]); o = o * (1 - h[..., None]) + fl * h[..., None]
     return o
-KINDS = dict(manager=manager, raglan=raglan, jersey=jersey, athletic=athletic, leather=leather, scout=scout, tiedye=tiedye, wind=wind, band=band, ripped=ripped)
+def porch(e, *a):      # bought in 1979 and washed every week since: mustard, and brown stripes down it
+    X, Y, Z = e.P[..., 0], e.P[..., 1], e.P[..., 2]; arm = e.arm > .5; th = np.linspace(0, math.pi, 240); L = np.r_[0, np.cumsum(np.hypot(.172 * np.diff(np.sin(th)), .114 * np.diff(np.cos(th))))]; u = np.interp(np.arctan2(np.abs(X) / .172, -(Y - .020) / .114), th, L); u = np.minimum(u, L[-1] - u); k = ss(1.35, 1.43, Z); u = np.where(arm, e.rnd * 1.45 + .012, u * (1 - k) + np.abs(X) * k); d = np.abs((u / .050) % 1 - .5) * .050 + .00025 * e.w2
+    old = np.clip(.055 * e.w1 + .035 * e.w2, -.12, .14)[..., None]; col = e.hx('#a8895a') * (1 - .25 * old) + e.hx('#bda981') * .25 * old; s1 = np.maximum(ss(.0066, .0054, d), .75 * ss(.0019, .0011, np.abs(d - .0118)))[..., None]; nk = (e.m & (e.y > .855))[..., None]; s1 = s1 * (1 - nk); c = col * (1 - s1) + e.hx('#5f4531') * s1; c = np.where(nk, col * .96, c); return c * (np.clip(e.f, .6, 1.4) ** .70 * (1 + .03 * e.w1 + .02 * e.w2))[..., None]
+def sweats(e, col):      # grey, with flecks in it, and ribs where it holds on to his legs
+    from scipy.ndimage import gaussian_filter as gf; e.fill(e.m & (np.minimum(np.abs(e.x - .1415), np.abs(e.x - .8600)) < .016), e.i); r = np.random.default_rng(12).normal(size=(e.n, e.n)); q = gf(r, (1.6, .8)); q /= q.std(); w = gf(r, (5, 2.2)); w /= w.std(); o = e.hx(col) * (np.clip(gf(e.f, 5), .6, 1.35) ** .55 * (1 + .045 * q + .030 * w + .02 * e.w1))[..., None]; X, Y, Z = e.P[..., 0], e.P[..., 1], e.P[..., 2]; t = np.arctan2(np.abs(X) - .114, Y - .030) * .052
+    c = e.m & (Z < .243); o = np.where(c[..., None], e.hx(col) * (.93 * (1 + .10 * np.sin(t * 2 * np.pi / .0052)) * (1 - .30 * ss(.236, .243, Z)))[..., None], o); return o * (1 - .22 * (ss(.262, .243, Z) * ~c))[..., None]
+def tube(e, col, st):      # white socks, a pack of six, two stripes at the top
+    X, Y, Z = e.P[..., 0], e.P[..., 1], e.P[..., 2]; t = np.arctan2(np.abs(X) - .116, Y - .025) * .046; sh = ss(.070, .100, Z); o = e.hx(col) * (1 + .035 * e.w1 + .025 * e.w2 + sh * .075 * np.sin(t * 2 * np.pi / .0046))[..., None]
+    for a0, b0 in ((.144, .156), (.165, .177)): q = (ss(a0 - .001, a0 + .001, Z) * ss(b0 + .001, b0 - .001, Z))[..., None]; o = o * (1 - q) + e.hx(st) * (1 + .03 * e.w1)[..., None] * q
+    wr = np.exp(-((Z - .088 + .004 * e.w1) / .005) ** 2) + .7 * np.exp(-((Z - .112 + .004 * e.w2) / .004) ** 2); o = o * (1 - .16 * wr * (Y < .045))[..., None]; return o * (1 - .30 * ss(.016, .004, Z) - .10 * ss(.03, .0, Z))[..., None]      # he walks about the house in them
+KINDS = dict(porch=porch, sweats=sweats, tube=tube, manager=manager, raglan=raglan, jersey=jersey, athletic=athletic, leather=leather, scout=scout, tiedye=tiedye, wind=wind, band=band, ripped=ripped)
 def net(c, e, arms):
     """sleeves of a wide net, torn, with a band at the wrist"""
     s = .0150; u, v = e.rnd, e.down + .012 * e.w1 * .2; a, b = (u + v) / s, (u - v) / s; w = .15; ln = np.minimum(np.abs(a - np.round(a)), np.abs(b - np.round(b))); k = ss(w + .07, w - .05, ln); hole = ss(1.0, 1.35, np.sin(u * 61 + 1.3) + np.sin(v * 37 + 2.1) + .25 * e.w1); k = k * (1 - hole); k = np.maximum(k, ss(.475, .480, v) * ss(.503, .498, v)); k = (k * ss(.505, .500, v) * arms * .94)[..., None]; return c * (1 - k) + e.hx('#17161a') * k

@@ -33,6 +33,8 @@ FACES = {
     'wren': dict(sex='f', mix={'girl2': .58}, own=.30, eyes=(.28, .3, -1.2, 1.0, 0), open=.32, nose=(.14, 2.2, 2.2, .8, .0), lips=(.08, -.12, .8), chin=(4.6, .10, 0), jaw=1.6, cheek=2.4, bone=.3, fore=1.4, neck=.82, wide=-.02, big=1.045),
     # the youngest: round, all cheeks
     'amy': dict(sex='f', rest=0.1, mix={'girl1': .30, 'girl2': .30}, own=.2, eyes=(.20, .4, .4, .9, -1), open=.34, nose=(-.02, 3.2, 2.8, 1.8, .14), lips=(.08, -.04, .5), chin=(5.6, .02, -.6), jaw=-1.2, cheek=4.2, bone=.2, neck=.92, wide=.04, fat=1.5, big=1.055),
+    # somebody's father: no child in it any more. soft jaw, tired eyes that hang a little outside, and something kind about the mouth
+    'dad': dict(sex='m', grown=1, mix={}, own=0, rest=.07, eyes=(.04, 0, -.3, .6, -6), open=-.20, nose=(-.06, -.8, -.6, 0, .08), lips=(.0, .0, .0), chin=(-.5, -.04, -1.2), jaw=-3.4, cheek=2.6, bone=.2, brow=.2, fore=.0, ears=(.06, 6), neck=1.06, wide=.025, fat=5.0, big=1.0),
     'josie': dict(sex='f', mix={'girl1': .62}, own=.18, rest=.05, eyes=(.24, .3, -1.0, 1.0, 0), open=.32, nose=(.10, 2.4, 2.4, 1.0, .06), lips=(.12, -.04, .8), chin=(5.2, .04, .2), jaw=1.0, cheek=3.6, bone=0, fore=1.3, neck=.86, wide=.01, big=1.05),
     'tess': dict(sex='f', mix={'girl1': .62}, own=.25, rest=.10, eyes=(.24, .4, -1.2, 1.0, 1), open=.36, nose=(.06, 2.6, 2.6, 1.2, .08), lips=(.10, -.02, .8), chin=(5.0, .03, .4), jaw=.4, cheek=3.6, bone=.2, fore=1.3, neck=.86, wide=.02, big=1.045)}
 def head(n):
@@ -51,7 +53,7 @@ def near(P, Q, D, s=.014, fade=.05):
     d, i = cKDTree(P).query(Q, k=24); w = np.exp(-(d / s) ** 2 / 2 + (d[:, :1] / s) ** 2 / 2); w /= w.sum(1, keepdims=True); return (D[i] * w[..., None]).sum(1) * np.exp(-(np.maximum(0, d[:, :1] - .004) / fade) ** 2)
 def blend(z, mix, own=0, sex='m'):
     """its own head, part of the way to somebody else's. -> X, S, eyes, r: an eye and the lids over it go together"""
-    G = [n for n in FACES if FACES[n]['sex'] == sex]; mix = dict(mix) | {n: -own / len(G) for n in G if own}
+    G = [n for n in FACES if FACES[n]['sex'] == sex and 'grown' not in FACES[n]]; mix = dict(mix) | {n: -own / len(G) for n in G if own}
     X, T, kind = z['X'].astype(float), z['T'], z['kind']; E = {s: z['eye' + s].astype(float) for s in 'LR'}; r = float(z['r']); i = T[kind == 0].ravel(); u, j = np.unique(i, return_index=True); uv = z['UV'][kind == 0].reshape(-1, 2)[j].astype(float); P = X[u]; D = np.zeros_like(P); C = {s: np.zeros(3) for s in 'LR'}; dr = 0.
     front = (P[:, 1] < .02) & (P[:, 2] > -.02) & (np.abs(uv[:, 0] - .5) < .24) & (P[:, 2] < .15)
     for n, a in mix.items():
