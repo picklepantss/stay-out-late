@@ -6,9 +6,9 @@ ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, floa
 def strip(stops, kinds, w, h, seed=1, calm=1.):
     """-> h x w x 4, 0..1. calm: how much one hair differs from the next"""
     import brush; from PIL import Image, ImageDraw; from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as gf
-    q = 3; rng = np.random.default_rng(seed); cw = w // COLS; im = Image.new('RGBA', (w * q, h * q), (0, 0, 0, 0)); dr = ImageDraw.Draw(im); tone = lambda t: tuple(int(c * 255) for c in np.clip(brush.ramp(np.array([t]), stops)[0], 0, 1)) + (255,); i = 0
+    q = 3; rng = np.random.default_rng(seed); cw = w // COLS; im = Image.new('RGBA', (w * q, h * q), (0, 0, 0, 0)); dr = ImageDraw.Draw(im); tone = lambda t: tuple(int(c * 255) for c in np.clip(brush.ramp(np.array([t]), st)[0], 0, 1)) + (255,); i = 0; st = stops
     while i < COLS:
-        k = kinds[i]; x0 = i * cw * q; n = 1
+        k, other, share = kinds[i] if isinstance(kinds[i], tuple) else (kinds[i], stops, 0); x0 = i * cw * q; n = 1      # salt and pepper: (kind, other colours, how many of the hairs have them)
         while i + n < COLS and k in ('fuzz', 'bristle') and kinds[i + n] == k: n += 1
         W, H = cw * q * n, h * q; i += n
         if k == 'bristle':      # seen from the side: short, straight, all the way up; the tips are lighter
@@ -18,14 +18,19 @@ def strip(stops, kinds, w, h, seed=1, calm=1.):
         elif k == 'fuzz':      # very tight curls, with lighter and darker places, or from two steps away it is a black box. below, where it starts on the skin, they get fewer
             e_ = .84 * H; m = lambda r: (lambda g: np.clip(.5 + .22 * (g - g.mean()) / g.std(), 0, 1))(gf(rng.normal(size=(H // q + 1, W // q + 1)), r)); big, fine_ = m(9), m(3.2); dr.rectangle([x0, 0, x0 + W, e_ - 8 * q], fill=tone(.07)); n_ = int(W * H / (q * q) / 4.5); xy = rng.random((n_, 2)) * [W, H]; xy = xy[rng.random(n_) < (1 - ss(e_ - 9 * q, H, xy[:, 1])) ** 1.6]; i_ = (xy // q).astype(int); t = .04 + .42 * big[i_[:, 1], i_[:, 0]] + .34 * fine_[i_[:, 1], i_[:, 0]] - .14 + .30 * rng.random(len(xy)) ** 2.5; o = np.argsort(t + rng.normal(size=len(t)) * .12)
             for i_ in o: x, y = xy[i_]; r = q * (1.5 + 2.4 * rng.random()); a = rng.random() * 360; dr.arc([x0 + x - r, y - r, x0 + x + r, y + r], a, a + 230, fill=tone(np.clip(t[i_], .02, .98)), width=max(1, int(1.2 * q)))
-        else:
-            N, tip, wob, turns, lmin = {'soft': (150, .30, .05, .8, .72), 'feather': (120, .55, .05, .7, .60), 'spike': (110, .10, .02, .5, .66), 'wisp': (16, .45, .07, .9, .55), 'wave': (130, .34, .11, 2.1, .74), 'curl': (105, .50, .17, 3.4, .70)}[k]; u = np.linspace(0, 1, 26); ph = rng.random() * 6.3; lean = rng.normal() * .05
-            hairs = []
-            for _ in range(N): r = np.clip(rng.normal() * .5, -1, 1); g = rng.integers(0, 5); rg = (g - 2) / 2.6; body = .40 * (1 - .15 * ss(.4, 0, u)) * (1 - ss(.45, 1, u) * (1 - tip)); x = (r * .62 + rg * .38 * ss(.1, .8, u)) * body + wob * np.sin(ph + u * turns * 6.283 + g * .35 * (turns > 1)) * ss(0, .25, u) * (.6 + .4 * (1 - u)) + lean * u + rng.normal() * .008; L = lmin + (1 - lmin) * rng.random() * (1 - .5 * abs(r)); y0 = .11 * rng.random() ** 1.5; hairs.append((.54 + (.19 * rng.normal() - .15 * abs(r)) * calm, x, y0 + u * (L - y0), r))      # roots: not one line, or every lock shows where it begins
-            hairs.sort(key=lambda a: a[0] + rng.normal() * .12)
-            for t, x, y, r in hairs:
-                P = np.c_[x0 + (x + .5) * W, y * H * .99]
-                for a in range(len(P) - 1): sh = .76 + .24 * ss(0, .16, y[a]) + .10 * math.sin(ph + y[a] * turns * 6.283 * 1.0 + 1.2) * (turns > 1); dr.line([tuple(P[a]), tuple(P[a + 1])], fill=tone(np.clip(t * sh + .10 * (y[a] - .3), .02, .98)), width=max(1, int((1.9 if k != 'wisp' else 1.3) * q * (1 - .55 * y[a]))))
+        else:      # a lock is a handful of strands. each has its own way, its own length and its own colour, and ends in a point; and a few hairs belong to nobody
+            N, G, wob, turns, lmin, thin = {'soft': (300, 7, .035, .8, .74, .75), 'feather': (280, 8, .040, .7, .58, .9), 'spike': (240, 5, .020, .5, .60, 1.), 'wisp': (26, 6, .060, .9, .50, 1.), 'wave': (300, 7, .075, 2.1, .70, .8), 'curl': (230, 6, .110, 3.2, .66, .9), 'fine': (120, 17, .030, .6, .50, .9)}[k]; u = np.linspace(0, 1, 30); ph = rng.random() * 6.3; lean = rng.normal() * .035; hairs = []; lane = np.linspace(-.36, .36, G) + rng.normal(size=G) * .025; La = lmin + (1 - lmin) * rng.random(G); La[rng.integers(0, G)] = 1.; La *= 1 - .16 * np.abs(lane / .36) ** 2; col = rng.normal(size=G) * .085 * calm
+            own = [(rng.random() * 6.3, rng.uniform(.5, 1.3), rng.uniform(.010, .030)) for _ in range(G)]; way = lambda g, v: lane[g] * (1 - .16 * ss(.15, 0, v)) + wob * np.sin(ph + v * turns * 6.283 + g * .22) * ss(0, .22, v) + own[g][2] * np.sin(own[g][0] + v * own[g][1] * 6.283) * ss(.1, .6, v) + lean * v
+            for i_ in range(N):
+                g = int(rng.integers(0, G)); r = np.clip(rng.normal() * .55, -1, 1); L = La[g] * (1 - .30 * rng.random() ** 2.2); y0 = .10 * rng.random() ** 1.5 if k != 'fine' else .02 + .55 * L * rng.random() ** .9; v = y0 + u * (L - y0); w_ = (.100 if k != 'wisp' else .050) * (.7 if k == 'fine' else 1) * (1 - .90 * np.clip(v / La[g], 0, 1) ** (1.9 if k != 'spike' else 1.2)); x = way(g, v) + r * w_ + rng.normal() * .010 * v; hairs.append((.47 + col[g] + (.105 * rng.normal() - .12 * abs(r)) * calm, x, v))
+            for i_ in range(9 if k != 'wisp' else 4): g = int(rng.integers(0, G)); L = lmin + (1.02 - lmin) * rng.random(); v = .03 + u * (L - .03); hairs.append((.55 + .16 * rng.normal() * calm, way(g, v) + np.clip(rng.normal(), -1.3, 1.3) * .060 * ss(.1, .9, v) + .030 * np.sin(rng.random() * 6.3 + v * 7) * v, v))
+            hairs.sort(key=lambda a: a[0] + rng.normal() * .13)
+            for t, x, y in hairs:
+                st = other if share and rng.random() < share else stops
+                P = np.c_[x0 + (np.clip(x, -.485, .485) + .5) * W, y * H * .99]; n_ = len(P); e_ = np.linspace(0, 1, n_)
+                for a in range(n_ - 1):
+                    if abs(x[a + 1]) > .475: break
+                    sh = -.20 * (1 - ss(0, .30, y[a])) + .17 * ss(.35, 1., y[a]) + .07 * math.sin(ph + y[a] * turns * 6.283 + 1.2) * (turns > 1); dr.line([tuple(P[a]), tuple(P[a + 1])], fill=tone(np.clip(t + sh, .02, .98)), width=max(1, int(round((1.55 if k != 'wisp' else 1.25) * q * thin * (1 - .62 * e_[a] ** 1.5)))))
     a = np.asarray(im).astype(np.float32) / 255; al = a[..., 3]; c = a[..., :3] * al[..., None]; f = lambda m: m.reshape(h, q, w, q, -1).mean((1, 3)); A = f(al)[..., 0]; c = f(c) / np.maximum(A, 1e-3)[..., None]; i_ = edt(A < .5, return_distances=False, return_indices=True); c = np.where((A < .5)[..., None], c[i_[0], i_[1]], c); return np.dstack([c, ss(.10, .75, A)])
 def under(sheet, stops, kinds, part=.5, seed=1, calm=1.):
     """somebody's loose hair, and the strip below it. part: how high the strip is, of the sheet"""
@@ -34,7 +39,7 @@ def under(sheet, stops, kinds, part=.5, seed=1, calm=1.):
 class Scalp:
     """a head to set hair on. X: metres from the joint it turns on"""
     def __init__(s, X, T, kind, own=(0,)):
-        from mathutils import Vector; from mathutils.bvhtree import BVHTree; s.V = Vector; s.t = BVHTree.FromPolygons([Vector(p) for p in X.tolist()], T[np.isin(kind, own)].tolist()); s.X, s.T, s.UV, s.tone, s.sw, s.k, s.N = [], [], [], [], [], [], []; s.n = 0; s.gone = np.zeros(0, int)
+        from mathutils import Vector; from mathutils.bvhtree import BVHTree; s.V = Vector; s.t = BVHTree.FromPolygons([Vector(p) for p in X.tolist()], T[np.isin(kind, own)].tolist()); s.X, s.T, s.UV, s.tone, s.sw, s.k, s.N = [], [], [], [], [], [], []; s.n = 0; s.gone = np.zeros(0, int); s.as_ = 5
     def hit(s, u, c=C0, far=.5):
         h = s.t.ray_cast(s.V(c + u * far), s.V(-u), far); return (np.array(h[0]), np.array(h[1])) if h[0] is not None else (c + u * .1, u)
     def out(s, p, by):
@@ -65,7 +70,17 @@ class Scalp:
             for j in (0, 1): a, b = i * 3 + j, i * 3 + j + 1; F += [(a, b, b + 3), (a, b + 3, a + 3)]
         F = np.array(F); x = np.array([.03, .5, .97]); x = x[::-1] if flip else x; uv = np.stack([np.broadcast_to((col + x) / COLS, (n_, 3)), np.broadcast_to((part * (1 - f * .995))[:, None], (n_, 3))], -1).reshape(-1, 2)
         if (np.cross(G[F[:, 1]] - G[F[:, 0]], G[F[:, 2]] - G[F[:, 0]]) * nr[F[:, 0]]).sum() < 0: F = F[:, [0, 2, 1]]
-        s.put(G, F, uv[F], np.repeat(np.interp(f, [0, .5, 1], [tone[0], tone[1], tone[1]]), 3), None if sw is None else np.repeat(np.clip(sw * f, 0, 1), 3), nrm=nr)
+        s.put(G, F, uv[F], np.repeat(np.interp(f, [0, .5, 1], [tone[0], tone[1], tone[1]]), 3), None if sw is None else np.repeat(np.clip(sw * f, 0, 1), 3), kind=s.as_, nrm=nr)
+    def tash(s, X, T, UV, kind, cols, part, rng, tone=(.75, 1.)):
+        """a moustache, lock by lock: out from under the nose, down and to the sides, and over the edge of the lip. places are places on the sheet (mir: from the middle, y: from the top)"""
+        k = kind == 0; U = UV[k]; Q = X[T[k]]; fn = unit(np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])); s.as_ = 6
+        def skin(u, y):
+            p = np.array([u, 1 - y]); a, b, c = U[:, 0], U[:, 1], U[:, 2]; d = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1]); d = np.where(np.abs(d) < 1e-12, 1e-12, d); w1 = ((p[0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (p[1] - a[:, 1])) / d; w2 = ((b[:, 0] - a[:, 0]) * (p[1] - a[:, 1]) - (p[0] - a[:, 0]) * (b[:, 1] - a[:, 1])) / d; j = np.minimum(np.minimum(1 - w1 - w2, w1), w2).argmax(); w = np.clip([1 - w1[j] - w2[j], w1[j], w2[j]], 0, 1); w /= w.sum(); return w @ Q[j], fn[j]
+        for y0, n, m0, L, h, l0 in ((.3860, 15, .060, .0125, .0036, .7), (.3775, 15, .055, .0165, .0052, .8), (.3695, 13, .044, .0190, .0060, .9)):      # from the lip up: what is higher lies over it
+            for i in range(n):
+                m = -m0 + 2 * m0 * (i + rng.uniform(.25, .75)) / n; a_ = abs(m) / .060; sg = np.sign(m); y = y0 + .0190 * a_ ** 2.1; ln = L * rng.uniform(.85, 1.15); sl = .25 + .95 * a_; d = np.array([sg * sl, 1.]) / math.hypot(sl, 1.); p0, n0 = skin(.5 + m, y); p1, n1 = skin(.5 + m + d[0] * ln * .9, min(y + d[1] * ln * .9, .3965 + .016 * a_ ** 2)); v = unit(p1 - p0); nn = unit(n0 + n1 + np.array([0, -1.2, 0])); g = np.array([sg * .30 * a_, -.10, -1.]); g = unit(g); R = float(np.linalg.norm(p1 - p0)) + .0015
+                P = np.array([p0 + nn * .0006, p0 + v * R * .30 + nn * h * .80, p0 + v * R * .62 + nn * h * 1.05, p0 + v * R * .90 + nn * h * .95, p0 + v * R * .98 + g * .0042 + nn * h * .70]); s.ribbon(P, .0088 * rng.uniform(.85, 1.15), int(rng.choice(cols)), part, (tone[0], tone[1] * rng.uniform(.86, 1.08)), None, rng.random() < .5, (0, 0, 0), .22, rng.uniform(-.2, .2), rnd=.25)
+        s.as_ = 5
     def shell(s, X, T, UV, kind, hv, fn, z=.10, sub=2):
         """the painted part of the head, but finer, and then pushed into a shape: fn(points, how much hair there is) -> points. what it was made of goes"""
         t = np.nonzero((kind == 0) & (hv[T].max(1) > .05) & (X[T][:, :, 2].max(1) > z))[0]; P, Q, H = X[T[t]], UV[t], hv[T[t]]; s.gone = t
