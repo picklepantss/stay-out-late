@@ -23,3 +23,10 @@ export function tape(t) {
   const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 4; const face = mat('#ffffff', { map: m }), side = mat('#1b1c20'), b = new THREE.Mesh(new THREE.BoxGeometry(.094, .060, .021), [side, side, side, side, face, face]), g = new THREE.Group(); b.position.y = -.0015; g.add(b); return made(g);
 }
 export function penlight() { const g = new THREE.Group(), a = cyl(.0075, .100, mat('#8f2f2a')), b = cyl(.0095, .022, mat('#b9bcc2'), 0, .055), c = cyl(.0062, .004, mat('#fff6dc', { emissive: '#fff0c8' }), 0, .0665), d = cyl(.0078, .010, mat('#b9bcc2'), 0, -.052); g.add(a, b, c, d); for (const o of [...g.children]) { o.position.set(0, 0, o.position.y); o.rotation.x = Math.PI / 2; } return made(g); }
+// a split piece of wood for the fire, as long as a forearm and a hand
+export function firelog() { const g = new THREE.Group(), end = mat('#b8965f'), b = new THREE.Mesh(new THREE.CylinderGeometry(.050, .057, .46, 9, 1), [mat('#5b4a3a'), end, end]); b.rotation.z = Math.PI / 2; g.add(b); return made(g); }
+// Howard's megaphone. there are ten of them, and they sit six steps away
+export function megaphone() {
+  const g = new THREE.Group(), white = mat('#e9e4d6', { side: 2 }), red = mat('#b23a2c', { side: 2 }), dark = mat('#24262b'), L = (pts, m) => { const q = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 20), m); q.rotation.x = Math.PI / 2; return q; };
+  g.add(L([[0, -.085], [.044, -.083], [.050, -.07], [.050, .0], [.046, .01]], dark), L([[.046, .0], [.052, .05], [.066, .11], [.090, .17], [.112, .215]], white), L([[.112, .215], [.120, .222], [.120, .232], [.110, .234]], red), L([[.0, .13], [.030, .132], [.034, .175], [.0, .19]], dark), box(.030, .105, .038, dark, 0, -.085, -.018), box(.012, .030, .012, red, 0, -.055, .010)); return made(g);
+}

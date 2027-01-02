@@ -5,6 +5,7 @@ export class Input {
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (this.menu?.on) { this.mode = 'keys'; if (!e.repeat && this.menu.key(e.code, e.shiftKey)) e.preventDefault(); return; } if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) { this.k[e.code] = true; this.hit[e.code] = true; if (['KeyE', 'Enter', 'Space'].includes(e.code)) this.hit.act = true; } this.mode = 'keys'; }); addEventListener('keyup', e => { this.k[e.code] = false; }); addEventListener('blur', () => { this.k = {}; });
     el.addEventListener('mousedown', () => { this.mode = 'keys'; this.drag = true; if (document.pointerLockElement === el) this.hit.act = true; else if (this.free && document.pointerLockElement !== el) { try { el.requestPointerLock()?.catch?.(() => { }); } catch { } } }); addEventListener('mouseup', () => { this.drag = false; });
     addEventListener('mousemove', e => { if (document.pointerLockElement === el || this.drag) { this.look.x += e.movementX; this.look.y += e.movementY; this.lastLook = now(); } });
+    addEventListener('wheel', e => { if (!this.menu?.on && e.deltaY) this.hit.wheel = Math.sign(e.deltaY); }, { passive: true });
     const ring = document.getElementById('ring'), knob = document.getElementById('knob'); let st = null, lk = null;
     el.addEventListener('touchstart', e => { e.preventDefault(); this.mode = 'touch'; for (const t of e.changedTouches) { if (t.clientX < innerWidth * .48 && !st) { st = { id: t.identifier, x: t.clientX, y: t.clientY }; ring.style.cssText = `display:block;left:${t.clientX}px;top:${t.clientY}px`; knob.style.transform = ''; } else if (!lk) lk = { id: t.identifier, x: t.clientX, y: t.clientY }; } }, { passive: false });
     el.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) { if (st && t.identifier === st.id) { let x = t.clientX - st.x, y = t.clientY - st.y; const d = Math.hypot(x, y), m = 58; if (d > m) { x *= m / d; y *= m / d; } knob.style.transform = `translate(${x}px,${y}px)`; this.stick = { x: x / m, y: -y / m, mag: Math.min(1, d / m), far: d > m * 1.5 }; } if (lk && t.identifier === lk.id) { this.look.x += (t.clientX - lk.x) * 2.1; this.look.y += (t.clientY - lk.y) * 2.1; lk.x = t.clientX; lk.y = t.clientY; this.lastLook = now(); } } }, { passive: false });
@@ -19,6 +20,8 @@ export class Input {
   }
   // is it held down? the key, the mouse, the button on the glass, the one on the pad
   get press() { const k = this.k; return !!(k.KeyE || k.Enter || k.Space || this.drag || this.goes || this.pw[0]); }
+  // the same without the mouse when that is what looks around
+  get grips() { const k = this.k; return !!(k.KeyE || k.Enter || k.Space || this.goes || this.pw[0] || this.drag && document.pointerLockElement); }
   take(n) { const h = this.hit[n]; this.hit[n] = false; return !!h; }
   end() { this.look.x = this.look.y = 0; this.hit = {}; }
   glyph() { return this.mode === 'pad' ? 'A' : this.mode === 'touch' ? '' : 'E'; }

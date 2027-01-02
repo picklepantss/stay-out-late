@@ -29,18 +29,24 @@ def pine():
 def numbers():
     f = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; im = Image.new('RGB', (1280, 192), '#cfcaa8'); d = ImageDraw.Draw(im); F = ImageFont.truetype(f, 168); [d.text((64 + 128 * i, 98), str(i), font=F, fill='#3a3a30', anchor='mm') for i in range(10)]; a = np.asarray(im).astype(float) / 255; n = spectral(1280, 1.4, 6, 300, 5)[:192]; a = a * (.80 + .36 * n)[..., None]; a = np.where((n > .68)[..., None], a * .6 + .4 * np.array([.42, .34, .25]), a); save_img(TEX + '/numbers.png', a); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(ASSETS + '/tex/numbers.webp', quality=86)
 def carving():
-    """ELI 1979, with a pocket knife: every stroke goes a little too far. and a bird"""
-    W, H = 1024, 580; r = np.random.default_rng(12); m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
-    def cut(P, w=15):
-        P = [np.array(p, float) + r.normal(0, 2.2, 2) for p in P]; P = [P[0] - (P[1] - P[0]) * .05] + P[1:-1] + [P[-1] + (P[-1] - P[-2]) * .07]
-        for a, b in zip(P, P[1:]): n = max(2, int(np.hypot(*(b - a)) / 5)); [d.ellipse([*(c - q), *(c + q)], fill=255) for i in range(n + 1) for c, q in [(a + (b - a) * i / n, w / 2 * (.55 + .5 * math.sin(math.pi * min(1, i / n * .8 + .15))))]]
+    """ELI 1979, with a pocket knife: every stroke is two or three cuts that do not quite meet, deep where the blade went in and pointed where it slipped out. and a bird. the lamp on the table shines at the ceiling, so what light there is comes from above"""
+    W, H = 1024, 580; r = np.random.default_rng(12); Y, X = np.mgrid[0:H, 0:W].astype(float); D = np.zeros((H, W)); wob = np.asarray(Image.fromarray((np.clip(spectral(1024, 1.6, 4, 200, 9)[:H], 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(float) / 255; wob = (wob - wob.mean()) / (wob.std() + 1e-6); X = X + wob * 1.5; Y = Y + np.roll(wob, 300, 1) * 1.5
+    def groove(a, b, w, k=1.):
+        nonlocal D; v = b - a; L = np.hypot(*v) + 1e-6; u = np.clip(((X - a[0]) * v[0] + (Y - a[1]) * v[1]) / L / L, 0, 1); q = np.hypot(X - a[0] - v[0] * u, Y - a[1] - v[1] * u); hw = w * (.10 + .90 * np.sin(np.pi * np.clip(u * .86 + .10, 0, 1)) ** .7) * (1 - .55 * np.clip((u - .8) / .2, 0, 1)); D = np.maximum(D, np.clip(1 - q / hw, 0, 1) * k * np.clip(hw / w + .15, 0, 1))
+    def cut(P, w=12, over=.06):
+        P = [np.array(p, float) + r.normal(0, 2.2, 2) for p in P]
+        for a, b in zip(P, P[1:]):
+            v = b - a; n = np.array([-v[1], v[0]]) / (np.hypot(*v) + 1e-6); groove(a - v * over * r.uniform(.4, 1), b + v * over * r.uniform(.5, 1.6), w)
+            for _ in range(2): o = n * r.normal(0, w * .30); s, e = sorted(r.uniform(0, 1, 2)); s, e = min(s, .35), max(e, .7); groove(a + v * s + o, b - v * (1 - e) + o + n * r.normal(0, 1.5), w * r.uniform(.5, .8), r.uniform(.6, .95))
     x, y, h = 60, 62, 210; E = lambda x, y, *S: [cut([(x + a * h, y + b * h) for a, b in s]) for s in S]
     E(x, y, [(0, 0), (0, 1)], [(0, 0), (.50, .02)], [(0, .5), (.42, .48)], [(0, 1), (.52, .99)]); E(x + 190, y, [(0, 0), (.01, 1)], [(0, 1), (.5, 1.)]); E(x + 375, y, [(0, 0), (0, 1)], [(-.14, 0), (.15, 0)], [(-.14, 1), (.15, 1.)])
     x, y, h = 66, 348, 165; E(x, y, [(-.12, .2), (.06, 0), (.06, 1)]); E(x + 108, y, [(.5, .1), (.25, 0), (.05, .2), (.1, .45), (.35, .5), (.52, .3)], [(.52, .1), (.50, 1)]); E(x + 250, y, [(0, 0), (.52, 0), (.18, 1)]); E(x + 392, y, [(.5, .1), (.25, 0), (.05, .2), (.1, .45), (.35, .5), (.52, .3)], [(.52, .1), (.50, 1)])
-    B = lambda *P: cut([(620 + a, 150 + b) for a, b in P], 12)       # the bird: a loon, if you know what a loon looks like
-    B((20, 120), (70, 190), (170, 212), (262, 180), (318, 118), (236, 128), (150, 108), (112, 60), (116, 14), (86, -12), (54, 2), (48, 40), (40, 84), (20, 120)); B((52, 10), (2, 20), (50, 30)); B((118, 120), (190, 170), (276, 138)); B((140, 140), (200, 184)); B((-14, 232), (60, 246), (130, 232), (200, 247), (280, 232), (340, 244)); d.ellipse((694, 158, 706, 170), fill=255)
-    a = np.asarray(m.filter(ImageFilter.GaussianBlur(1.6))).astype(float) / 255; lit = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).transform((W, H), Image.AFFINE, (1, 0, -5, 0, 1, -6))).astype(float) / 255; lit = np.clip(lit - a, 0, 1); al = np.clip(np.maximum(a, lit * .9) * 1.2, 0, 1); n = spectral(1024, 1.2, 8, 300, 6)[:H]
-    c = np.array([.115, .075, .045]) * (.8 + .5 * n)[..., None] * a[..., None] + np.array([.66, .50, .33]) * (lit * (1 - a))[..., None]; c = c / np.maximum(a + lit * (1 - a), .05)[..., None]; o = np.clip(np.concatenate([c, al[..., None]], -1), 0, 1); im = Image.fromarray((o * 255).astype(np.uint8)); im.save(TEX + '/carving.png'); im.resize((768, 435), Image.LANCZOS).save(ASSETS + '/tex/carving.webp', quality=88)
+    B = lambda *P: cut([(620 + a, 150 + b) for a, b in P], 9, .03)       # the bird: a loon, if you know what a loon looks like
+    B((20, 120), (70, 190), (170, 212), (262, 180), (318, 118), (236, 128), (150, 108), (112, 60), (116, 14), (86, -12), (54, 2), (48, 40), (40, 84), (20, 120)); B((52, 10), (2, 20), (50, 30)); B((118, 120), (190, 170), (276, 138)); B((140, 140), (200, 184)); B((-14, 232), (60, 246), (130, 232), (200, 247), (280, 232), (340, 244)); groove(np.array([699., 163.]), np.array([701., 165.]), 9)
+    blur = lambda a, s: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))).astype(float) / 255; d = blur(D, 1.1); gy, gx = np.gradient(d); lit = np.clip(.42 + (gx * -.45 + gy * -.90) * 7.5, 0, 1); n = spectral(1024, 1.2, 8, 300, 6)[:H]
+    c = (np.array([.055, .034, .020]) + (np.array([.80, .55, .33]) - np.array([.055, .034, .020])) * (lit ** 2.3)[..., None] * (1 - .55 * d)[..., None]) * (.72 + .56 * n)[..., None]; al = np.clip((d - .03) / .13, 0, 1)
+    edge = np.clip(blur((D > .02) * 1., 3.2) - (D > .02), 0, 1) * np.clip(.5 + (np.gradient(blur((D > .02) * 1., 3.2))[1] * -.45 + np.gradient(blur((D > .02) * 1., 3.2))[0] * -.9) * 9, 0, 1); c = c * al[..., None] + np.array([.60, .42, .26]) * (1 - al)[..., None]; al = np.maximum(al, edge * .55)      # where the wood came up a little at the side it catches the light
+    o = np.clip(np.concatenate([c, al[..., None]], -1), 0, 1); im = Image.fromarray((o * 255).astype(np.uint8)); im.save(TEX + '/carving.png'); im.resize((768, 435), Image.LANCZOS).save(ASSETS + '/tex/carving.webp', quality=90)
 def textures(force=False):
     for n, f in dict(pinecard=pine, numbers=numbers, carving=carving).items():
         if force or not os.path.exists(f'{TEX}/{n}.png'): f()

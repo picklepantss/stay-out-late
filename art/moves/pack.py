@@ -21,8 +21,8 @@ class Pack:
     def __init__(s): s.b, s.f, s.t = [], [], []; s.nb = s.nf = s.nt = 0; s.c, s.w, s.k, s.kg = {}, {}, {}, {}
     def body(s, a): at = s.nb; s.b.append(np.round(np.clip(a, -1, 1) * 4095).astype(np.int32)); s.nb += a.size; return at
     def hands(s, a): at = s.nf; s.f.append(np.round(np.clip(a, -1, 1) * 127).astype(np.int32)); s.nf += a.size; return at
-    def clip(s, name, src, a=0, b=None, loop=1, fps=15, ff=None, beats=False):
-        q, p, f = load(src); t0 = np.arange(len(q)) / f; T = t0[-1]; b = T if b is None else b; n = int(round((b - a) * fps)) + 1; t = np.linspace(a, b, n); fps = (n - 1) / (b - a); q, p = near(t0, q, t), np.stack([[np.interp(t, t0, p[:, i, k]) for k in range(3)] for i in range(p.shape[1])], 0).transpose(2, 0, 1); D = turned(q, src[0]); h = (p[:, 0] - [0, LEGH[src[0]], 0]) / LEGH[src[0]]
+    def clip(s, name, src, a=0, b=None, loop=1, fps=15, ff=None, beats=False, zero=None):
+        q, p, f = load(src); t0 = np.arange(len(q)) / f; T = t0[-1]; b = T if b is None else b; n = int(round((b - a) * fps)) + 1; t = np.linspace(a, b, n); fps = (n - 1) / (b - a); q, p = near(t0, q, t), np.stack([[np.interp(t, t0, p[:, i, k]) for k in range(3)] for i in range(p.shape[1])], 0).transpose(2, 0, 1); D = turned(q, src[0]); h = (p[:, 0] - [0, LEGH[src[0]], 0]) / LEGH[src[0]]; h = h if zero is None else h - h[zero] * [1, 0, 1]
         v = np.linalg.norm(np.diff(p[:, 3:5], axis=0, append=p[-1:, 3:5]), axis=-1) * fps; v = np.maximum(v, np.roll(v, 1, 0)); on = (v < .13).astype(float); g = D[:, [ALL.index(x) for x in HAND], :3]; ff = ff or (3 if fps > 12 else 2); g = g[::ff]
         s.c[name] = [s.body(np.concatenate([D[:, :len(BODY), :3].reshape(n, -1), h / 2, on], 1)), n, int(loop), round(fps, 4), s.hands(g.reshape(len(g), -1)), len(g), ff]
         if beats:
