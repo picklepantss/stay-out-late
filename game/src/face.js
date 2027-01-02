@@ -25,6 +25,9 @@ const E = {
   surprised: { f: { browOutLR: 1, browInLR: .85, wideLR: .72, jaw: .26, part: .20 }, head: [-.05, 0, 0], bl: 6, sh: .16, lean: -.04, br: [1.2, 1.9] },
   shock: { f: { browOutLR: .75, browInLR: 1.05, wideLR: 1, jaw: .34, stretchLR: .22, browDownLR: .16, flare: .5, neck: .16 }, head: [-.03, 0, 0], bl: 3, sh: .55, lean: -.08, br: [2.2, 2.2], st: 1 },
   scared: { f: { browInLR: 1.05, browOutLR: .42, browDownLR: .34, wideLR: .80, stretchLR: .34, part: .22, jaw: .10, neck: .26, flare: .45 }, head: [.06, 0, 0], bl: 5, sh: .62, lean: -.06, br: [2.5, 1.7], shiver: .5, dart: 1 },
+  // nothing moves, not even the breath. and how it comes out again
+  frozen: { f: { browInLR: .86, browOutLR: .42, browDownLR: .22, wideLR: .66, part: .16, jaw: .06, stretchLR: .12, neck: .22, flare: .30 }, head: [.02, 0, 0], bl: 2, sh: .52, lean: -.03, br: [.5, .12], st: 1 },
+  relief: { f: { browInLR: .82, smileLR: .24, blinkLR: .30, part: .34, jaw: .11, cheekLR: .16, lowLR: .14 }, head: [.09, 0, .05], bl: 22, sh: -.22, lean: .05, br: [1.05, 2.3] },
   wary: { f: { browInLR: .52, browDownLR: .34, wideLR: .24, lowLR: .24, frownLR: .24, press: .16, stretchLR: .06 }, head: [.05, .06, 0], bl: 9, sh: .24, lean: -.02, br: [1.6, 1.1], dart: .5 },
   worried: { f: { browInLR: .95, browDownLR: .22, frownLR: .32, lowLR: .22, shrug: .22, press: .12, wideLR: .08 }, head: [.05, 0, .06], bl: 19, sh: .20, br: [1.5, 1.2] },
   sad: { f: { browInLR: 1.05, browDownLR: .24, frownLR: .50, shrug: .40, blinkLR: .24, lowLR: .22, cheekLR: .12 }, head: [.14, 0, .06], bl: 17, sh: -.10, lean: .04, br: [.8, 1.5] },
